@@ -96,7 +96,7 @@ function positionBodies(year,looking){
  corona.visible=clear
  corona.quaternion.setFromUnitVectors(eZ,lookNormal)
  corona.position.copy(sunBall.position)
- glow.visible=clear&&!year&&!view&&lens===1
+ glow.visible=clear&&(year||!view&&lens===1)
  if(glow.visible){
   const clearance=nearPoint.crossVectors(moon.position,lookNormal).length()
   const total=moon.position.dot(lookNormal)<0&&clearance<RM-moon.position.length()*RS/sunBall.position.length()

@@ -26,13 +26,17 @@ function syncLayers(dt){
  directRing.position.y=Math.sin(dec)*1.012;directRing.scale.setScalar(Math.cos(dec)*1.012)
  latBand.visible=surface&&focus===0&&!camera.nearby&&(layers.axis||layers.heat)
  directRing.visible=latBand.children[1].visible=latBand.children[2].visible=layers.heat
- polar.visible=latBand.children[4].visible=latBand.children[5].visible=layers.axis&&focus===0
+ polar.visible=latBand.children[4].visible=layers.axis&&focus===0
+ const overview=section===1||camera.year&&section===2
+ const close=surface&&focus===0&&!camera.nearby
+ ecliptic.sync(layers.axis&&(close||overview),overview,observer,frame,axis,motion.tilt,calendar(motion.day).longitude)
  beam.node.visible=surface&&layers.rays
+ beam.halo.visible=layers.rays&&(overview||close||surface&&focus===1||section===2&&camera.view===2&&!camera.year)
  magnetic.visible=surface&&layers.field;wind.visible=surface&&layers.wind
  orbit.visible=surface&&layers.satellites;locators.visible=orbit.visible&&layers.markers
  if(orbit.visible)updateSatellites()
- if(beam.node.visible||wind.visible){
-  beam.sync(U.sun.value,dt)
+ if(beam.node.visible||beam.halo.visible||wind.visible){
+  beam.sync(observer,sunBall.position,dt,overview||camera.view===2,calendar(motion.day).longitude)
   wind.quaternion.copy(beam.node.quaternion)
   if(wind.visible)windGPU.tick(dt,layers.field)
  }

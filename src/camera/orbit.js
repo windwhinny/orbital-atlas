@@ -35,14 +35,15 @@ function updateSatellites(){
 }
 function yearView(){
  const {day,tilt}=motion
- const depth=3.95*AU,theta=calendar(day).longitude-pi/2
- path.position.set(0,depth*.075,-depth);path.scale.setScalar(AU);path.rotation.set(.57,0,0)
+ const depth=3.95*AU/camera.yearZoom,theta=calendar(day).longitude-pi/2
+ path.position.set(0,depth*.075,-depth);path.scale.setScalar(AU);path.rotation.set(camera.yearPitch,camera.yearYaw,0,'XYZ')
  frame.position.set(AU*Math.cos(theta),0,-AU*Math.sin(theta)).applyQuaternion(path.quaternion).add(path.position)
- frame.scale.setScalar(RE);frame.rotation.set(.57,0,0);axis.rotation.z=tilt?23.44*rad:0
+ frame.scale.setScalar(RE);frame.quaternion.copy(path.quaternion);axis.rotation.z=tilt?23.44*rad:0
  observer.copy(path.quaternion).multiply(scratchRotation.setFromAxisAngle(eY,theta+pi))
  observer.multiply(scratchRotation.setFromAxisAngle(eX,-pi/2))
  mark(ep,frame.position)
- northArrow.visible=true;northArrow.position.copy(frame.position)
+ ep.scale.multiplyScalar(.62)
+ northArrow.visible=layers.axis;northArrow.position.copy(frame.position)
  northArrow.setDirection(new V(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion))
- northArrow.setLength(depth*.083,depth*.019,depth*.011)
+ northArrow.setLength(depth*.112,depth*.017,depth*.009)
 }

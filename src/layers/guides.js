@@ -20,7 +20,8 @@ function mark(o,v){
 const dot=mesh(world,new T.SphereGeometry(.022,12,8),0xffc977)
 dot.position.setFromSphericalCoords(1.012,50*rad,pi/2+116*rad)
 // The close view keeps sunlight horizontal. The axial projection changes in this frame only.
-const beam=createSolarRays({T,frame,RE,RS,AU})
+const beam=createSolarRays({T,frame,scene,RE,RS,AU})
+const ecliptic=createEcliptic({T,scene,RE,AU})
 const bodyNames=createBodyNames({T,scene})
 const latBand=group(axis)
 const directRing=mesh(latBand,new T.TorusGeometry(1,.008,8,160),0xffcc4d)
@@ -32,11 +33,3 @@ for(const sign of [-1,1]){
 const polar=mesh(latBand,new T.CylinderGeometry(.008,.008,2.3,10),0xb5f8ff)
 polar.material.transparent=true;polar.material.opacity=.77;polar.material.depthTest=false;polar.renderOrder=3
 mesh(latBand,new T.ConeGeometry(.038,.09,16),0x94f4ff,0,1.18,0)
-function caption(parent,str,w,x,y,col){
- const canvas=document.createElement('canvas');canvas.width=512;canvas.height=112
- const g=canvas.getContext('2d');g.font='bold 70px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(str,256,56)
- const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
- const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false}))
- sprite.position.set(x,y,0);sprite.scale.set(w,w*112/512,1);sprite.renderOrder=6;parent.add(sprite)
-}
-caption(latBand,'北',.84,.145,1.14,'#a6f3ff')

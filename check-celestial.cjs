@@ -36,13 +36,19 @@ const {pathToFileURL}=require('url'),path=require('path')
    }
    function beams(){
     const positions=beam.node.children[0].geometry.getAttribute('position')
-    for(let i=0;i<5;i++){
-     const start=beam.node.localToWorld(new V().fromBufferAttribute(positions,i*160+159))
-     const end=beam.node.localToWorld(new V().fromBufferAttribute(positions,i*160))
+    const stride=beam.segments*2
+    check(positions.count===stride*beam.count,'incomplete ray bundle')
+    const cloud=[]
+    for(let i=0;i<beam.count;i++){
+     const start=beam.node.localToWorld(new V().fromBufferAttribute(positions,i*stride+stride-1))
+     const end=beam.node.localToWorld(new V().fromBufferAttribute(positions,i*stride))
+     cloud.push(end.clone().sub(frame.position).normalize())
      check(Math.abs(start.distanceTo(sunBall.position)-RS)<10,'ray source on photosphere')
      check(Math.abs(end.distanceTo(frame.position)-RE)<.002,'ray end on ground')
      check(end.sub(frame.position).dot(U.sun.value)>0,'ray hit night side')
     }
+    const volume=cloud[0].dot(cloud[1].clone().cross(cloud[2]))
+    check(Math.abs(volume)>.01,'the illuminated footprint is coplanar')
    }
    draw();invariant();beams()
    const angles=[]
@@ -99,6 +105,46 @@ const {pathToFileURL}=require('url'),path=require('path')
     }
    }
    camera.year=true;draw();invariant()
+   const vectors=beam.halo.geometry.attributes.position
+   const octants=new Set()
+   for(let i=0;i<vectors.count;i+=32){
+    const v=new V().fromBufferAttribute(vectors,i)
+    check(Math.abs(v.length()-1)<1e-6,'radial unit vector')
+    octants.add((v.x>0?1:0)+(v.y>0?2:0)+(v.z>0?4:0))
+   }
+   check(octants.size===8,'emission does not cover the sphere')
+   Object.assign(camera,{focus:0,view:0,lens:1,year:false})
+   layers.axis=true
+   for(const year of [false,true])for(const tilt of [false,true])for(const day of [0,78,171,265,355]){
+    Object.assign(motion,{tilt,day})
+    Object.assign(camera,{year,yearYaw:day*.012,yearPitch:day*.005-.72,yaw:day*.011,pitch:.1})
+    draw()
+    const {root,plane,vertical,foot,square,axisArc,track}=ecliptic
+    check(root.visible&&axisArc.visible===tilt&&track.visible!==year,'axis geometry visibility')
+    const dir=(o,v)=>v.transformDirection(o.matrixWorld)
+    const normal=dir(vertical,new V(0,0,1))
+    const pole=dir(axis,new V(0,1,0))
+    check(normal.dot(dir(plane,new V(0,0,1)))>.9999999,'normal missing plane')
+    check(Math.abs(normal.dot(dir(foot,new V(1,0,0))))<1e-7,'90 degree foot')
+    check(Math.abs(normal.dot(U.sun.value))<1e-7,'Earth and Sun not in ecliptic')
+    check(Math.abs(pole.dot(normal)-Math.cos((tilt?23.44:0)*rad))<1e-7,'obliquity')
+    const trackPoints=track.geometry.attributes.position
+    for(const index of [0,201,383,384,385,651]){
+     const point=track.localToWorld(new V().fromBufferAttribute(trackPoints,index))
+     check(Math.abs(point.distanceTo(sunBall.position)-AU)<25,'orbit radius changed')
+     check(Math.abs(point.sub(frame.position).dot(normal))<.001,'orbit off the ecliptic')
+    }
+    check(beam.halo.visible&&beam.halo.position.distanceTo(sunBall.position)<.01,'displaced solar emission')
+    if(year)check(path.position.distanceTo(sunBall.position)<.01,'year view centre')
+   }
+   const saved=JSON.stringify([motion,camera])
+   layers.rays=layers.axis=false;draw()
+   check(!beam.node.visible&&!beam.halo.visible&&!ecliptic.root.visible&&!northArrow.visible,'hidden geometry')
+   check(saved===JSON.stringify([motion,camera]),'layers mutated simulation')
+   const before=observer.clone()
+   rotateCamera(.38,-.31);zoomBy(1.12);draw()
+   check(before.angleTo(observer)>.1&&camera.yearZoom>1,'orbit camera controls')
+   check(motion.day===355,'year camera changed date')
    return {count,angles}
   })
   if(errors.length)throw Error(errors.join('\n'))
