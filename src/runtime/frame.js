@@ -1,29 +1,36 @@
 function renderWorld(dt){
  const {focus,view,nearby,lens,section}=camera
- const looking=section===2&&focus===2
+ const here=onMoon(),looking=!here&&section===2&&focus===2
+ if(!here&&lunarFov){setFov(48);lunarFov=false}
  magnify.value=1;targets.forEach(x=>x.visible=false)
  visitor.visible=nearby&&section===2
  if(visitor.visible)visitor.scale.setScalar(1)
  frame.visible=!looking||!!view||lens===1
  lunar.visible=ready&&section!==0
- dot.visible=layers.markers&&layers.night&&frame.visible&&focus===0&&section===2&&camera.zoom>.51
+ dot.visible=!here&&layers.markers&&layers.night&&frame.visible&&focus===0&&section===2&&camera.zoom>.51
  northArrow.visible=glow.visible=corona.visible=false
  U.horizonLight.value=0
  U.closeView.value=+(focus!==0||nearby)
  bodies.sample(motion)
- earthBasis()
+ earthBasis();lunarBasis()
  space()
  orbitPose.reset()
- if(isOrbitCamera())placeOrbitCamera()
+ if(here)lunarCamera()
+ else if(isOrbitCamera())placeOrbitCamera()
  else if(looking)astronomy()
  else orbitObserver()
  animateCamera(dt)
  positionBodies(looking)
  updateScaleLabel()
  syncLayers(dt);indicators()
- if(bindings.sync()&&director.note&&!motion.orbiting)invalidate()
+ if(here&&focus===2&&!flight){
+  const next=earthLitPercent()
+  if(next!==lastEarthLit)invalidate()
+  lastEarthLit=next
+ }else lastEarthLit=-1
+ if(bindings.sync()&&!here&&director.note&&!motion.orbiting)invalidate()
 }
-let last=0
+let last=0,lastEarthLit=-1
 r.setAnimationLoop(t=>{
  const dt=last?Math.min(.25,Math.max(0,(t-last)/1000)):0;last=t
  const xr=r.xr.isPresenting
@@ -39,9 +46,10 @@ r.setAnimationLoop(t=>{
   }
  }
  if(!xr)glide(dt)
- if(ready&&!flight&&camera.section===2)director.tick(dt)
+ if(ready&&!flight&&!onMoon()&&camera.section===2)director.tick(dt)
  advanceZoom(dt)
  camera.pitch=T.MathUtils.clamp(camera.pitch,-1.35,1.35)
+ if(onMoon()&&camera.focus===2){camera.pitch=T.MathUtils.clamp(camera.pitch,-.33,.33);camera.yaw=T.MathUtils.clamp(camera.yaw,-.6,.6)}
  if(ready)tickMotion(dt)
  renderWorld(dt)
  updateTeaching(t,xr,dt)

@@ -2,6 +2,14 @@ const {vertexShader,globe,haze}=createEarth({T,U,world,RE})
 const {orbit,track,station,visitor,sats,rail}=createOrbit({T,V,axis,scene,group,mesh,ring,box,rad,tau,RE,R0})
 const {lunar,sunBall,moon,corona,path,mU}=createLunar({T,V,scene,group,mesh,ring,ball,sky,starfield,optical,magnify,vertexShader,pi,RS})
 const loader=new T.TextureLoader()
+let reliefRequested=false
+function requestRelief(){
+ if(reliefRequested)return
+ reliefRequested=true
+ loader.load('relief.jpg',tex=>{
+  tex.wrapS=T.RepeatWrapping;tex.anisotropy=4;mU.relief.value=tex
+ },undefined,()=>{reliefRequested=false})
+}
 Promise.all(['daymap','nightmap','clouds','sea','moon','sky','climate'].map(async name=>{
  const tex=await loader.loadAsync(name+(name==='climate'?'.png':'.jpg'))
  if(name==='climate'){

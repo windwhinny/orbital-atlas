@@ -48,7 +48,7 @@ function astronomy(){
  axis.rotation.set(0,0,0)
  world.rotation.set(0,motion.angle+camera.yaw,0)
 }
-const lookNormal=new V(),nearPoint=new V(),farRay=new V(),moonAxis=new V()
+const lookNormal=new V(),nearPoint=new V(),farRay=new V()
 function diskVisible(position,radius){
  const d=position.length()
  farRay.copy(position).divideScalar(d)
@@ -66,11 +66,12 @@ function positionBodies(looking){
  mU.light.value.subVectors(sunBall.position,moon.position).normalize()
  mU.earth.value.copy(U.toMoon.value).negate()
  mU.map.value=U.moon?.value??null
- // Keep the same lunar hemisphere facing Earth. Local +Y is orbital north.
- moonAxis.copy(bodies.moon).normalize()
- moon.quaternion.copy(observer).multiply(scratchRotation.setFromAxisAngle(eZ,Math.atan2(moonAxis.y,moonAxis.x)))
- moon.quaternion.multiply(scratchRotation.setFromAxisAngle(eY,-Math.asin(moonAxis.z)))
- moon.quaternion.multiply(scratchRotation.setFromAxisAngle(eX,pi/2))
+ moon.quaternion.copy(observer).multiply(moonFrame)
+ const here=onMoon()
+ moon.geometry=here||lens>=10?moon.userData.high:ball
+ mU.shadows.value=+(!here||layers.moonShadow)
+ mU.contour.value=+(here&&layers.terminator)
+ mU.terrain.value=+(here&&layers.relief&&!!mU.relief.value)
  // The lunar orbit is visible at its physical scale on the same dolly.
  const pair=moonOrbitOpacity(orbitPose.depth)
  path.visible=looking&&view===1||pair>0&&layers.markers
@@ -90,8 +91,8 @@ function positionBodies(looking){
  sky.quaternion.copy(observer).multiply(scratchRotation.setFromAxisAngle(eZ,-longitude)).multiply(inertialSky)
  starfield.quaternion.copy(sky.quaternion)
  // Only the optical halo is a billboard. The photosphere is a depth-tested sphere.
- const clear=diskVisible(sunBall.position,RS)
- const names=ready&&layers.markers&&camera.section===2&&!looking&&orbitPose.far<.5
+ const clear=diskVisible(sunBall.position,RS)&&(!here||otherBodyVisible(sunBall.position,RS,moon.position,RM))
+ const names=!here&&ready&&layers.markers&&camera.section===2&&!looking&&orbitPose.far<.5
  const overlap=names&&moon.position.angleTo(sunBall.position)<.068
  bodyNames.update(bodyNames.sunTag,sunBall.position,names&&clear&&!overlap)
  const moonClear=orbitPose.depth<5*D||moon.position.angleTo(frame.position)>.057
@@ -100,11 +101,21 @@ function positionBodies(looking){
  bodyNames.update(bodyNames.moonTag,moon.position,trackMoon&&!locateMoon)
  bodyNames.update(bodyNames.moonMark,moon.position,trackMoon&&locateMoon)
  bodyNames.update(bodyNames.earthMark,frame.position,names&&!layers.axis&&orbitPose.depth>55*RE&&orbitPose.depth<=15*D)
+ if(here){
+  const pixel=-frame.position.z*Math.tan(cam.fov*rad*.5)*2/H
+  const show=layers.moonMarkers&&frame.position.z<0&&otherBodyVisible(frame.position,RE,moon.position,RM)
+  bodyNames.update(bodyNames.earthTag,frame.position,show)
+  if(show){
+   const tag=bodyNames.earthTag
+   tag.scale.set(128*pixel,96*pixel,1)
+   tag.position.y-=RE+19*pixel
+  }
+ }else bodyNames.earthTag.visible=false
  lookNormal.copy(sunBall.position).normalize().negate()
  corona.visible=clear
  corona.quaternion.setFromUnitVectors(eZ,lookNormal)
  corona.position.copy(sunBall.position)
- glow.visible=clear&&!view&&lens===1
+ glow.visible=clear&&!view&&(here||lens===1)
  if(glow.visible){
   const clearance=nearPoint.crossVectors(moon.position,lookNormal).length()
   const total=moon.position.dot(lookNormal)<0&&clearance<RM-moon.position.length()*RS/sunBall.position.length()

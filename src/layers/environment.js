@@ -16,13 +16,16 @@ const fieldGeo=new T.BufferGeometry()
 fieldGeo.setAttribute('position',new T.Float32BufferAttribute(fieldPoints,3))
 magnetic.add(new T.LineSegments(fieldGeo,new T.LineBasicMaterial({color:0x65ffe1,transparent:true,opacity:.54})))
 const windGPU=createWind({T,frame}),wind=windGPU.node
-let orbitCalendar
+let orbitCalendar,lunarSites
 function syncLayers(dt){
  const {focus,section}=camera
- const surface=frame.visible&&section===2&&!camera.view
+ const here=onMoon()
+ if(here&&!lunarSites)lunarSites=createLunarSites({T,scene,RM})
+ if(lunarSites)lunarSites.update(here&&layers.moonMarkers&&!focus&&!flight,moon,W,H,cam.fov)
+ const surface=!here&&frame.visible&&section===2&&!camera.view
  const {dec,climateMonth,month,longitude}=calendar(motion.day)
- U.nightOn.value=+layers.night;U.cloudsOn.value=+layers.clouds
- U.heat.value=layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
+ U.nightOn.value=+(here||layers.night);U.cloudsOn.value=+(here||layers.clouds)
+ U.heat.value=!here&&layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
  lines.visible=surface&&layers.axis
  directRing.position.y=Math.sin(dec)*1.012;directRing.scale.setScalar(Math.cos(dec)*1.012)
  latBand.visible=surface&&focus===0&&!camera.nearby&&(layers.axis||layers.heat)
@@ -66,7 +69,7 @@ function cue(ar,v,enabled){
  ar.setDirection(v.normalize())
 }
 function indicators(){
- cueGroup.visible=frame.visible&&camera.section===2&&!camera.view&&(camera.nearby||camera.focus!==0)
+ cueGroup.visible=!onMoon()&&frame.visible&&camera.section===2&&!camera.view&&(camera.nearby||camera.focus!==0)
  if(!cueGroup.visible)return
  const n=new V(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion)
  cue(poleCue,n,layers.axis)

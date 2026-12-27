@@ -1,5 +1,5 @@
 function pose(){
- return {p:frame.position.clone(),f:frame.quaternion.clone(),a:axis.quaternion.clone(),g:world.quaternion.clone(),basis:observer.clone(),light:U.horizonLight.value,close:U.closeView.value,station:visitor.visible}
+ return {moon:moon.position.clone(),fov:cam.fov,p:frame.position.clone(),f:frame.quaternion.clone(),a:axis.quaternion.clone(),g:world.quaternion.clone(),basis:observer.clone(),light:U.horizonLight.value,close:U.closeView.value,station:visitor.visible}
 }
 function remote(){return !!(isOrbitCamera()&&camera.zoom<.45||camera.view||camera.focus===2&&camera.lens>1||camera.section!==2)}
 const veil=mesh(scene,ball,0x02050c)
@@ -7,11 +7,15 @@ veil.scale.setScalar(10);veil.renderOrder=80;veil.material.side=T.BackSide
 veil.material.transparent=true;veil.material.depthTest=veil.material.depthWrite=false;veil.visible=false
 function transition(change,pullback=false){
  stopInertia();cancelZoom()
- const start=pose(),old=camera.focus,was=remote(),wasNear=camera.nearby
+ const wasMoon=onMoon(),start=pose(),old=camera.focus,was=remote(),wasNear=camera.nearby
+ const flyToMoon=!wasMoon&&ready&&magnify.value===1&&lunar.visible&&moon.position.z<0&&
+  Math.abs(moon.position.x)<-moon.position.z*cam.aspect*.45&&Math.abs(moon.position.y)<-moon.position.z*.45&&
+  otherBodyVisible(moon.position,RM,frame.position,RE)
  change()
  if(!ready||!start.p.length())return
- const jump=!pullback&&(was||remote())
- flight={start,pullback,time:0,duration:pullback?1.12:jump?.76:old!==camera.focus||camera.nearby!==wasNear?2.25:1.08,jump,old}
+ const lunarFlight=(wasMoon||flyToMoon)&&onMoon()
+ const jump=!lunarFlight&&!pullback&&(wasMoon!==onMoon()||was||remote())
+ flight={start,lunar:lunarFlight,pullback,time:0,duration:lunarFlight?(wasMoon?1.32:1.72):pullback?1.12:jump?.76:old!==camera.focus||camera.nearby!==wasNear?2.25:1.08,jump,old}
 }
 function animateCamera(dt){
  const {focus}=camera
@@ -21,6 +25,7 @@ function animateCamera(dt){
  f.time+=f.pullback?Math.min(.055,dt):dt
  const u=Math.min(1,f.time/f.duration),k=u*u*u*(10+u*(-15+6*u))
  if(u>=1){flight=null;return}
+ if(f.lunar)return
  if(f.jump){
   veil.visible=true;veil.material.opacity=1-k
   return

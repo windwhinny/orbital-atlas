@@ -8,7 +8,7 @@ export function createBodyNames({T,scene}){
   g.scale(2,2)
   g.shadowColor='#030711';g.shadowBlur=6
   g.strokeStyle=tint;g.lineWidth=1.2
-  for(let i=0;i<4;i++){
+  if(text!=='地球'||locate)for(let i=0;i<4;i++){
    const a=i*Math.PI/2
    g.beginPath();g.arc(64,48,14,a-.43,a+.43);g.stroke()
   }
@@ -19,7 +19,7 @@ export function createBodyNames({T,scene}){
   }
   g.textAlign='center';g.textBaseline='middle'
   g.font='500 16px system-ui,sans-serif';g.fillStyle=tint
-  g.fillText(text,64,81)
+  g.fillText(text,64,text==='地球'&&!locate?48:81)
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
   const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}))
@@ -27,7 +27,7 @@ export function createBodyNames({T,scene}){
   return sprite
  }
  const moonTag=label('月球','#d3e5ff'),sunTag=label('太阳','#fff0c6')
- const earthMark=label('地球','#96d7ff',true),moonMark=label('月球','#e0ebfc',true)
+ const earthTag=label('地球','#c3e6ff'),earthMark=label('地球','#96d7ff',true),moonMark=label('月球','#e0ebfc',true)
  function update(tag,position,visible){
   tag.visible=visible
   if(!visible)return
@@ -35,5 +35,5 @@ export function createBodyNames({T,scene}){
   tag.position.copy(position).multiplyScalar(.98)
   tag.scale.set(128*scale,96*scale,1)
  }
- return {sunTag,moonTag,earthMark,moonMark,update}
+ return {sunTag,moonTag,earthTag,earthMark,moonMark,update}
 }

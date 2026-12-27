@@ -8,7 +8,7 @@ function zoomDistance(zoom){
  return baseDistance*Math.exp(s+extra)
 }
 function isOrbitCamera(){
- return camera.section===1||camera.section===2&&!camera.focus&&!camera.nearby&&!camera.view
+ return camera.section===1||!onMoon()&&camera.section===2&&!camera.focus&&!camera.nearby&&!camera.view
 }
 function moonOrbitOpacity(depth){
  const d=depth/D
@@ -26,7 +26,7 @@ function updateScaleLabel(){
 const enterSolar=Math.exp(-2.25),leaveSolar=Math.exp(-2.85)
 const solarStart=zoomDistance(enterSolar),solarEnd=zoomDistance(leaveSolar)
 let zoomGoal=null,opticalGoal=null,outward=0
-function cancelZoom(){zoomGoal=opticalGoal=null;outward=0}
+function cancelZoom(){lunarZoomGoal=null;zoomGoal=opticalGoal=null;outward=0}
 function queueZoom(factor){
  if(zoomGoal!==null&&(factor-1)*(zoomGoal-camera.zoom)<0)cancelZoom()
  let goal=T.MathUtils.clamp((zoomGoal??camera.zoom)*factor,minZoom,1.75)
@@ -36,6 +36,7 @@ function queueZoom(factor){
 }
 function zoomBy(factor){
  if(factor===1||!(factor>0))return
+ if(onMoon()){zoomMoon(factor);return}
  if(isOrbitCamera()){queueZoom(factor);return}
  if(camera.section!==2)return
  if(camera.focus===2&&!camera.view&&(camera.lens>1||opticalGoal!==null||factor>1)){
@@ -64,6 +65,7 @@ function pullBack(factor){
  else if(rest)queueZoom(Math.exp(rest))
 }
 function advanceZoom(dt){
+ if(onMoon()){advanceMoonZoom(dt);return}
  if(opticalGoal!==null){
   const target=Math.max(1,opticalGoal),gap=Math.log(target/camera.lens)
   const step=Math.min(dt,.04)*6

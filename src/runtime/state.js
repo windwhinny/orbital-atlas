@@ -1,8 +1,9 @@
 // These three records keep their identities for the lifetime of the app.
 // The selected lesson and expanded toolbar are UI hints, never simulation inputs.
-const camera={focus:0,view:0,lens:1,nearby:false,section:2,zoom:1,pitch:-.12,yaw:-2.00}
+const camera={body:'earth',focus:0,view:0,lens:1,nearby:false,section:2,zoom:1,pitch:-.12,yaw:-2.00}
 const baseLayers={night:true,heat:false,satellites:false,axis:false,field:false,wind:false,rays:true,clouds:true,heatKind:1,markers:true}
-const layers={...baseLayers}
+const moonLayers={moonShadow:true,terminator:false,relief:true,moonMarkers:true}
+const layers={...baseLayers,...moonLayers}
 // A shareable local teaching view. The ordinary startup preset stays unchanged.
 const preview=new URLSearchParams(location.search)
 if(preview.get('axis')==='1')layers.axis=true

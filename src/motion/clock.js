@@ -12,11 +12,17 @@ function tickMotion(dt){
  }else if(motion.spinning)motion.angle+=tau*dt/periods[motion.spinSpeed]
  if(motion.orbiting&&!(tab===1&&scrubbing()))motion.day=(motion.day+dt*365/years[motion.orbitSpeed])%365
  if(motion.satelliteRunning)motion.orbitTime=(motion.orbitTime-tau*dt/satPeriods[motion.satelliteSpeed])%tau
- if(motion.auto&&!(tab===2&&scrubbing())){
+ if(motion.auto&&onMoon()&&motion.lunarKind===4){
+  if(!scrubbing()){
+   const previous=Math.floor(motion.phase*45)
+   motion.phase=(motion.phase+dt/lunarSteps[motion.lunarSpeed])%8
+   if(previous!==Math.floor(motion.phase*45))invalidate()
+  }
+ }else if(motion.auto&&!((onMoon()||tab===2)&&scrubbing())){
   motion.timer+=dt
   if(motion.timer>=lunarSteps[motion.lunarSpeed]){moveMoon(1);invalidate()}
  }
- if(Math.floor(motion.day)!==displayDay&&(!motion.orbiting||!r.xr.isPresenting||performance.now()-lastHud>=110))invalidate()
+ if(!onMoon()&&Math.floor(motion.day)!==displayDay&&(!motion.orbiting||!r.xr.isPresenting||performance.now()-lastHud>=110))invalidate()
 }
 function moveMoon(step){
  if(motion.lunarKind===4)motion.phase=(Math.floor(motion.phase)+step+8)%8

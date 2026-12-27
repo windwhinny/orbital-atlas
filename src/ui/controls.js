@@ -19,6 +19,7 @@ function breadcrumb(){
  Array.from('ORBITAL ATLAS').forEach((ch,i)=>ctx.fillText(ch,x+111+9*i,45));ctx.restore()
  let cursor=x
  levels.slice(0,section+1).forEach((name,i)=>{
+  if(i===2){bodySelector(cursor);return}
   const id='level'+i,w=name.length*18
   label(name,cursor,90,18,i===section||hover===id?cyan:muted,'left')
   zone(id,cursor-6,70,w+14,40,()=>navigate(i))

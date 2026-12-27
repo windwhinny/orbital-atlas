@@ -13,6 +13,7 @@ node check-teaching.cjs
 node check-months.cjs
 node check-celestial.cjs
 node check-zoom.cjs
+node check-moon.cjs
 ```
 
 Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipalign、apksigner 的工具目录。运行 `bash build.sh` 生成 `.build/Earth.apk`。可以设置 ANDROID_TOOLS 和 ANDROID_JAR，默认使用 W 下的 android-14 和 android-34/android.jar。W 默认指向 .local。本机开发签名位于 W/dev.jks，缺失会自动生成新开发签名。覆盖安装需要原签名。请勿提交开发密钥或将它用于生产发布。
@@ -42,6 +43,14 @@ Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipali
 `layers/solar-rays.mjs` 使用地球半径作局部单位。向阳圆盘用黄金角分布采样 17 条入射线，长线段按对数距离细分。太阳周围另用球面分布采样 61 条光线，在顶点着色器中从光球层向外延伸，示意长度随观察范围改变。两组光线均独立于屏幕朝向。名称与定位框独立于天体球体，深度测试和遮挡判定共同控制可见性。
 
 `layers/ecliptic.mjs` 与天体共用 observer 基底。地心坐标的 XY 面就是黄道面，+Z 是法线，圆形轨道圆心在 (AU, 0, 0)。靠近地球的轨道顶点加密，使用半角公式避免日地量级差造成的精度损失。拉远时用网格着色器逐渐加亮完整轨道。地心处轨道切线指向 −Y，黄道面垂线指向 +Z，三维直角标记固定在 YZ 平面。近景用透视可见的轨道段穿过地心。90° 文字锚定折角顶点，随镜头保持正向可读。
+
+## 月球观察
+
+`runtime/targets.js` 负责天体导航和返回时的相机恢复。天体由 camera.body 指定。相机、图层和运动仍是三组状态。月球页面复用 motion.phase、auto 和 lunarSpeed，按相位连续播放。地球页面保留原有的分步播放。月球专用图层只读写 layers 中的 moonShadow、terminator、relief 和 moonMarkers。旧的地球场景和讲解不会在月球上绘制。
+
+`camera/moon.js` 建立月球固连基底。+X 指向地球，+Y 指向月球轨道北极，+Z 指向月球西经 90 度。月表相机在月心位置加上观察偏移量，再反算地球位置。地球望月和月球望地共用同一套天体坐标。月面姿态为同步自转近似，不含天平动。晨昏线基于月心球面法线，地形光照基于坡度，不计算局部山峰的远距离投影。
+
+`input/picking.js` 使用投影大小、光学倍率和前景遮挡作命中判断。桌面端在松开指针时确认点击，拖动和捏合会取消待定的选择。`ui/moon.js` 负责月球页面控件。`layers/lunar-sites.mjs` 投影经纬度、裁掉背面标签并避让。首次进入月球才加载地形纹理。`check-moon.cjs` 支持 ATLAS_URL。
 
 ## 连续缩放与公转月份
 
