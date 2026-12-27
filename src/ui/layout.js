@@ -1,4 +1,5 @@
 import {saturnPanels} from './saturn.js'
+import {portraitPanel} from './portraits.js'
 import {formationEnd} from '../motion/saturn.mjs'
 import {launchPanels} from './launch.js'
 import {launchDuration,clamp01} from '../motion/launch.mjs'
@@ -27,6 +28,7 @@ function refresh(){
  ctx.clearRect(0,0,W,H)
  const menuStart=breadcrumb()
  if(atLargeScale())outerPanels()
+ else if(stops[camera.body].portrait)portraitPanel(stops[camera.body])
  else if(stops[camera.body].system==='saturn')saturnPanels()
  else if(stops[camera.body].launch)launchPanels()
  else if(stops[camera.body].model)craftMotion()

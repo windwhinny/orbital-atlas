@@ -6,7 +6,11 @@ export function advanceMotion(m,dt,rates,heldChannel){
  if(m.saturn&&(rates.saturnActive||m.saturn.playing))advanceRings(m.saturn,dt,heldChannel==='rings')
  if(m.launch)advanceLaunch(m.launch,dt,heldChannel==='launch')
  if(m.spinning)m.angle+=2*Math.PI*dt/periods[m.spinSpeed]
- if(m.orbiting&&heldChannel!=='date')m.day=(m.day+dt*365/years[m.orbitSpeed])%365
+ if(m.orbiting&&heldChannel!=='date'){
+  const day=m.day+dt*365/years[m.orbitSpeed]
+  if(day>=365)m.elapsedYears=(m.elapsedYears??0)+Math.floor(day/365)
+  m.day=day%365
+ }
  if(m.satelliteRunning)m.orbitTime=(m.orbitTime-2*Math.PI*dt/satPeriods[m.satelliteSpeed])%(2*Math.PI)
  if(m.satellites)for(const sat of m.satellites){
   if(!sat.playing)continue

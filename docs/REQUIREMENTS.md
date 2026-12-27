@@ -47,6 +47,7 @@
 | UI-017 | 0.13.1 | 生效 | 飞近时保持小目标可辨认 | 继承 UI-015，标记开启时跟随选中航天器的轨道锚点，近处淡出，受地球遮挡时隐藏，不开启轨道图层 | camera/vehicle、layers/body-names | check-vehicles 的标记交接与关闭检查 |
 | UI-018 | 0.13.4 | 生效 | 火箭上的字被压扁 | 继承 UI-016。一级和二级按各自圆柱展开尺寸绘制，中文和编号保持比例，避开金属箍与色带 | features/rocket/hardware.mjs | check-rocket 两级正反面像素检查和近景核对 |
 | UI-019 | 0.14.0 | 生效 | 观察星环的形成与近景颗粒 | 配合 SCENE-014，五段可拖动时间轴、初期同步放大、四档速度。延续 UI-015，标记与焦点轨道独立 | ui/saturn、layers/saturn、features/saturn/detail | check-saturn 放大窗、拖动与拾取 |
+| UI-020 | 0.15.0 | 生效 | 简洁浏览九颗天体外观 | 配合 SCENE-015，距日顺序菜单和相邻切换，标注冥王星为矮行星。无新增图层和轨迹面板 | ui/portraits、ui/navigation | check-planets 菜单、全景拾取与近看 |
 
 ## SCENE · 教学与天体拓展
 
@@ -59,13 +60,14 @@
 | SCENE-005 | 0.8 基线及 f46b236 | 生效 | 从地球解释月牙、日食、月食 | 普通月相由观察几何形成，进入地影另讲 | earth.phases、earth.solar、earth.lunar | check-celestial |
 | SCENE-006 | 08bf61c | 已取代 | 北京示例课与地表定位点 | UI-008 移除默认展示，保留可编程锚点 | annotation/anchors | check-teaching |
 | SCENE-007 | 0.11 展望 | 计划 | 太阳近景与教学 | 已可选中太阳，近景未开放 | 待定义太阳资料与图层 | 近景与原太阳轴兼容 |
-| SCENE-008 | 0.11 展望 | 部分生效 | 火星、木星、土星的独立观察与教学 | 土星见 SCENE-014，火星、木星仍为远景标记 | 各自建需求和天体目录 | 各自缩放轴与资源预算 |
+| SCENE-008 | 0.11 展望 | 部分生效 | 火星、木星、土星的独立观察与教学 | 土星见 SCENE-014，火星和木星的近景见 SCENE-015，独立课程仍待规划 | 各自建需求和天体目录 | 各自缩放轴与资源预算 |
 | SCENE-009 | 初始方向 | 计划 | 黑洞及更深入的银河系教学 | 已有银河系示意全景，其他内容待定义 | 待研究模型 | 物理与教学边界评审 |
 | SCENE-010 | 0.12 | 生效 | 单选天宫或任一教学卫星，近看三舱与飞行构型 | 替代 SCENE-003 的俯瞰入口，保留地球卫星轨道教学场景。示意轨道与停靠配置 | features/orbit、earth.satellites | check-vehicles、截图 |
 | SCENE-011 | 0.12 展望 → 0.13 | 生效 | 火箭也作为地球子实体 | 复用 CORE-011。由预留扩展转为可选实体，分段任务见 SCENE-012、SCENE-013 | universe/catalog、features/rocket | check-rocket |
 | SCENE-012 | 0.13 | 部分生效 | 从发射场升空，分级，分别演示落海与入轨开舱放星 | 双路线由 SCENE-013 取代。原版保留两种结局，修正原先用第一、第二宇宙速度命名的误解。亚轨道落海，圆轨道入轨，第二宇宙速度为逃逸参考 | motion/launch、features/rocket | 轨迹、分离、燃料、热量、落点、绕行一周 |
 | SCENE-013 | 0.13.5 | 生效 | 按截图只保留第二个演示「入轨释放」 | 继承 SCENE-012 的分级与放星，移除亚轨道落海、路线选择和第一宇宙速度提示。第二宇宙速度只作逃逸参考 | motion/launch、features/rocket、ui/launch | check-rocket 六个时间节点、四档播放、重播和圆轨道闭合 |
 | SCENE-014 | 0.14.0 | 生效 | 土星昼夜、环上投影、卫星解体成环，聚焦第四级星环中的最大碎块 | 承接 SCENE-008。演化归运动控制，潮汐解体标为假说。沿用 TECH-008，近景跟随模拟冰块，交互见 UI-019 | motion/saturn、features/saturn、camera/saturn | check-saturn 成环时序、投影像素与跨尺度导航 |
+| SCENE-015 | 0.15.0 | 生效 | 做齐传统九颗天体静态近景，保留绕日轨道 | 承接 SCENE-008，保留地球和土星，新增其余七颗，共用行星相机、日心椭圆与细节裁剪。见 UI-020 | features/planets、motion/planets、camera/planet | check-planets 七颗天体、明暗像素、跨年与状态隔离 |
 
 ## TECH · 工程与性能
 

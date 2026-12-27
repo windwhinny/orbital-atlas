@@ -14,6 +14,7 @@ function tickMotion(dt){
  const running=motion.launch.playing,forming=motion.saturn.playing
  rates.saturnActive=stops[camera.body].system==='saturn'
  advanceMotion(motion,dt,rates,heldChannel)
+ if(stops[camera.body].portrait)return
  if(rates.saturnActive){
   if(forming&&(!motion.saturn.playing||performance.now()-lastHud>55))invalidate()
   return

@@ -26,6 +26,7 @@ export function stepZoom(value,target,dt,profile){
   const s=-Math.log(value)
   const pair=smooth(s,.58,.96)*(1-smooth(s,1.36,1.7))
   speed=1.68-.86*pair-.94*smooth(s,2,2.32)*(1-smooth(s,2.95,3.5))
+  if(profile.portrait)speed+=2.5*smooth(s,.17,1.5)
   if(approach&&s<0){
    speed-=.88*smooth(-s,1.65,2.35)
    if(target===Math.exp(-stop))speed=Math.min(speed,Math.sqrt(3.2*Math.abs(gap)))

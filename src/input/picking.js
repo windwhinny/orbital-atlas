@@ -1,5 +1,5 @@
 import {saturnHit} from '../layers/saturn.js'
-import {stops} from '../camera/ranges.js'
+import {stops,zoomTree} from '../camera/ranges.js'
 import {fleet} from '../features/orbit/fleet.mjs'
 import {bodyNames,satelliteTags,coords,stationPosition,locators} from '../layers/guides.js'
 import {closeCraft} from '../camera/approach.js'
@@ -19,6 +19,7 @@ import {H,W} from '../ui/layout.js'
 function pickBody(name){return {id:'go-'+name,body:name,fn:()=>selectBody(name)}}
 const moonTarget=pickBody('moon'),earthTarget=pickBody('earth'),sunTarget=pickBody('sun')
 const saturnTarget=pickBody('saturn'),ringTarget=pickBody('rings')
+const systemTargets=new Map(zoomTree.visibleChildren('system').map(n=>[n.name,pickBody(n.id)]))
 const craftTargets=fleet.map(item=>pickBody(item.id))
 const sample=new V()
 function pickCraft(x,y,focal){
@@ -43,12 +44,17 @@ function bodyTarget(x,y){
   if(id==='saturn'&&camera.body!=='saturn')return saturnTarget
   return
  }
- if(closeCraft())return
+ if(closeCraft()||stops[camera.body].portrait&&!atLargeScale())return
  if(atLargeScale()&&outerSpace?.system.visible){
-  for(const [i,target] of [[0,sunTarget],[1,earthTarget],[3,saturnTarget]]){
-   const o=outerSpace.objects[i]
+  let nearest,distance=16**2
+  for(const o of outerSpace.objects){
+   if(!o.mark.visible)continue
+   const target=systemTargets.get(o.name)
    if(bodyNames.hit(o.mark,x,y))return target
+   const d=(o.mark.x-x)**2+(o.mark.y-y)**2
+   if(d<distance){nearest=target;distance=d}
   }
+  if(nearest)return nearest
  }
  const focal=H*.5/Math.tan(cam.fov*rad*.5)
  const vehicle=pickCraft(x,y,focal)

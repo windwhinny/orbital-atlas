@@ -14,3 +14,10 @@ lroc_color_16bit_srgb_4k.tif converted to JPEG. ldem_16_uint.tif resampled to
 4096 x 2048. East and north slopes and heights packed in relief.jpg.
 Lunar maria centre coordinates: Fourmilab, Named Features on Earth's Moon
 https://www.fourmilab.ch/earthview/features/MOON_nomenclature.html
+
+Mercury, Venus Atmosphere, Mars, Jupiter, Uranus and Neptune by Solar System Scope
+https://www.solarsystemscope.com/textures/ · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Mercury and Mars reduced to 4096 px. Globe shaders adjust tones, haze and local contrast.
+Pluto Color Map PIA11707 · NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute
+https://science.nasa.gov/photojournal/pluto-color-map/
+Reduced to 4096 px. Unobserved southern regions use illustrative shading. No endorsement implied.

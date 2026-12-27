@@ -1,3 +1,5 @@
+import {portraits} from '../features/planets/portraits.mjs'
+import {planets} from '../motion/planets.mjs'
 import {saturnRange,iceRadius} from '../motion/saturn.mjs'
 import {fleet,craftStop} from '../features/orbit/fleet.mjs'
 // Navigation containment is independent of gravity, scene parenting and framing.
@@ -12,6 +14,11 @@ export function catalog(yearStop){
   {id:'moon',kind:'entity',name:'月球',parent:'earth',icon:'moon',typeLabel:'天然卫星',stop:0,pivot:'moon',maxZoom:3.25},
   {id:'saturn',kind:'entity',name:'土星',parent:'system',icon:'saturn',typeLabel:'行星',stop:0,enter:-.68,pivot:'saturn',maxZoom:3.9,system:'saturn'},
   {id:'rings',kind:'entity',name:'星环',parent:'saturn',icon:'rings',typeLabel:'环系',stop:craftStop,pivot:'rings',maxZoom:76,system:'saturn',ringFocus:true},
+  ...portraits.map(portrait=>({
+   id:portrait.id,kind:'entity',name:portrait.name,parent:'system',icon:'globe',
+   typeLabel:portrait.id==='pluto'?'矮行星':'行星',stop:0,enter:-.68,pivot:portrait.id,
+   maxZoom:3.13,system:portrait.id,portrait
+  })),
   ...fleet,
   {id:'rocket',kind:'entity',name:'火箭',icon:'rocket',typeLabel:'运载火箭',parent:'earth',pivot:'rocket',stop:craftStop,maxZoom:82,launch:true}
  ]
@@ -66,6 +73,8 @@ export function compileUniverse(entries){
   }
  }
  const empty=Object.freeze([])
+ const distance=new Map(planets.map(([name,,a])=>[name,a]))
+ children.get('system')?.sort((a,b)=>distance.get(a.name)-distance.get(b.name))
  for(const siblings of children.values())Object.freeze(siblings)
  function at(body,travel){
   const path=routes.get(body)

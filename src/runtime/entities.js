@@ -31,7 +31,7 @@ Promise.all(['daymap','nightmap','clouds','sea','moon','sky','climate'].map(asyn
  ready=true
  $('status').textContent=''
  if(navigator.xr)navigator.xr.isSessionSupported("immersive-vr").then(ok=>{
-  document.title=ok?"星野 · 地球 | VR 就绪":"星野 · 地球 | 平面模式"
+  document.title=ok?"星野 · 太阳系 | VR 就绪":"星野 · 太阳系 | 平面模式"
  }).catch(()=>{})
 }).catch(error=>{
  console.error(error)
@@ -40,4 +40,4 @@ Promise.all(['daymap','nightmap','clouds','sea','moon','sky','climate'].map(asyn
 
 let ready=false
 
-export {corona,globe,haze,lunar,mU,moon,orbit,path,rail,ready,requestRelief,sats,station,sunBall,track,vertexShader,vehicles}
+export {loadTexture,corona,globe,haze,lunar,mU,moon,orbit,path,rail,ready,requestRelief,sats,station,sunBall,track,vertexShader,vehicles}

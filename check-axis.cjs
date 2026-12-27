@@ -97,7 +97,7 @@ const {pathToFileURL}=require('url'),path=require('path')
      check(saved===JSON.stringify([layers,motion]),'settings lost')
      if(id==='pair')check(path.visible&&bodyNames.earthTag.visible&&bodyNames.moonTag.visible,'pair')
      if(id==='year')check(orbitPose.center===1&&orbitCalendar.root.visible,'pivot')
-     if(id==='system')check(outerSpace.system.visible&&outerSpace.objects.length===9&&!outerSpace.galacticDisk.visible,'solar')
+     if(id==='system')check(outerSpace.system.visible&&outerSpace.objects.length===10&&!outerSpace.galacticDisk.visible,'solar')
      if(id==='galaxy')check(!outerSpace.system.visible&&outerSpace.home.mark.visible,'galaxy')
     }
    }

@@ -1,10 +1,10 @@
 {
   "name": "orbital-atlas",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node check-contracts.mjs && node build.mjs && node check-state.cjs && node check-teaching.cjs && node check-celestial.cjs && node check-months.cjs && node check-zoom.cjs && node check-moon.cjs && node check-axis.cjs && node check-vehicles.cjs && node check-markers.cjs && node check-rocket.cjs && node check-saturn.cjs",
+    "test": "node check-contracts.mjs && node build.mjs && node check-state.cjs && node check-teaching.cjs && node check-celestial.cjs && node check-months.cjs && node check-zoom.cjs && node check-moon.cjs && node check-axis.cjs && node check-vehicles.cjs && node check-markers.cjs && node check-rocket.cjs && node check-saturn.cjs && node check-planets.cjs",
     "apk": "bash build.sh",
     "check": "node check-contracts.mjs"
   },

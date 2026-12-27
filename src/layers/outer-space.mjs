@@ -1,24 +1,22 @@
-import {planets,eccentricAnomaly} from '../motion/planets.mjs'
+import {planets,createEllipse} from '../motion/planets.mjs'
 import {inkMap} from '../rendering/style.mjs'
 export function createOuterSpace({T,scene,AU,bodyNames}){
- const rad=Math.PI/180,V=T.Vector3
+ const V=T.Vector3
  function pointOfInterest(name){
   return {name,mark:bodyNames.register(name),pos:new V()}
  }
- const z=new V(0,0,1),x=new V(1,0,0),rot=new T.Quaternion()
+ const rot=new T.Quaternion()
  const system=new T.Group();system.visible=false;system.scale.setScalar(AU);scene.add(system)
- const objects=planets.map(([name,,a,e,inc,L,peri,node])=>{
+ const objects=planets.map(row=>{
+  const [name,,a]=row
   const body=pointOfInterest(name)
   if(!a)return body
-  const q=new T.Quaternion().setFromAxisAngle(z,node*rad)
-   .multiply(rot.setFromAxisAngle(x,inc*rad)).multiply(rot.setFromAxisAngle(z,(peri-node)*rad))
-  const point=(p,E)=>p.set(a*(Math.cos(E)-e),a*Math.sqrt(1-e*e)*Math.sin(E),0).applyQuaternion(q)
+  const {point,at}=createEllipse(T,row)
   const geo=new T.BufferGeometry().setFromPoints(Array.from({length:256},(_,i)=>point(new V(),Math.PI*i/128)))
   body.ring=new T.LineLoop(geo,new T.LineBasicMaterial({color:inkMap.orbit,transparent:true,depthWrite:false}))
   system.add(body.ring)
   body.move=day=>{
-   const E=eccentricAnomaly(a,e,L,peri,day)
-   point(body.pos,E).applyQuaternion(system.quaternion).multiplyScalar(AU).add(system.position)
+   at(body.pos,day).applyQuaternion(system.quaternion).multiplyScalar(AU).add(system.position)
   }
   return body
  })

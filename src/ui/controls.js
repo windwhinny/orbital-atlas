@@ -159,10 +159,11 @@ function legend(){
 function outerPanels(){
  const galaxy=currentScale()==='galaxy'
  const title=galaxy?'银河系':'太阳系'
- const text=galaxy?'旋臂结构示意  ·  太阳系距银心约 2.6 万光年':'八大行星轨道  ·  亮点为位置标记'
+ const text=galaxy?'旋臂结构示意  ·  太阳系距银心约 2.6 万光年':'八大行星与冥王星  ·  点击名称观察'
  label(title,W/2,45,21,white,'center',600)
  glass(W/2-221,H-80,442,54,27)
- label(text,W/2,H-53,16,white)
+ label(text,W/2-(galaxy?0:52),H-53,16,white)
+ if(!galaxy)tool('orbitPlanets',W/2+108,H-74,104,42,motion.orbiting?'暂停公转':'播放公转',()=>motion.orbiting=!motion.orbiting,motion.orbiting,15)
 }
 
 export {divider,ink,legend,motionBar,outerPanels,pill,sidebars,tool,zone}

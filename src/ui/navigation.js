@@ -55,7 +55,7 @@ function bodySelector(x,level){
 
 // Cache the visible tree, skipping the same framing groups as the breadcrumb.
 // Numbered siblings share a compact grid without adding an intermediate node.
-const menus=new Map(),columns=7
+const menus=new Map(),columns=9
 function menuFor(root){
  if(menus.has(root))return menus.get(root)
  const rows=[]
@@ -66,12 +66,12 @@ function menuFor(root){
   for(const item of children){
    if(item.number){numbered.push(item);continue}
    rows.push({item,depth,top:height})
-   height+=40
+   height+=36
    visit(item.id,depth+1)
   }
   if(numbered.length){
    rows.push({numbered,depth,top:height})
-   height+=34+Math.ceil(numbered.length/columns)*38
+   height+=34+Math.ceil(numbered.length/columns)*34
   }
  }
  visit(root,0)
@@ -83,15 +83,15 @@ function drawBodyMenu(cursor){
  const trail=zoomTree.breadcrumb(camera.body)
  const root=trail[trail.findIndex(zoomTree.isEntity)-1]
  const {rows,height}=menuFor(root)
- const x=Math.max(200,cursor-8),y=114,w=324
+ const x=Math.max(200,cursor-8),y=114,w=356
  Object.assign(menuBounds,{x,y,w,h:height})
  glass(x,y,w,height,20)
  label(stops[root].name,x+20,y+21,14,muted,'left',570)
  for(const {item,numbered,depth,top} of rows){
-  const l=x+10+depth*28,t=y+top,cy=t+19,span=x+w-10-l
+  const l=x+10+depth*28,t=y+top,cy=t+18,span=x+w-10-l
   if(depth){
    const left=l-8
-   rect(left,t-1,1,numbered?20:40,'#c7dcf355',0)
+   rect(left,t-1,1,numbered?20:36,'#c7dcf355',0)
    rect(left,cy,12,1,'#c7dcf355',0)
   }
   if(numbered){
@@ -99,21 +99,21 @@ function drawBodyMenu(cursor){
    label('编号',x+w-24,cy,13,muted,'right')
    const dx=span/columns
    numbered.forEach(({id,number},i)=>{
-    const key='select'+id,on=camera.body===id,px=l+i%columns*dx,py=t+34+Math.floor(i/columns)*38
-    pill(key,px+2,py+2,dx-4,34,on,10)
-    label(number,px+dx/2,py+19,15,on?ink:white)
-    zone(key,px,py,dx,38,()=>selectBody(id))
+    const key='select'+id,on=camera.body===id,px=l+i%columns*dx,py=t+34+Math.floor(i/columns)*34
+    pill(key,px+2,py+2,dx-4,30,on,10)
+    label(number,px+dx/2,py+17,15,on?ink:white)
+    zone(key,px,py,dx,34,()=>selectBody(id))
    })
    continue
   }
   const {id,name,icon:glyph,typeLabel}=item
   const key='select'+id,on=camera.body===id,c=on?ink:white
-  pill(key,l,cy-17,span,34,on,13)
+  pill(key,l,cy-16,span,32,on,13)
   icon(glyph,l+20,cy,18,c)
   label(name,l+42,cy,16,c,'left',on?580:460)
   label(typeLabel,x+w-46,cy,13,on?ink:muted,'right')
   if(on)label('✓',x+w-27,cy,15,ink)
-  zone(key,l,t,span,40,()=>selectBody(id))
+  zone(key,l,t,span,36,()=>selectBody(id))
  }
 }
 

@@ -9,6 +9,8 @@ import {pi} from './setup.js'
 import {camera,motion} from './state.js'
 import {invalidateGlass} from '../ui/glass.js'
 import {invalidate,setBodyMenu,setHover,setTab} from '../ui/session.js'
+import {preparePortrait} from '../layers/portrait.js'
+import {startPortrait} from '../camera/planet.js'
 
 const bookmarks=new Map()
 let departure=null
@@ -25,6 +27,7 @@ function selectBody(name){
  setBodyMenu(false)
  const previous=camera.body
  if(previous===name){
+  if(stops[name].portrait)preparePortrait(stops[name].portrait)
   flyToScale(zoomTree.path(name)[0])
   return true
  }
@@ -43,6 +46,10 @@ function selectBody(name){
  if(nextSystem||priorSystem){
   departure=null;setTab(-1)
   if(nextSystem!==priorSystem&&!ready)Object.assign(camera,earthView,{zoom:1})
+  if(stops[name].portrait){
+   startPortrait()
+   preparePortrait(stops[name].portrait)
+  }
   Object.assign(camera,earthView,{body:name})
   if(name==='moon')requestRelief()
   selectDirector(name);setHover('');invalidateGlass()

@@ -41,7 +41,12 @@ for(const id of ['earth','moon','sun']){
  assert.deepEqual(tree.breadcrumb(id),id==='moon'?['galaxy','system','earth',id]:['galaxy','system',id])
  assert.deepEqual(tree.path(id),id==='sun'?['system','galaxy']:[id,'pair','year','system','galaxy'])
 }
-assert.deepEqual(tree.visibleChildren('system').map(n=>n.id),['sun','earth','saturn'])
+assert.deepEqual(tree.visibleChildren('system').map(n=>n.id),['sun','mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','pluto'])
+for(const {id,portrait} of tree.entities.filter(n=>n.portrait)){
+ assert.deepEqual(tree.path(id),[id,'system','galaxy'])
+ assert.deepEqual(tree.breadcrumb(id),['galaxy','system',id])
+ assert(existsSync('assets/'+portrait.file)&&portrait.radius>=portrait.polar)
+}
 assert.deepEqual(tree.breadcrumb('saturn'),['galaxy','system','saturn'])
 assert.deepEqual(tree.breadcrumb('rings'),['galaxy','system','saturn','rings'])
 assert.deepEqual(tree.visibleChildren('saturn').map(n=>n.id),['rings'])

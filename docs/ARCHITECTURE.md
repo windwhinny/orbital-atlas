@@ -1,4 +1,4 @@
-# 架构与决策 · 星野 0.14.0
+# 架构与决策 · 星野 0.15.0
 
 [产品规则](PRODUCT.md) · [需求演化](REQUIREMENTS.md) · [视觉规范](../UI.md) · [性能规范](PERFORMANCE.md) · [开发说明](../DEVELOPMENT.md)
 
@@ -127,7 +127,14 @@ layers/launch.js 在初始化时一次性设置局部不透明网格顺序。行
 
 ## 土星局部坐标与时间轴 · SCENE-014
 
-- universe/catalog 注册 saturn 和 rings 两个实体。camera/saturn 按系统图使用的轨道求太阳相对方向，在土星局部先求焦点再转向观察坐标，避免把米级偏移写入天文单位量级的 GPU 坐标。星环复用 TECH-008 接近函数。用当前碎块尺度解算终点距离，镜头独立于星环进度。
+- universe/catalog 注册 saturn 和 rings 两个实体。camera/planet 按系统图使用的轨道求太阳相对方向，在土星局部先求焦点再转向观察坐标，避免把米级偏移写入天文单位量级的 GPU 坐标。星环复用 TECH-008 接近函数。用当前碎块尺度解算终点距离，镜头独立于星环进度。
 - motion/saturn.mjs 的 ringState 保存演示秒数、自转、成环后的漂移和各播放开关。clock 在同一个动画循环推进。sampleRings 按绝对进度采样轨道半径、相位、拉伸、扩散、剪切和沉降。拖动不重放之前的帧。不同粒子集用独立固定种子，首次访问顺序不影响结果。
 - layers/saturn 负责可见性、标记、命中与放大观察。features/saturn/system 组织局部几何体。ice 负责母卫星、近景碎片和环粒，debris 在 GPU 上按开普勒角速度 ω ∝ r⁻³ᐟ²展开碎片，shading 负责云带、环缝和阴影。日光射线与扁球判交求环上阴影，与赤道平面判交并采样环带不透明度求土星上的环影。
 - ui/saturn 负责时间轴和图层操作。detail 在演化早期用独立相机和缓存帧缓冲渲染相同的局部网格，渲染结束恢复主目标、清屏色和 XR 状态。放大观察不改运动、几何大小或用户视角。
+
+## 共用行星近景 · SCENE-015
+
+1. features/planets/portraits.mjs 维护尺寸、材质类型、默认经线、取景角和一句可见特征。universe/catalog 创建独立实体。按轨道半长轴排列可见节点，原有物理数组索引保持稳定。
+2. motion/planets.mjs 的 createEllipse 为太阳系轨道、定位点和 camera/planet 提供同一套椭圆采样。地球课程仍使用年内日期，elapsedYears 累计完整年份，外行星走连续时间。切换缩放轴不修改时钟。
+3. camera/planet 复用土星的日心坐标和大尺度交接，星环单独使用近距离跟踪。代表性朝向和倾斜用于静态展示，无实时自转或行星季节模型。相机行程统一经过 stepZoom 和 mixDistance。
+4. layers/portrait 按关注点加载，先判可见性再提交。features/planets/surface.mjs 用同一个椭球网格和着色器处理明暗、边缘薄雾与纹理细节。UI 从同一可见子树生成相邻入口。新外观不登记课程或隐式叠加图层。

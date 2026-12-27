@@ -1,6 +1,24 @@
-# 星野 · 地球与土星 0.14.0
+# 星野 · 太阳系 0.15.0
 
 本机优先。源码仓库首次使用运行 `npm ci` 和 `npm run build`，用 Chrome 打开 `assets/index.html`。目录版需完整解压并保留平级的 assets 和 offline 两个目录。单文件版 Orbital-Atlas.html 可以直接用浏览器打开，不需要本地服务。
+
+## 近看九颗天体
+
+点左上角当前天体名称，按距日顺序选取。也能从太阳系全景点击名称或标记。拖动可看背面，滚轮或双指缩放。新增近景只有一行外观说明和相邻天体入口。回到太阳系可按「播放公转」，与地球公转共用时钟。地球和土星仍保留已有教学操作。
+
+| 入口参数 | 近景 | 建议观察 |
+|---|---|---|
+| `?body=mercury` | 水星 | 撞击坑和放射纹 |
+| `?body=venus` | 金星 | 亮黄色的厚云层 |
+| `?body=earth` | 地球 | 海陆、云层与城市夜光 |
+| `?body=mars` | 火星 | 水手谷和周围的高地 |
+| `?body=jupiter` | 木星 | 云带与大红斑 |
+| `?body=saturn` | 土星 | 星环与相互投影 |
+| `?body=uranus` | 天王星 | 浅青色大气与倾斜的条带 |
+| `?body=neptune` | 海王星 | 蓝色大气里的高空云 |
+| `?body=pluto` | 冥王星 | 浅色心形汤博区 |
+
+按[现行分类](https://science.nasa.gov/solar-system/planets/)，前八颗为行星，冥王星为矮行星。主尺度使用[行星尺寸资料](https://ssd.jpl.nasa.gov/planets/phys_par.html)，近景按半径安排不同拍摄距离。静态纹理来自 [Solar System Scope](https://www.solarsystemscope.com/textures/) 与[新视野号冥王星拼接图](https://science.nasa.gov/photojournal/pluto-color-map/)。冥王星南部缺测区域用低对比度霜色示意。海王星参考[牛津大学的颜色研究](https://www.physics.ox.ac.uk/news/true-colours-neptune-and-uranus)降低蓝色饱和度。云纹、明暗和色彩供教学观察，不能作为实时气象或测高数据。许可和处理说明见 assets/CREDITS.txt。
 
 ## 体验土星与星环
 
@@ -75,6 +93,7 @@
 | 天宫或教学卫星 | 航天器 → 地球 → 地月 → 地日 → 太阳系 → 银河系 |
 | 地球 | 地球 → 地月 → 地日 → 太阳系 → 银河系 |
 | 月球 | 月球 → 地月 → 地日 → 太阳系 → 银河系 |
+| 水星、金星、火星、木星、天王星、海王星、冥王星 | 所选天体 → 太阳系 → 银河系 |
 | 土星 | 土星 → 太阳系 → 银河系 |
 | 星环 | 星环 → 土星 → 太阳系 → 银河系 |
 | 太阳 | 太阳系 → 银河系 |
@@ -83,7 +102,7 @@
 
 ## 大尺度教学示意
 
-太阳系展示八大行星轨道。亮点和文字用于定位，亮点大小不表示行星直径。地球沿用课程的圆轨道和季节日期，其余行星使用 [JPL 近似轨道参数](https://ssd.jpl.nasa.gov/planets/approx_pos.html) 演示一个教学年，不能用于查询实时星历。银河系是程序生成的三维结构示意，参考 [NASA 对银河系尺度的说明](https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/)和[太阳系距银心的位置](https://science.nasa.gov/svs/milky-way-center-in-multiple-wavelengths/)。星点与旋臂没有逐星对应实测星表。
+太阳系展示八大行星和冥王星的轨道。亮点和文字用于定位，亮点大小不表示行星直径。地球沿用课程的圆轨道和季节日期，其余对象用近似椭圆轨道，行星采用 [JPL 的近似算法](https://ssd.jpl.nasa.gov/planets/approx_pos.html)，冥王星使用旧版 J2000 根数。连续播放可以跨年，不能用于查询实时星历。银河系是程序生成的三维结构示意，参考 [NASA 对银河系尺度的说明](https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/)和[太阳系距银心的位置](https://science.nasa.gov/svs/milky-way-center-in-multiple-wavelengths/)。星点与旋臂没有逐星对应实测星表。
 
 ## 公转轨道上的月份
 
