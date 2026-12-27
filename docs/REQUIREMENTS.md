@@ -56,6 +56,7 @@
 | TECH-002 | 08bf61c 至 0.11 | 生效 | 帧内采样、GPU 优先、延迟昂贵计算 | 风粒子、太阳光、玻璃用着色器，地名合批 | runtime/frame、rendering | 性能规范与实测 |
 | TECH-003 | 0.11 | 生效 | 减少逐天体特判和隐式依赖 | 显式模块、场景发现、时钟独立，保留离线入口 | build.mjs、src/main.js | npm test |
 | TECH-004 | 0.11 | 生效 | 后续 AI 能查清规范、决策和需求演变 | 根目录入口、分级文档和静态检查 | AGENTS、docs | npm run check |
+| TECH-005 | 0.11 修复 | 生效 | 本机文件链接提示影像加载失败 | 浏览器文件来源隔离被旧测试启动参数掩盖，改用本地影像包，保留 HTTP 与单文件入口 | build.mjs、runtime/textures.js | 默认文件安全策略下打开地球、切换月球、复核 HTTP |
 
 ## 追加方法
 

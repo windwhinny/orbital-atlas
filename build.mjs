@@ -1,5 +1,5 @@
 // Keep a classic single-script output for file:// and the headset loopback server.
-import {writeFileSync,readdirSync} from 'node:fs'
+import {writeFileSync,readdirSync,readFileSync,mkdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {Script} from 'node:vm'
 import {build} from 'esbuild'
@@ -24,3 +24,21 @@ const result=await build({
 const bundle="// Generated from src/ by node build.mjs.\n'use strict';\n"+result.outputFiles[0].text
 new Script(bundle)
 writeFileSync('assets/app.js',bundle)
+
+// Keep the encoded files outside assets so HTTP and Android never pay for them.
+const images={}
+for(const file of readdirSync('assets').filter(f=>/\.(jpg|png)$/.test(f)).sort()){
+ const mime=file.endsWith('.png')?'image/png':'image/jpeg'
+ images[file]='data:'+mime+';base64,'+readFileSync('assets/'+file,'base64')
+}
+const pack='window.atlasImages='+JSON.stringify(images)+';'
+mkdirSync('offline',{recursive:true})
+writeFileSync('offline/textures.js',pack)
+if(process.argv.includes('--standalone')){
+ const html=readFileSync('assets/index.html','utf8')
+ const inline=code=>'<script>'+code.replace(/<\/script/gi,'<\\/script')+'\n</script>'
+ const page=html.replace('<script src="three.js"></script>',()=>inline(readFileSync('assets/three.js','utf8')))
+  .replace('<script src="app.js"></script>',()=>inline(pack)+inline(bundle))
+ const credits=['CREDITS.txt','LICENSE'].map(file=>readFileSync('assets/'+file,'utf8')).join('\n')
+ writeFileSync('offline/Orbital-Atlas.html',page+'\n<!--\n'+credits.replaceAll('--','- -')+'\n-->')
+}

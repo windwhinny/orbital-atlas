@@ -12,7 +12,7 @@ npm test
 git diff --check
 ```
 
-打开 assets/index.html。源码包附带可运行脚本，Git 忽略 assets/app.js。开发时每个工作树独立构建。修改依赖时通过 npm 更新 package-lock.json。离线分发不得要求浏览器在线加载 CDN。
+打开 assets/index.html。源码包附带可运行脚本，Git 忽略 assets/app.js 和 offline/。目录版必须同时保留 assets/ 与 offline/。用 `node build.mjs --standalone` 导出可单独移动的 offline/Orbital-Atlas.html。浏览器回归不得放宽文件访问或跨域限制。开发时每个工作树独立构建。修改依赖时通过 npm 更新 package-lock.json。离线分发不得要求浏览器在线加载 CDN。
 
 | 验收入口 | 覆盖范围 |
 |---|---|

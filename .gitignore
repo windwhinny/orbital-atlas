@@ -6,3 +6,4 @@ node_modules
 *.idsig
 .DS_Store
 assets/app.js
+offline/

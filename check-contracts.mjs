@@ -10,7 +10,7 @@ import {inkMap,typography} from './src/rendering/style.mjs'
 const read=file=>readFileSync(file,'utf8')
 const all=readdirSync('src',{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>/\.m?js$/.test(f))
 const globals=new Set(('Array Boolean Error Float32Array Float64Array Infinity JSON Map Math NaN Number Object Promise Set String Symbol TypeError Uint16Array Uint32Array Uint8Array undefined').split(' '))
-const browser=new Set('Path2D THREE URLSearchParams devicePixelRatio document fetch innerHeight innerWidth location navigator performance requestIdleCallback setInterval window'.split(' '))
+const browser=new Set('Path2D THREE console URLSearchParams devicePixelRatio document fetch innerHeight innerWidth location navigator performance requestIdleCallback setInterval window'.split(' '))
 for(const file of all){
  const code=read('src/'+file)
  const pure=/^(universe|motion)\//.test(file)||file.includes('/scenes/')
@@ -68,6 +68,9 @@ assert.throws(()=>createSceneRegistry([sample,sample],tree,obj))
 for(const patch of [{camera:{body:'sun'}},{motion:{day:400}},{layers:{bad:true}},{layers:{moonMarkers:true}},{motion:{orbiting:'yes'}}])
  assert.throws(()=>createSceneRegistry([{...sample,patch}],tree,obj))
 
+for(const file of readdirSync('.').filter(name=>/^check-.*[.]cjs$/.test(name))){
+ assert(!/--allow-file-access-from-files|--disable-web-security/.test(read(file)),'Unsafe browser test settings in '+file)
+}
 const docs=['AGENTS.md','README.md','UI.md','DEVELOPMENT.md','docs/PRODUCT.md','docs/ARCHITECTURE.md','docs/REQUIREMENTS.md','docs/PERFORMANCE.md']
 for(const file of docs){
  assert(existsSync(file),'Missing '+file)

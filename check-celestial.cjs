@@ -1,7 +1,7 @@
 const puppeteer=require('puppeteer-core')
 const {pathToFileURL}=require('url'),path=require('path')
 ;(async()=>{
- const b=await puppeteer.launch({executablePath:process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--allow-file-access-from-files','--enable-unsafe-swiftshader','--disable-background-networking']})
+ const b=await puppeteer.launch({executablePath:process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--enable-unsafe-swiftshader','--disable-background-networking']})
  try{
   const page=await b.newPage(),errors=[]
   page.on('pageerror',e=>errors.push(e.message))
