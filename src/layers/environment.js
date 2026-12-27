@@ -16,10 +16,11 @@ const fieldGeo=new T.BufferGeometry()
 fieldGeo.setAttribute('position',new T.Float32BufferAttribute(fieldPoints,3))
 magnetic.add(new T.LineSegments(fieldGeo,new T.LineBasicMaterial({color:0x65ffe1,transparent:true,opacity:.54})))
 const windGPU=createWind({T,frame}),wind=windGPU.node
+let orbitCalendar
 function syncLayers(dt){
  const {focus,section}=camera
  const surface=frame.visible&&section===2&&!camera.year&&!camera.view
- const {dec,climateMonth}=calendar(motion.day)
+ const {dec,climateMonth,month,longitude}=calendar(motion.day)
  U.closeView.value=+(focus!==0||camera.nearby);U.nightOn.value=+layers.night;U.cloudsOn.value=+layers.clouds
  U.heat.value=layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
  lines.visible=surface&&layers.axis
@@ -29,14 +30,22 @@ function syncLayers(dt){
  polar.visible=latBand.children[4].visible=layers.axis&&focus===0
  const overview=section===1||camera.year&&section===2
  const close=surface&&focus===0&&!camera.nearby
- ecliptic.sync(layers.axis&&(close||overview),overview,observer,frame,axis,motion.tilt,calendar(motion.day).longitude)
+ ecliptic.sync(layers.axis&&(close||overview),overview,observer,frame,axis,motion.tilt,longitude)
+ if(overview&&layers.markers){
+  if(!orbitCalendar)orbitCalendar=createOrbitCalendar({T,scene,AU,starts,midpoints,longitudeAt})
+  ecliptic.nameO.visible=false
+  const bottom=section===1?113:tab===1||tab===2?248:tab===0||tab===3?166:95
+  orbitCalendar.update({path,frame,month,longitude,height:H,width:W,fov:cam.fov,
+   axisLabels:layers.axis?ecliptic.tags:null,bottom:bottom-H/2,tilt:motion.tilt,
+   card:section===2?cards.box:null,hover})
+ }else if(orbitCalendar)orbitCalendar.root.visible=false
  beam.node.visible=surface&&layers.rays
  beam.halo.visible=layers.rays&&(overview||close||surface&&focus===1||section===2&&camera.view===2&&!camera.year)
  magnetic.visible=surface&&layers.field;wind.visible=surface&&layers.wind
  orbit.visible=surface&&layers.satellites;locators.visible=orbit.visible&&layers.markers
  if(orbit.visible)updateSatellites()
  if(beam.node.visible||beam.halo.visible||wind.visible){
-  beam.sync(observer,sunBall.position,dt,overview||camera.view===2,calendar(motion.day).longitude)
+  beam.sync(observer,sunBall.position,dt,overview||camera.view===2,longitude)
   wind.quaternion.copy(beam.node.quaternion)
   if(wind.visible)windGPU.tick(dt,layers.field)
  }

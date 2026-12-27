@@ -18,7 +18,7 @@ const ask=()=>director.interrupt({anchor:'earth.locations.beijing',content:{
  title:'什么是太阳高度角？',value:'北京正午约 {{beijing.noon}}°',
  description:'从地平线向上量到太阳的角度。太阳刚升起时约为 0°，在头顶正上方时是 90°。'
 }})
-const cards=createCards({ctx,glass,label,rect,tool,zone,icon,white,muted,cyan,ink,format:bindings.format,director,ask,motion})
+const cards=createCards({ctx,glass,label,rect,tool,zone,icon,white,muted,cyan,ink,format:bindings.format,director,ask,motion,camera})
 window.orbitalAtlas=Object.freeze({
  listAnchors:()=>anchors.keys.slice(),
  annotate:data=>director.show(validateNote(data)),clear:director.close,
@@ -60,7 +60,7 @@ function updateTeaching(t,xr,dt){
  const b=cards.box
  if(!hidden&&note.type!=='caption'){
   const marker=!b.h&&note.type!=='arrow'
-  const x=marker?p.x:b.h?(side==='left'?b.x+b.w:b.x):p.x-90
+  const x=marker?p.x:b.h?(b.x<W/2?b.x+b.w:b.x):p.x-90
   const y=marker?p.y:b.h?b.y+Math.min(b.h-28,93):p.y-48
   if(!b.h||p.x<b.x-12||p.x>b.x+b.w+12||p.y<b.y-12||p.y>b.y+b.h+12)
    pointerLine.move(x,y,p.x,p.y,W,H,t*.001,age*2.6,marker)

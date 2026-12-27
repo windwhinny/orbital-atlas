@@ -40,7 +40,12 @@ function seek(x){
  setDay((x-slide.x)/slide.w*365)
  if(displayDay!==Math.floor(motion.day))invalidate()
 }
-function target(x,y){return actions.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)}
+const monthTargets=midpoints.map((day,i)=>({id:'monthTag'+i,fn:()=>setDay(day)}))
+function target(x,y){
+ const button=actions.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
+ if(button||!orbitCalendar||!layers.markers||!isOverview()||r.xr.isPresenting)return button
+ return monthTargets[orbitCalendar.pick(x-W/2,H/2-y)]
+}
 function hit(x,y){
  stopInertia()
  if(slide&&x>=slide.x-20&&x<=slide.x+slide.w+20&&y>=slide.y&&y<=slide.y+38){director.pause();seek(x);return 'slide'}

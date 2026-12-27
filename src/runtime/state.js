@@ -4,11 +4,16 @@ const camera={focus:0,view:0,lens:1,year:false,nearby:false,section:2,yearYaw:0,
 const baseLayers={night:true,heat:false,satellites:false,axis:false,field:false,wind:false,rays:true,clouds:true,heatKind:1,markers:true}
 const layers={...baseLayers}
 // A shareable local teaching view. The ordinary startup preset stays unchanged.
-if(new URLSearchParams(location.search).get('axis')==='1')layers.axis=true
+const preview=new URLSearchParams(location.search)
+if(preview.get('axis')==='1')layers.axis=true
 const motion={
  spinning:true,spinSpeed:1,angle:-1.55,orbiting:false,orbitSpeed:1,day:0,tilt:true,
  lunarKind:4,phase:1,stage:1,auto:false,timer:0,lunarSpeed:1,
  satelliteRunning:true,satelliteSpeed:1,orbitTime:0,turnLeft:0
+}
+if(preview.get('year')==='1'){
+ camera.year=true;camera.yearPitch=.76;camera.yearZoom=1.08
+ motion.orbiting=preview.get('play')==='1'
 }
 const state={camera,layers,motion}
 const layerKeys=['night','heat','satellites','axis','field','wind','rays','clouds']
@@ -20,4 +25,4 @@ function applyPatch(patch){
   if(patch[key])Object.assign(state[key],patch[key])
  }
 }
-let mode=-1,tab=-1,displayDay=-1
+let mode=-1,tab=camera.year?1:-1,displayDay=-1

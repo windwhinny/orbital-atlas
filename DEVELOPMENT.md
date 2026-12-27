@@ -10,6 +10,7 @@
 node build.mjs
 node check-state.cjs
 node check-teaching.cjs
+node check-months.cjs
 node check-celestial.cjs
 ```
 
@@ -40,6 +41,10 @@ Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipali
 `layers/solar-rays.mjs` 使用地球半径作局部单位。向阳圆盘用黄金角分布采样 17 条入射线，长线段按对数距离细分。太阳周围另用球面分布采样 61 条光线，在顶点着色器中从光球层向外延伸，示意长度随观察范围改变。两组光线均独立于屏幕朝向。名称与定位框独立于天体球体，深度测试和遮挡判定共同控制可见性。
 
 `layers/ecliptic.mjs` 与天体共用 observer 基底。地心坐标的 XY 面就是黄道面，+Z 是法线，圆形轨道圆心在 (AU, 0, 0)。靠近地球的轨道顶点加密，使用半角公式避免日地量级差造成的精度损失。全景保留已有的轨道线并用网格着色器加亮。地心处轨道切线指向 −Y，黄道面垂线指向 +Z，三维直角标记固定在 YZ 平面。近景用透视可见的轨道段穿过地心。90° 文字锚定折角顶点，随镜头保持正向可读。
+
+## 公转月份
+
+`layers/orbit-calendar.mjs` 在公转全景首次显示时加载。日心轨道基底与 path 保持一致，月份刻度的位置由 `motion/calendar.js` 的 longitudeAt 按月初和月中计算。当前月切换复用预生成的弧段和字形图集，月名、太阳、地球标记共用一个绘制批次。投影与碰撞处理使用面板逻辑像素。桌面命中检测使用最终标签位置。运行 check-months.cjs 时可以设置 ATLAS_URL 以检查本机 HTTP 服务。
 
 ## 帧更新
 

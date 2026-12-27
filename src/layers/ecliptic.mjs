@@ -200,5 +200,5 @@ export function createEcliptic({T,scene,RE,AU}){
    labelOrbit(center,observer)
   }
  }
- return {root,diagram,track,crossing,plane,vertical,corner,foot,base,alongNormal,alongTangent,labelAnchor,angle,axisArc,sync}
+ return {tags,nameO,root,diagram,track,crossing,plane,vertical,corner,foot,base,alongNormal,alongTangent,labelAnchor,angle,axisArc,sync}
 }

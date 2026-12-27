@@ -1,4 +1,4 @@
-export function createCards({ctx,glass,label,rect,tool,zone,icon,white,muted,cyan,ink,format,director:d,ask,motion}){
+export function createCards({ctx,glass,label,rect,tool,zone,icon,white,muted,cyan,ink,format,director:d,ask,motion,camera}){
  const box={x:0,y:0,w:306,h:0}
  const cache=new Map()
  function linesOf(text){
@@ -31,7 +31,8 @@ export function createCards({ctx,glass,label,rect,tool,zone,icon,white,muted,cya
   const lines=description?linesOf(format(description)):[]
   const extra=note.comparison&&!customDate?68:0
   const w=box.w,h=105+lines.length*24+extra+(tour||question?55:8)
-  const x=side==='right'?W-198-w:198,y=Math.max(124,Math.min(H*.143,H-249-h))
+  const compact=camera.year&&h<=208
+  const x=compact?32:side==='right'?W-198-w:198,y=compact?115:Math.max(124,Math.min(H*.143,H-249-h))
   Object.assign(box,{x,y,h})
   glass(x,y,w,h,22)
   const caption=hidden?'目标在视野外或被遮挡':question?'课堂提问':tour?'北京四季课    0'+(step+1)+' / 0'+d.total:'观察提示'
