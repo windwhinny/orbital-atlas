@@ -7,7 +7,7 @@ import {drawLaunch} from '../layers/launch.js'
 import {footprint} from '../rendering/footprint.mjs'
 import {applyCraftCamera,syncVehicle} from '../camera/vehicle.js'
 import {astronomy,bodies,earthBasis,orbitObserver} from '../camera/astronomy.js'
-import {animateCamera,flight} from '../camera/flight.js'
+import {advanceDirect,animateCamera,flight} from '../camera/flight.js'
 import {glow} from '../camera/horizon.js'
 import {earthLitPercent,lunarBasis,lunarCamera,lunarFov,resetLunarFov} from '../camera/moon.js'
 import {orbitPose,placeOrbitCamera,resetLunarTwist,space} from '../camera/orbit.js'
@@ -31,6 +31,7 @@ import {invalidate} from '../ui/session.js'
 
 const bodyMeshes=new Map([['earth',globe],['moon',moon],['sun',sunBall]])
 function renderWorld(dt){
+ advanceDirect(dt)
  const {focus,view,lens,section}=camera
  const here=onMoon()||departingBody(zoomTravel())==='moon',looking=!here&&section===2&&focus===2
  if((!here||isOrbitCamera()&&zoomTravel()>.24)&&lunarFov&&!flight?.toEarth){resetLunarFov()}

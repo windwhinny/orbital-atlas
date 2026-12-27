@@ -28,6 +28,8 @@ const {pathToFileURL}=require('url'),path=require('path')
   })
   await click('level2');await click('selectstation')
   await wait("vehicles.id==='station'&&currentScale()==='station'")
+  await click('nextCraft');await wait("vehicles.id==='sat-01'")
+  await click('previousCraft');await wait("vehicles.id==='station'")
   const yaw=await p.evaluate(()=>{
    if(saved!==JSON.stringify([motion,layers]))throw Error('selection mutated settings')
    return camera.yaw
@@ -80,7 +82,23 @@ const {pathToFileURL}=require('url'),path=require('path')
    const before=JSON.stringify([layers,motion]),calls={}
    const list=zoomTree.entities.filter(n=>n.model)
    for(const item of list){
-    selectBody(item.id);settle()
+    const yaw=camera.yaw,pitch=camera.pitch,origin=camera.body
+    selectBody(item.id)
+    let swap=false,blended=false
+    for(let i=0;i<24;i++){
+     advanceZoom(1/60);renderWorld(1/60)
+     check(zoomGoal===null&&currentScale()===camera.body,'detour through parent scale')
+     check(camera.body===origin||camera.body===item.id,'unexpected intermediate body')
+     check(vehicles.id===camera.body&&frame.position.length()>RE,'lost orbital anchor')
+     if(veil.visible&&veil.material.opacity>0&&veil.material.opacity<1)blended=true
+     if(!swap&&camera.body===item.id){
+      check(veil.visible&&veil.material.opacity===1,'visible pose cut')
+      swap=true
+     }
+     if(!flight)break
+    }
+    check(swap&&blended&&!flight&&!veil.visible&&camera.yaw===yaw&&camera.pitch===pitch,'instant peer transition')
+    refresh();settle()
     const model=vehicles.active
     check(model.visible&&vehicles.id===item.id,'wrong model '+item.id)
     check(!actions.some(a=>/^(range-|lesson|moonScene)/.test(a.id)),'unexpected vehicle shortcut')
@@ -102,6 +120,11 @@ const {pathToFileURL}=require('url'),path=require('path')
     check(!!a,'missing '+id)
     hit(a.x+a.w/2,a.y+a.h/2)
    }
+   // Repeat the command before the fade ends, then take over with a wheel.
+   press('nextCraft');press('nextCraft');settle()
+   check(camera.body==='sat-01'&&vehicles.id==='sat-01','latest target wins')
+   press('nextCraft');renderWorld(.04);zoomBy(1.12);settle()
+   check(camera.body==='sat-01'&&camera.zoom>zoomTree.zoom('sat-01')&&!veil.visible,'wheel takeover')
    for(const id of ['moon','station','sat-01','moon']){
     if(id==='sat-01'){
      press('level3')
@@ -111,6 +134,7 @@ const {pathToFileURL}=require('url'),path=require('path')
     }else{press('level3');press('select'+id)}
     settle()
     check(camera.body===id&&!bodyMenu,'sibling '+id)
+    check(currentScale()===id&&!veil.visible,'wrong peer stop '+id)
     check(JSON.stringify([layers,motion])===before,'sibling flight changed settings')
    }
    check(actions.find(a=>a.id==='run0').x<actions.find(a=>a.id==='lunaRun').x,'Moon parent control')

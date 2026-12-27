@@ -19,13 +19,14 @@
 | CORE-009 | 0.11 | 生效 | 一棵树，分组不可关注，太阳独立为实体 | 避免非法选择先污染相机再报错 | universe/catalog | check-contracts、check-axis |
 | CORE-010 | 0.11 | 生效 | 换天体不改变月相速度或节奏 | 沿用 CORE-002，修复同样一秒后 45° 与 60° 的差异 | motion/clock | check-axis |
 | CORE-011 | 0.12 | 生效 | 地球下增加第四层实体并沿父路径缩放 | 分组仍不可选，航天器与地球共用镜头操作。月球归属见 CORE-012 | universe/catalog、camera/vehicle | check-contracts、check-vehicles |
-| CORE-012 | 0.12.2 | 生效 | 月球、天宫与编号卫星同属地球第四层 | 统一实体父节点。月球与地球同一近景档，月球拉远直达地月。保留航天器经地球拉远 | universe/catalog | check-contracts、check-axis、check-moon |
+| CORE-012 | 0.12.2 | 生效 | 月球、天宫与编号卫星同属地球第四层 | 统一实体父节点。月球与地球同一近景档，月球拉远直达地月。手动拉远仍经地球，同级直达见 CORE-019 | universe/catalog | check-contracts、check-axis、check-moon |
 | CORE-013 | 0.13 | 生效 | 火箭沿用关注点、视角、运动、图层三组控制 | 火箭在地球第四级。播放、变速、回拖和复位只影响任务时钟。切机位、换图层保留进度 | universe/catalog、motion/launch、camera/launch | check-rocket |
 | CORE-014 | 0.13.1 | 生效 | 从地球飞向天宫时地平线先停，空间站随后突然放大 | 继承 CORE-011。由 CORE-015 扩展到火箭，后续统一由 TECH-008 约束。天宫与编号卫星共用接近曲线，转向、推进、收速同步，保留模型比例、最终距离和手动接管 | camera/vehicle、camera/zoom | check-vehicles 逐帧验证 |
 | CORE-015 | 0.13.2 | 生效 | 火箭也有镜头先停、模型突然放大的问题 | 继承 CORE-014，缩放入口合并见 TECH-008。飞向发射台、从总览返回箭体与载荷时同步推进和转向。天空不能遮住发射台，沿用 UI-017 标记渐隐 | camera/approach、camera/launch、layers/launch | check-rocket 逐帧与像素检查、check-vehicles |
 | CORE-016 | 0.17.0 | 生效 | 九颗天体都可以单独控制自转 | 扩展 SCENE-015。各自保存播放、速度和相位。逆行有符号，独立于公转、相机和星环形成 | motion/rotation、clock、layers/portrait | check-rotation 四档速度、方向与暂停 |
 | CORE-017 | 0.18.0 | 生效 | PICO 4 实机验收，扳机可以拖动地球，松开停止 | 承接 CORE-001。左右手复用桌面环绕灵敏度，按钮、时间轴与相机独占手势。追踪中断或退出释放输入。支持休眠时零尺寸启动 | input/xr、orbit-drag、runtime/setup | check-xr、check-state、PICO 4 |
 | CORE-018 | 地球参考系 | 生效 | 地球默认视角跟随地心，黄道面水平，地轴和星空不随日期摇摆 | 补充 SCENE-002 和 UI-023。公转改变太阳方位和明暗，自转只动地表。缩放不能累积方位偏移 | camera/astronomy、orbit、zoom | check-celestial 四季、跨年和多尺度 |
+| CORE-019 | 同级直达 | 生效 | 从一颗卫星直接切到另一颗，取消经太阳系的往返 | 取代同级切换时先退到父级的旧路径。卫星和跨行星选择共用短转场。保留 CORE-012 的层级和 TECH-008 手动缩放 | runtime/targets、camera/zoom、flight | check-vehicles、check-planets、check-xr |
 
 ## UI · 布局、视觉与图形语言
 
@@ -52,10 +53,11 @@
 | UI-019 | 0.14.0 | 生效 | 观察星环的形成与近景颗粒 | 配合 SCENE-014，五段可拖动时间轴、初期同步放大、四档速度。延续 UI-015，标记与焦点轨道独立 | ui/saturn、layers/saturn、features/saturn/detail | check-saturn 放大窗、拖动与拾取 |
 | UI-020 | 0.15.0 | 部分生效 | 简洁浏览九颗天体外观 | 配合 SCENE-015，距日顺序菜单和相邻切换，标注冥王星为矮行星。原无新增图层和轨迹面板。自转与图层部分由 UI-023 更新 | ui/portraits、ui/navigation | check-planets 菜单、全景拾取与近看 |
 | UI-021 | 0.16 | 生效 | 土星视角找不到太阳，要求看清解体与近景交接 | 延续 UI-019，定位真实太阳，保持几何角径，加入取景动作和遮挡验证 | ui/saturn、camera/planet | check-saturn 太阳与遮挡 |
-| UI-022 | 0.16.1 | 生效 | 天体选择面板移除整组编号卫星 | 细化 UI-014、UI-020。保留月球、天宫、火箭和全部卫星轨道，编号卫星继续支持画面点选与直达 | features/orbit/fleet、ui/navigation | check-axis、check-planets、check-vehicles |
+| UI-022 | 0.16.1 | 生效 | 天体选择面板移除整组编号卫星 | 细化 UI-014、UI-020。保留月球、天宫、火箭和全部卫星轨道，编号卫星继续支持画面点选与直达，近景连续切换见 UI-026 | features/orbit/fleet、ui/navigation | check-axis、check-planets、check-vehicles |
 | UI-023 | 0.17.0 | 生效 | 九颗天体底部调自转，右侧独立开关自转轴、黄道面、环日轨道 | 扩展 UI-020，配合 CORE-016。保留 UI-005 三维直角和月份。倾斜轨道的近景标明平行参考 | features/planets/controls、ui/planet、layers/planet-guides | check-rotation、check-celestial、check-months |
 | UI-024 | 0.18.0 | 生效 | 进入 VR 后能看到并操作退出按钮 | 配合 CORE-017。右上角入口切换为退出，天体菜单展开时仍可用。面板退出与系统退出共用清理 | ui/navigation、layout、input/xr | check-xr、PICO 4 重复进出 |
 | UI-025 | 方向提示 | 生效 | 移除地球望月中独立悬空的黄、蓝箭头 | 保留光线上的箭头、地轴几何和带锚点的教学标注，桌面和 VR 共用 | layers/environment、runtime/frame | check-celestial、地平线复核 |
+| UI-026 | 卫星切换 | 生效 | 近景中可连续切换卫星 | 配合 CORE-019。在轨道控制条中切换相邻对象，面包屑不列出 35 颗教学卫星 | ui/orbit | check-vehicles、check-xr |
 
 ## SCENE · 教学与天体拓展
 

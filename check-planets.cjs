@@ -42,6 +42,19 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
    }
    const initial=JSON.stringify([motion,layers])
    const mesh=portraitMesh
+   for(const id of ['jupiter','saturn','earth','mars']){
+    const previous=camera.body
+    if(id==='jupiter')actions.find(a=>a.id==='nextPlanet').fn()
+    else selectBody(id)
+    let frames=0
+    do{
+     advanceZoom(1/60);renderWorld(1/60)
+     test(!atLargeScale()&&zoomGoal===null,'planet detour')
+     test(camera.body===previous||camera.body===id,'planet waypoint')
+    }while(flight&&++frames<30)
+    test(!flight&&!veil.visible&&camera.body===id&&camera.zoom===1,'direct planet arrival')
+    refresh()
+   }
    for(const id of ['mercury','venus','mars','jupiter','uranus','neptune','pluto']){
     selectBody(id);settle()
     for(let i=0;i<300&&!mesh.material.uniforms.loaded.value;i++){

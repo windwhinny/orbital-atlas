@@ -32,6 +32,9 @@ export function preparePortrait(model){
   console.error(error)
  })
 }
+export function portraitPending(model){
+ return requested===model&&active!==model
+}
 // Pool slots belong to the visible set, not to menu selections.
 // At distances where a map is unresolved use the body's mean colour.
 const pool=[]

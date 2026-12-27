@@ -1,7 +1,7 @@
 import {closeCraft} from '../camera/approach.js'
 import {stops,zoomTree} from '../camera/ranges.js'
 import {earthView,localMoonView} from '../camera/views.mjs'
-import {flyToScale,isOrbitCamera,zoomTravel} from '../camera/zoom.js'
+import {atLargeScale,flyToScale,focusDirect,isOrbitCamera,zoomTravel} from '../camera/zoom.js'
 import {setCamera} from './commands.js'
 import {selectDirector} from './directors.js'
 import {ready,requestRelief} from './entities.js'
@@ -9,7 +9,7 @@ import {pi} from './setup.js'
 import {camera,motion} from './state.js'
 import {invalidateGlass} from '../ui/glass.js'
 import {invalidate,setBodyMenu,setHover,setTab} from '../ui/session.js'
-import {preparePortrait} from '../layers/portrait.js'
+import {portraitPending,preparePortrait} from '../layers/portrait.js'
 import {startPortrait} from '../camera/planet.js'
 
 const bookmarks=new Map()
@@ -22,6 +22,27 @@ function portraitYaw(){
 function lunarViewpoint(focus,yaw=focus?0:portraitYaw()){
  setCamera(localMoonView(focus,yaw))
 }
+// The zoom tree describes manual travel. A selection between local
+// siblings or different planetary branches should not visit its ancestors.
+function directRoute(from,to){
+ if(!ready||atLargeScale()||to.stop===undefined)return false
+ if(from.system!==to.system)return true
+ return from.parent===to.parent&&(!from.approach||closeCraft())
+}
+function visitDirect(from,to){
+ const retainBearing=from.approach?.kind==='orbit'&&to.approach?.kind==='orbit'
+ if(to.id==='moon')requestRelief()
+ setTab(-1);setHover('');invalidate()
+ focusDirect(to,()=>{
+  departure=null
+  if(!retainBearing){
+   camera.yaw=to.id==='moon'?portraitYaw():-2
+   camera.pitch=to.id==='moon'?.06:-.12
+  }
+  if(to.portrait){startPortrait();preparePortrait(to.portrait)}
+  selectDirector(to.id);setHover('');invalidateGlass();invalidate()
+ },to.portrait?()=>portraitPending(to.portrait):null)
+}
 function selectBody(name){
  if(!zoomTree.isEntity(name))return false
  setBodyMenu(false)
@@ -31,12 +52,15 @@ function selectBody(name){
   flyToScale(zoomTree.path(name)[0])
   return true
  }
+ if(directRoute(stops[previous],stops[name])){
+  visitDirect(stops[previous],stops[name]);return true
+ }
  if(closeCraft()){
   flyToScale(stops[previous].parent,()=>selectBody(name))
   return true
  }
  const nextSystem=stops[name].system,priorSystem=stops[previous].system
- // Transfer across planetary branches at their shared solar-system stop.
+ // When the user is already in an overview, keep its approach path.
  if(nextSystem!==priorSystem&&ready&&zoomTravel()<stops.system.stop-.001){
   flyToScale('system',()=>selectBody(name));return true
  }

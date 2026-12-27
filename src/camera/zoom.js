@@ -1,4 +1,4 @@
-import {flight,transition} from './flight.js'
+import {cancelDirect,directFlight,flight,transition} from './flight.js'
 import {stepZoom,opticalZoom} from './travel.mjs'
 import {baseDistance,outerZoom,stops,yearZoom,zoomDistance,zoomTree} from './ranges.js'
 import {earthView} from './views.mjs'
@@ -37,7 +37,16 @@ const enterSolar=Math.exp(-stops.year.enter),leaveSolar=Math.exp(-2.85)
 const solarStart=zoomDistance(enterSolar),solarEnd=zoomDistance(leaveSolar)
 let arrival=null
 let zoomGoal=null,opticalGoal=null,outward=0
-function cancelZoom(){arrival=null;zoomGoal=opticalGoal=null;outward=0}
+function cancelZoom(){cancelDirect();arrival=null;zoomGoal=opticalGoal=null;outward=0}
+// Unlike travelling up the scale tree, selecting a peer needs only
+// the destination stop. A new input supersedes any previous arrival.
+export function focusDirect(item,change,pending){
+ stopInertia();cancelZoom();director.pause()
+ directFlight(item.id,()=>{
+  Object.assign(camera,earthView,{body:item.id,zoom:zoomTree.zoom(item.id)})
+  change()
+ },pending)
+}
 function queueZoom(factor){
  arrival=null
  if(zoomGoal!==null&&(factor-1)*(zoomGoal-camera.zoom)<0)cancelZoom()
@@ -52,6 +61,7 @@ function queueZoom(factor){
 }
 function zoomBy(factor){
  if(factor===1||!(factor>0))return
+ cancelDirect()
  if(isOrbitCamera()){queueZoom(factor);return}
  if(camera.section!==2)return
  const lunar=onMoon()

@@ -121,6 +121,14 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
    h.fire('selectstart');h.fire('squeezestart',1);h.aim(0,650,400);h.tick()
    test(camera.yaw===yaw,'recenter')
    h.click('level2');test(bodyMenu,'selector')
+   h.click('selectstation')
+   for(let i=0;i<180&&zoomGoal!==null;i++){advanceZoom(1/60);renderWorld(1/60)}
+   refresh();h.tick()
+   h.click('nextCraft',1)
+   for(let i=0;i<24&&flight;i++){advanceZoom(1/60);renderWorld(1/60)}
+   h.tick()
+   test(vehicles.id==='sat-01'&&!flight&&zoomGoal===null&&currentScale()==='sat-01','XR direct satellite')
+   h.click('level3');test(bodyMenu,'satellite selector')
    h.click('vr',1)
    test(h.ended===1&&!r.xr.isPresenting&&!panel.visible&&vr().fn===enterVR,'exit')
    test(cam.fov===48&&cam.position.length()===0&&Math.abs(cam.aspect-1.6)<.001&&!bodyMenu,'restore')

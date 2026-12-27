@@ -45,11 +45,38 @@ function transition(change,pullback=false){
  const jump=!toEarth&&!lunarFlight&&!pullback&&(wasMoon!==onMoon()||was||remote())
  flight={start,lunar:lunarFlight,toEarth,pullback,time:0,duration:toEarth?2.2:lunarFlight?(wasMoon?1.32:1.72):pullback?1.12:jump?.76:old!==camera.focus?2.25:1.08,jump,old}
 }
+// A nearby object may be metres across but thousands of km away from its
+// neighbour. Fade the 3D world, swap only at full coverage, then reveal the
+// actual destination. Both eyes use the same progress, without a snapshot.
+export function directFlight(destination,change,pending){
+ flight={direct:true,destination,change,pending,time:0,wait:0,opacity:0}
+}
+export function cancelDirect(){
+ if(flight?.direct){flight=null;veil.visible=false}
+}
+export function advanceDirect(dt){
+ const f=flight
+ if(!f?.direct)return
+ if(f.change){
+  f.time+=dt
+  f.opacity=T.MathUtils.smootherstep(f.time,0,.1)
+  if(f.time>=.1){
+   f.change();f.change=null;f.time=0
+  }
+  return
+ }
+ // Never let slow image decoding trap the user behind the transition.
+ if(f.pending?.()&&f.wait<.12){f.wait+=dt;return}
+ f.time+=dt
+ f.opacity=1-T.MathUtils.smootherstep(f.time,0,.18)
+ if(f.time>=.18)flight=null
+}
 function animateCamera(dt){
  const {focus}=camera
  veil.visible=false
  if(!flight)return
  const f=flight
+ if(f.direct){veil.visible=true;veil.material.opacity=f.opacity;return}
  f.time+=(f.pullback||f.toEarth)?Math.min(.055,dt):dt
  const u=Math.min(1,f.time/f.duration)
  const k=T.MathUtils.smootherstep(u,f.toEarth ? .10 : 0,1)
