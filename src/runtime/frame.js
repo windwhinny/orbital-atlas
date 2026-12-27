@@ -1,3 +1,6 @@
+import {launchFrame} from '../camera/launch.js'
+import {drawLaunch} from '../layers/launch.js'
+import {footprint} from '../rendering/footprint.mjs'
 import {applyCraftCamera,closeCraft,syncVehicle} from '../camera/vehicle.js'
 import {astronomy,bodies,earthBasis,orbitObserver} from '../camera/astronomy.js'
 import {animateCamera,flight} from '../camera/flight.js'
@@ -12,8 +15,8 @@ import {H,W} from '../ui/layout.js'
 import {northArrow,bodyNames} from '../layers/guides.js'
 import {positionBodies} from '../rendering/bodies.js'
 import {director} from './directors.js'
-import {corona,lunar,ready} from './entities.js'
-import {T,U,cam,frame,magnify,r,scene} from './setup.js'
+import {corona,lunar,ready,globe,haze,moon,sunBall} from './entities.js'
+import {T,U,cam,frame,magnify,r,scene,RE,RM,RS} from './setup.js'
 import {camera,motion} from './state.js'
 import {departingBody,onMoon} from './targets.js'
 import {bindings,updateTeaching} from './teaching.js'
@@ -42,13 +45,18 @@ function renderWorld(dt){
  else if(isOrbitCamera())placeOrbitCamera()
  else if(looking)astronomy()
  else orbitObserver()
- applyCraftCamera()
+ applyCraftCamera();launchFrame(dt)
  animateCamera(dt)
+ footprint.begin(cam,r.domElement.width,r.domElement.height,r.xr.isPresenting)
  bodyNames.begin(W,H,cam.fov)
  positionBodies(looking)
  syncVehicle()
  updateOverview()
- syncLayers(dt);bodyNames.finish();indicators()
+ syncLayers(dt)
+ if(!footprint.gate(globe,frame.position,RE*1.016,1,U.mag.value))haze.visible=false
+ footprint.gate(moon,moon.position,RM,1,magnify.value)
+ footprint.gate(sunBall,sunBall.position,RS,1,magnify.value)
+ drawLaunch();bodyNames.finish();indicators()
  if(here&&focus===2&&!flight){
   const next=earthLitPercent()
   if(next!==lastEarthLit)invalidate()

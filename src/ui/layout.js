@@ -1,3 +1,5 @@
+import {launchPanels} from './launch.js'
+import {duration,clamp01} from '../motion/launch.mjs'
 import {craftMotion,parentMotion} from './orbit.js'
 import {stops} from '../camera/ranges.js'
 import {setDay,setLunarPhase} from '../runtime/motion.js'
@@ -23,6 +25,7 @@ function refresh(){
  ctx.clearRect(0,0,W,H)
  const menuStart=breadcrumb()
  if(atLargeScale())outerPanels()
+ else if(stops[camera.body].launch)launchPanels()
  else if(stops[camera.body].model)craftMotion()
  else if(onMoon()){moonPanels();parentMotion(336)}
  else{
@@ -49,6 +52,11 @@ function layout(){
 }
 function seek(x){
  if(!slide)return
+ if(slide.launch){
+  const m=motion.launch
+  m.elapsed=clamp01((x-slide.x)/slide.w)*duration(m.orbit)
+  invalidate();return
+ }
  if(slide.lunar){setLunarPhase((x-slide.x)/slide.w*8);return}
  if(slide.moon){
   const next=T.MathUtils.clamp((x-slide.x)/slide.w*8,0,7.9999)
@@ -74,7 +82,7 @@ function target(x,y){
 }
 function hit(x,y){
  stopInertia()
- if(!bodyMenu&&slide&&x>=slide.x-20&&x<=slide.x+slide.w+20&&y>=slide.y&&y<=slide.y+(slide.lunar?21:38)){director.pause();seek(x);return 'slide'}
+ if(!bodyMenu&&slide&&x>=slide.x-20&&x<=slide.x+slide.w+20&&y>=slide.y&&y<=slide.y+(slide.lunar?21:slide.launch?30:38)){director.pause();seek(x);return 'slide'}
  const a=target(x,y)
  if(a){
   if(a.body)return 'body'

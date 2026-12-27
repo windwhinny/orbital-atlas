@@ -10,8 +10,13 @@ import {displayDay,invalidate,lastHud,slide} from '../ui/session.js'
 const rates={periods,years,lunarSteps,satPeriods}
 function tickMotion(dt){
  const before=Math.floor(motion.phase*45),stage=motion.stage
- const heldChannel=scrubbing()&&slide?(slide.moon||slide.lunar?'phase':'date'):null
+ const heldChannel=scrubbing()&&slide?(slide.launch?'launch':slide.moon||slide.lunar?'phase':'date'):null
+ const running=motion.launch.playing
  advanceMotion(motion,dt,rates,heldChannel)
+ if(stops[camera.body].launch){
+  if(running&&(!motion.launch.playing||performance.now()-lastHud>70))invalidate()
+  return
+ }
  if(stops[camera.body].model)return
  if(before!==Math.floor(motion.phase*45)||stage!==motion.stage)invalidate()
  if(!onMoon()&&Math.floor(motion.day)!==displayDay&&(!motion.orbiting||!r.xr.isPresenting||performance.now()-lastHud>=110))invalidate()

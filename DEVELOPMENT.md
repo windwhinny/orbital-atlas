@@ -1,4 +1,4 @@
-# 星野 0.12.3 开发约定
+# 星野 0.13.0 开发约定
 
 ## 本地运行
 
@@ -22,12 +22,13 @@ git diff --check
 | check-celestial.cjs | 尺寸、投影、受光、三维直角 |
 | check-months.cjs | 公转刻度与日期联动 |
 | check-markers.cjs | UI-015，实际画面四段弧与缺口、标签命中、遮挡、日食合标、不同尺度和纹理复用 |
+| check-rocket.cjs | 真实菜单及时间轴操作、机位、两条任务、热色和燃料、轨道闭合、远景裁剪与返回 |
 | check-vehicles.cjs | 第四层菜单、轨道命中和遮挡、拖拽滚轮、36 个轨道实体及独立时钟、近景绘制增量 |
 | check-zoom.cjs | 特殊机位退出、倍率和过渡 |
 | check-moon.cjs | 月面光照、地名合批、月球讲解、返航 |
 | check-axis.cjs | 树形菜单层级与命中、月球返回父级、三条轴往返、非法焦点、滚轮、不同关注点的月相时钟 |
 
-`npm run check` 不启动浏览器。`npm test` 还会重新构建并运行九组浏览器测试。无设备时不得将手柄模拟结果写成真机通过。
+`npm run check` 不启动浏览器。`npm test` 还会重新构建并运行十组浏览器测试。无设备时不得将手柄模拟结果写成真机通过。
 
 Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipalign、apksigner 的工具目录。运行 `bash build.sh` 生成 `.build/Earth.apk`。可以设置 ANDROID_TOOLS 和 ANDROID_JAR，默认使用 W 下的 android-14 和 android-34/android.jar。W 默认指向 .local。本机开发签名位于 W/dev.jks，缺失会自动生成新开发签名。覆盖安装需要原签名。请勿提交开发密钥或将它用于生产发布。
 
@@ -108,3 +109,7 @@ atlas.clear()
 - 文案可绑定 earth.axialTilt、earth.date、beijing.noon、beijing.hours。北京计算用北纬 40°、东经 116° 近似。标题、读数、说明分别限制为 24、40、72 个字符。
 - `play(steps)` 接收非空标注数组，按顺序每 9 秒推进一步。讲解不会写入视角、图层或运动状态。通过 `pause()`、`next()`、`previous()`、`resume()` 控制讲解，`status()` 读取步骤、播放状态和锚点。调用 `interrupt(标注对象)` 插入问题，`resume()` 返回先前步骤和播放状态。仅支持一层插入。用 `clear()` 关闭讲解并保留当前观察状态。
 - 本版提供本地数据接口，尚未接入外部模型、麦克风或语音合成。
+
+## 扩展局部模型
+
+按 TECH-007，在创建细节前传入同一单位的相机相对坐标和保守包围半径。用 footprint.allows 先筛选子树，常驻球体可用 gate。望远镜必须传实际光学倍率。主场景和玻璃背景同步遵守网格的可见通道。独立轨迹、标记、阴影与离屏发光效果另判。增加机位或阶段时同时扩展 check-rocket.cjs，验证暂停回拖、跨作用域、地表安全距离和零 WebGL 错误。

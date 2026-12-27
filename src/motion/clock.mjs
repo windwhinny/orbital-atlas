@@ -1,6 +1,8 @@
+import {advanceLaunch} from './launch.mjs'
 // Owns elapsed time only. Input may hold one channel while the others keep running.
 export function advanceMotion(m,dt,rates,heldChannel){
  const {periods,years,lunarSteps,satPeriods}=rates
+ if(m.launch)advanceLaunch(m.launch,dt,heldChannel==='launch')
  if(m.spinning)m.angle+=2*Math.PI*dt/periods[m.spinSpeed]
  if(m.orbiting&&heldChannel!=='date')m.day=(m.day+dt*365/years[m.orbitSpeed])%365
  if(m.satelliteRunning)m.orbitTime=(m.orbitTime-2*Math.PI*dt/satPeriods[m.satelliteSpeed])%(2*Math.PI)

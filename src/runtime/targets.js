@@ -33,8 +33,9 @@ function selectBody(name){
   return true
  }
  if(name==='moon')requestRelief()
- if(stops[name].model||stops[previous].model)setTab(-1)
- if(stops[name].model){
+ if(stops[name].model||stops[previous].model||stops[name].launch||stops[previous].launch)setTab(-1)
+ if(stops[name].model||stops[name].launch){
+  if(stops[name].launch){camera.yaw=-2;camera.pitch=-.12}
   if(previous==='moon'&&zoomTravel()<stops.pair.stop||!isOrbitCamera()){
    setCamera({...earthView,body:name,zoom:1,yaw:-2,pitch:-.12})
   }else camera.body=name
@@ -43,7 +44,7 @@ function selectBody(name){
   setHover('');invalidateGlass();invalidate()
   return true
  }
- if(stops[previous].model&&name==='earth'){
+ if((stops[previous].model||stops[previous].launch)&&name==='earth'){
   camera.body=name;selectDirector(name);flyToScale('earth');invalidate()
   return true
  }

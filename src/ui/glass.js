@@ -137,8 +137,8 @@ function illuminate(t,xr){
  for(const {source,copy} of proxies){
   let visible=true
   for(let p=source;p;p=p.parent)if(!p.visible){visible=false;break}
-  copy.visible=visible
-  if(visible){source.updateWorldMatrix(true,false);copy.matrix.copy(source.matrixWorld);copy.matrixWorldNeedsUpdate=true}
+  copy.visible=visible&&source.layers.test(cam.layers)
+  if(copy.visible){source.updateWorldMatrix(true,false);copy.matrix.copy(source.matrixWorld);copy.matrixWorldNeedsUpdate=true}
  }
  const wasXR=r.xr.enabled,old=r.getRenderTarget()
  try{

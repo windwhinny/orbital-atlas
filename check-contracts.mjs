@@ -36,7 +36,9 @@ for(const id of ['earth','moon','sun']){
 }
 assert.deepEqual(tree.visibleChildren('system').map(n=>n.id),['sun','earth'])
 const satellites=tree.visibleChildren('earth')
-assert.equal(satellites.length,37)
+assert.equal(satellites.length,38)
+assert.deepEqual(tree.breadcrumb('rocket'),['galaxy','system','earth','rocket'])
+assert.deepEqual(tree.path('rocket'),['rocket','earth','pair','year','system','galaxy'])
 assert(satellites.every(n=>n.parent==='earth'&&n.kind==='entity'))
 assert.deepEqual(satellites.slice(0,2).map(n=>n.id),['moon','station'])
 assert.equal(tree.visibleChildren('moon').length,0)

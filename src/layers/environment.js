@@ -1,3 +1,4 @@
+import {footprint} from '../rendering/footprint.mjs'
 import {closeCraft} from '../camera/vehicle.js'
 import {observer} from '../camera/astronomy.js'
 import {flight} from '../camera/flight.js'
@@ -52,15 +53,16 @@ function syncLayers(dt){
  if(lunarSites)lunarSites.update(showMaria,moon,W,H,cam.fov,145,avoid)
  const outer=atLargeScale()
  const surface=!closeCraft()&&!outer&&!here&&frame.visible&&section===2&&!camera.view
- const showPlaces=surface&&layers.geography&&ready&&(!flight||flight.toEarth)
+ const localDetail=surface&&footprint.allows(frame.position,RE*1.24,3,U.mag.value)
+ const showPlaces=localDetail&&layers.geography&&ready&&(!flight||flight.toEarth)
  if(showPlaces&&!geography)geography=createSurfaceLabels({T,scene,radius:RE,entries:earthPlaces})
  if(geography)geography.update(showPlaces,frame,W,H,cam.fov,tab<0?94:tab===0||tab===3?170:248,avoid,
   flight?.toEarth?T.MathUtils.smoothstep(flight.time/flight.duration,.75,.98):1,axis,world)
  const {dec,climateMonth,month,longitude}=calendar(motion.day)
- U.heat.value=!here&&layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
+ U.heat.value=!closeCraft()&&!here&&layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
  lines.visible=surface&&layers.axis
  directRing.position.y=Math.sin(dec)*1.012;directRing.scale.setScalar(Math.cos(dec)*1.012)
- latBand.visible=surface&&focus===0&&(layers.axis||layers.heat)
+ latBand.visible=localDetail&&focus===0&&(layers.axis||layers.heat)
  directRing.visible=latBand.children[1].visible=latBand.children[2].visible=layers.heat
  polar.visible=latBand.children[4].visible=layers.axis&&focus===0
  const {depth,far,path}=orbitPose
@@ -74,9 +76,9 @@ function syncLayers(dt){
    axisLabels:!here&&layers.axis?ecliptic.tags:null,bottom:bottom-H/2,
    card:here&&!bodyMenu?null:avoid,hover})
  }else if(orbitCalendar)orbitCalendar.root.visible=false
- const rays=layers.rays&&!here&&s<stops.year.stop+.29&&(surface||orbital||section===2&&camera.view!==0)
- magnetic.visible=surface&&layers.field;wind.visible=surface&&layers.wind
- orbit.visible=surface&&layers.satellites;locators.visible=orbit.visible&&layers.markers&&depth<60*RE
+ const rays=!closeCraft()&&layers.rays&&!here&&s<stops.year.stop+.29&&(surface||orbital||section===2&&camera.view!==0)
+ magnetic.visible=localDetail&&layers.field;wind.visible=localDetail&&layers.wind
+ orbit.visible=localDetail&&layers.satellites;locators.visible=orbit.visible&&layers.markers&&depth<60*RE
  if(orbit.visible&&depth<60*RE)updateSatellites(hover)
  beam.sync(observer,sunBall.position,dt,rays,longitude,wind.visible)
  if(wind.visible){

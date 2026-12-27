@@ -1,3 +1,4 @@
+import {footprint} from '../rendering/footprint.mjs'
 import {inkMap} from '../rendering/style.mjs'
 import {fleet} from '../features/orbit/fleet.mjs'
 import {hardware} from '../features/orbit/hardware.mjs'
@@ -31,6 +32,7 @@ export function createOrbit({T,axis,scene,group,ring,rad,tau,RE,R0}){
  function show(item,rotation,position,sun,lit){
   if(active)active.visible=false
   if(!item)return
+  if(!footprint.allows(position,item.index<0?.043:.006,1.5))return
   if(!models.has(item.model)){
    const model=hardware(T,item.model)
    model.scale.setScalar(.001)
@@ -39,10 +41,13 @@ export function createOrbit({T,axis,scene,group,ring,rad,tau,RE,R0}){
   active=models.get(item.model)
   active.visible=true;active.userData.id=item.id
   active.position.copy(position);active.quaternion.copy(rotation)
+  light(sun,lit)
+ }
+ function light(sun,lit){
   key.position.copy(sun);key.intensity=lit?2.45:.03
   fill.intensity=lit?.92:.67
   rim.intensity=lit?.42:.52
  }
- const vehicles={show,anchors,get id(){return active?.visible?active.userData.id:null},get active(){return active}}
+ const vehicles={light,show,anchors,get id(){return active?.visible?active.userData.id:null},get active(){return active}}
  return {orbit,track,station,sats,rail,vehicles}
 }

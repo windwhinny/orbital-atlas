@@ -8,6 +8,7 @@ panel.visible=false;panel.position.set(0,0,-1.45)
 const {accent:cyan,text:white,secondary:muted}=inkMap
 const lunarModes={4:'月相',5:'日食',6:'月食'}
 const icons={
+ rocket:'M9 16V9Q9 5 12 2Q15 5 15 9V16ZM9 12L5 16V20L9 17M15 12L19 16V20L15 17M12 19V22M11 9H13',
  globe:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M2 12h20M12 2c-7 6-7 14 0 20c7-6 7-14 0-20',
  station:'M1 7h6v10H1zM17 7h6v10h-6zM7 12h10M10 5h4v14h-4zM1 12h6M17 12h6',
  sight:'M2 19Q12 13 22 19M4 22Q12 17 20 22M15 2a6 6 0 1 0 6 8a6 6 0 0 1-6-8',

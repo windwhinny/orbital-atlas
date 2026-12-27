@@ -20,6 +20,7 @@
 | CORE-010 | 0.11 | 生效 | 换天体不改变月相速度或节奏 | 沿用 CORE-002，修复同样一秒后 45° 与 60° 的差异 | motion/clock | check-axis |
 | CORE-011 | 0.12 | 生效 | 地球下增加第四层实体并沿父路径缩放 | 分组仍不可选，航天器与地球共用镜头操作。月球归属见 CORE-012 | universe/catalog、camera/vehicle | check-contracts、check-vehicles |
 | CORE-012 | 0.12.2 | 生效 | 月球、天宫与编号卫星同属地球第四层 | 统一实体父节点。月球与地球同一近景档，月球拉远直达地月。保留航天器经地球拉远 | universe/catalog | check-contracts、check-axis、check-moon |
+| CORE-013 | 0.13 | 生效 | 火箭沿用关注点、视角、运动、图层三组控制 | 火箭在地球第四级。播放、变速、回拖和复位只影响任务时钟。切机位、换图层保留进度 | universe/catalog、motion/launch、camera/launch | check-rocket |
 
 ## UI · 布局、视觉与图形语言
 
@@ -40,6 +41,7 @@
 | UI-013 | 0.12.1 | 生效 | 缩放轴仅作内部概念 | 移除档位栏和命中区，保留 CORE-008、CORE-011 的缩放路径、平滑过渡和面包屑 | ui/controls、camera/zoom | check-axis、check-zoom、check-vehicles |
 | UI-014 | 0.12.2 | 生效 | 面包屑和选择菜单都体现宇宙树层级 | 末项展开分层菜单，同属地球的对象同级显示。点击地球返回，缩放不改关注点 | ui/navigation | check-axis、check-vehicles |
 | UI-015 | 0.12.3 | 生效 | 小天体统一使用首张参考图的近白四段弧和下方名称 | 统一默认、望月、地月、地日和远景定位，禁止场景单独绘制彩色整圈。保留真实球体、遮挡、标记开关与命中 | rendering/style、layers/body-names | check-markers、check-axis、check-months、截图 |
+| UI-016 | 0.13 | 生效 | 观察地面、箭体、高空、热量和内部燃料 | 四机位，三种材质与独立轨迹开关，关键节点可定位，顶部显示模拟读数 | ui/launch、features/rocket | check-rocket 和实景录屏 |
 
 ## SCENE · 教学与天体拓展
 
@@ -55,7 +57,8 @@
 | SCENE-008 | 0.11 展望 | 计划 | 火星、木星、土星的独立观察与教学 | 现有远景定位点不等于可选实体 | 各自建需求和天体目录 | 各自缩放轴与资源预算 |
 | SCENE-009 | 初始方向 | 计划 | 黑洞及更深入的银河系教学 | 已有银河系示意全景，其他内容待定义 | 待研究模型 | 物理与教学边界评审 |
 | SCENE-010 | 0.12 | 生效 | 单选天宫或任一教学卫星，近看三舱与飞行构型 | 替代 SCENE-003 的俯瞰入口，保留地球卫星轨道教学场景。示意轨道与停靠配置 | features/orbit、earth.satellites | check-vehicles、截图 |
-| SCENE-011 | 0.12 展望 | 计划 | 火箭也作为地球子实体 | 复用 CORE-011 的路由，飞行轨迹和模型另定 | features/orbit | 发射至入轨连续性 |
+| SCENE-011 | 0.12 展望 → 0.13 | 生效 | 火箭也作为地球子实体 | 复用 CORE-011。由预留扩展转为可选实体，分段任务见 SCENE-012 | universe/catalog、features/rocket | check-rocket |
+| SCENE-012 | 0.13 | 生效 | 从发射场升空，分级，分别演示落海与入轨开舱放星 | 保留两种结局，修正原先用第一、第二宇宙速度命名的误解。亚轨道落海，圆轨道入轨，第二宇宙速度为逃逸参考 | motion/launch、features/rocket | 轨迹、分离、燃料、热量、落点、绕行一周 |
 
 ## TECH · 工程与性能
 
@@ -67,6 +70,7 @@
 | TECH-004 | 0.11 | 生效 | 后续 AI 能查清规范、决策和需求演变 | 根目录入口、分级文档和静态检查 | AGENTS、docs | npm run check |
 | TECH-005 | 0.11 修复 | 生效 | 本机文件链接提示影像加载失败 | 浏览器文件来源隔离被旧测试启动参数掩盖，改用本地影像包，保留 HTTP 与单文件入口 | build.mjs、runtime/textures.js | 默认文件安全策略下打开地球、切换月球、复核 HTTP |
 | TECH-006 | 0.12 | 生效 | 米级航天器与千米级地球连续取景 | 同一轨道锚点，近景相机相对坐标，按需构建和实例合批 | entities/orbit、features/orbit/hardware | check-vehicles、性能规范 |
+| TECH-007 | 0.13 | 生效 | 按尺寸、距离与视场过滤不可见的天体和局部细节 | 用包围球投影直径控制提交和延迟构建，保留物理计算及独立标记。继承 TECH-006 | rendering/footprint、runtime/frame、layers/launch | check-rocket 和性能规范 |
 
 ## 追加方法
 

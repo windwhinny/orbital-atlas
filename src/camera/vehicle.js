@@ -1,3 +1,4 @@
+import {launchLocal} from './launch.js'
 import {baseDistance,stops} from './ranges.js'
 import {orbitObserver} from './astronomy.js'
 import {orbitPose} from './orbit.js'
@@ -25,13 +26,13 @@ function turnTo(goal,k,id){
  if(len>1e-9)frame.quaternion.multiply(relative.setFromAxisAngle(direction.divideScalar(len),2*k*Math.atan2(len,relative.w)))
 }
 export function closeCraft(){
- return !!stops[camera.body].model&&camera.zoom>Math.exp(.56)
+ return launchLocal()||!!stops[camera.body].model&&camera.zoom>Math.exp(.56)
 }
 export function applyCraftCamera(){
  current=null
  const near=closeCraft()?.00015:.025
  if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
- if(!closeCraft()){joining=null;return}
+ if(!closeCraft()||launchLocal()){joining=null;return}
  const item=stops[camera.body],anchor=vehicles.anchors.get(item.id)
  if(item.index>=0){
   const {offset,R}=sats[item.index],q=motion.satellites[item.index].angle+offset
