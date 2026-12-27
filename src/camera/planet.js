@@ -68,7 +68,7 @@ export function placePlanet(view,item){
  if(view?.active){
   const inspecting=1-smoothstep(m.elapsed,19,30)
   const elevation=lerp(.42,clamp(.31+.39*inspecting+pitch,-1.48,1.48),view.turn)
-  ringOrientation.setFromEuler(angles.set(elevation,-f.phase+view.turn*(yaw+lerp(.54,1.68,inspecting)),.203*(1-view.turn),'ZXY'))
+  ringOrientation.setFromEuler(angles.set(elevation,-f.phase+view.turn*(yaw+lerp(.54,.92,inspecting)),.203*(1-view.turn),'ZXY'))
   orientApproach(ringOrientation)
   p.anchor.applyQuaternion(frame.quaternion)
   placeApproach(p.anchor,.03)

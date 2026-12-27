@@ -5,7 +5,7 @@ export function createIce(T,uniforms,stream){
  const mat=new T.ShaderMaterial({uniforms:{...uniforms,key:light,lit,drift:{value:0},},vertexShader:`
   #include <common>
   #include <logdepthbuf_pars_vertex>
-  uniform float flow,drift;
+  uniform float flow,drift,radius;
   uniform float focal,settled;
   #ifdef PLATE
    attribute vec3 centre;
@@ -24,7 +24,7 @@ export function createIce(T,uniforms,stream){
     float split=smoothstep(0.,2.,age);
     mat3 tumble=spinPiece((release.y-.46)*age*split*1.5);
     vec3 fragment=tidal(position-centre,min(flow,release.x));
-    pos.xyz=start+escapePath(start,age,release.y)+tumble*fragment*(1.-.58*split)*(1.-smoothstep(3.,7.,age));
+    pos.xyz=escapePath(start,age,release.y,radius)+tumble*fragment*(1.-.58*split)*(1.-smoothstep(3.,7.,age));
     shade=.91+.09*release.y;
     // Keep the intact exterior smooth, exposing sharp edges as it splits.
     if(dot(normal,normalize(position))>.64)n=mix(normalize(position),n,.26+.74*split);
@@ -39,10 +39,10 @@ export function createIce(T,uniforms,stream){
     vec3 center=home;
     float factor=1.;
     #ifdef SPALL
-     float start=8.4+3.1*(1.-abs(normalize(home).z))+5.9*(1.-length(home))+.95*seed;
+     float start=8.4+3.1*(1.-abs(normalize(home).x))+5.9*(1.-length(home))+.95*seed;
      float age=max(0.,flow-start);
      center=tidal(home,start);
-     center+=escapePath(center,age,seed)+normalize(home)*age*110.;
+     center=escapePath(center,age,seed,radius);
      factor=smoothstep(0.,.45,age)*(1.-smoothstep(3.,6.,age));
     #else
      center.x=mod(home.x-1.5*drift*home.z+.19,.38)-.19;
@@ -134,9 +134,9 @@ export function createIce(T,uniforms,stream){
    slabs.rotation.y=chunks.rotation.y=f.phase
   }
   const stretch=1+.72*T.MathUtils.smoothstep(flow,6.4,14)*(1-T.MathUtils.smoothstep(flow,17,22))
-  core.rotation.set(.12*flow,f.phase,.25,'YXZ')
+  core.rotation.set(.12*flow,f.phase,0,'YXZ')
   const r=Math.min(k,136)
-  core.scale.set(r,r*.87,r*stretch)
+  core.scale.set(r*stretch,r*.87,r)
   const resolved=p.anchor.length()<18*uniforms.focal.value&&f.settle>0
   if(resolved&&!field)populate()
   if(field){

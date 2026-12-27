@@ -125,6 +125,51 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
    const times=shell.geometry.attributes.release
    const freed=t=>{let n=0;for(let i=0;i<times.count;i+=24)if(times.getX(i)<t)n++;return n}
    test(freed(8)===0&&freed(10)>0&&freed(12)>freed(10)&&freed(15)>freed(12)&&freed(18)===times.count/24,'progressive surface loss')
+   // Measure actual GPU output along the tangent, across the orbit and
+   // out of the plane. Rendering each population alone prevents a bright
+   // dust trail from masking a transverse plume of bigger fragments.
+   const cloud=S.system.children.find(n=>n.isPoints)
+   const chips=S.ice.local.children.find(n=>n.isInstancedMesh&&n.material.defines?.SPALL)
+   const size=240,target=new T.WebGLRenderTarget(size,size)
+   const scan=new Uint8Array(size*size*4),lens=new T.OrthographicCamera(-6000,6000,6000,-6000,1,35000)
+   const background=r.getClearColor(new T.Color()),alpha=r.getClearAlpha(),prior=r.getRenderTarget()
+   const stream=[]
+   try{
+    r.setRenderTarget(target);r.setClearColor(0,0)
+    for(const t of [12,15,17,15]){
+     m.elapsed=t;renderWorld(0);S.frame.updateWorldMatrix(true,true)
+     const f=satPose.state,orientation=satPose.rotation
+     const radial=new V(Math.sin(f.phase),0,Math.cos(f.phase)).applyQuaternion(orientation)
+     const normal=new V(0,1,0).applyQuaternion(orientation)
+     const stats=[]
+     for(const top of [true,false]){
+      lens.position.copy(satPose.anchor).addScaledVector(top?normal:radial,18000)
+      lens.up.copy(top?radial:normal)
+      lens.lookAt(satPose.anchor)
+      for(const body of t<15?[shell,chips]:[shell,chips,cloud]){
+       r.render(body,lens)
+       r.readRenderTargetPixels(target,0,0,size,size,scan)
+       let along=0,across=0,front=0,back=0
+       for(let i=0;i<scan.length;i+=4){
+        if(scan[i+3]<2)continue
+        const x=(i/4)%size+.5-size/2,y=Math.floor(i/(4*size))+.5-size/2
+        along+=x*x;across+=y*y
+        if(x>25)front++
+        if(x< -25)back++
+       }
+       const ratio=Math.sqrt(along/Math.max(across,1))
+       const key=[t,top,body===shell?'shell':body===chips?'chips':'dust',ratio,front,back]
+       test(ratio>2&&Math.min(front,back)>12,'orbital stream '+key)
+       stats.push([Math.round(ratio*100),front,back])
+      }
+     }
+     stream.push(stats)
+    }
+    test(JSON.stringify(stream[1])===JSON.stringify(stream[3]),'scrubbing changed the stream')
+    test(!g.getError(),'stream GPU readback')
+   }finally{
+    r.setRenderTarget(prior);r.setClearColor(background,alpha);target.dispose()
+   }
    m.elapsed=44
    const frozen=JSON.stringify([layers,motion])
    selectBody('rings')
@@ -153,7 +198,7 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
     test(S.frame.visible===(id==='saturn'||id==='rings'),'leaked model '+id)
    }
    test(frozen===JSON.stringify([layers,motion]),'changed settings on transfer')
-   return {checks,day,night,bright,dark,calls,mid,far,approach:(end-start)/60}
+   return {checks,day,night,bright,dark,calls,mid,far,stream:stream[1],approach:(end-start)/60}
   })
   if(errors.length)throw Error(errors.join('\n'))
   console.log('Saturn passed',JSON.stringify(report))

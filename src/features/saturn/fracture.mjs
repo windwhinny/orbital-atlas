@@ -28,7 +28,7 @@ export function fracture(T,mat,random){
     mean.add(vertices[j]).add(vertices[j+3])
    }
    mean.divideScalar(6)
-   const axial=Math.abs(mean.z)/mean.length()
+   const axial=Math.abs(mean.x)/mean.length()
    const seed=random(),release=8.1+layer*1.85+3.12*(1-axial)+seed*1.14
    for(const k of [0,1,2,5,4,3,0,3,1,1,3,4,1,4,2,2,4,5,2,5,0,0,5,3]){
     const p=vertices[k]
@@ -48,17 +48,31 @@ export function fracture(T,mat,random){
  slabs.frustumCulled=false
  return slabs
 }
-export const peel=`
- vec3 tidal(vec3 p,float t){
-  float stretch=smoothstep(6.4,14.,t);
-  return p*vec3(1.-.17*stretch,.92-.23*stretch,1.+.72*stretch)*805.;
+// Co-rotating frame: +X follows increasing phase, +Y is the pole, +Z points
+// away from Saturn. Both the large plates and the dust enter the same stream.
+// Return arc length, height and radial offset in km before bending the path.
+export const streamPath=`
+ vec3 streamOffset(vec3 origin,float age,float seed){
+  float side=sign(origin.x);
+  float flight=age*age*(86.+seed*92.);
+  float freed=smoothstep(0.,2.4,age);
+  float lead=side*(flight+abs(origin.x)*age*.23);
+  float across=origin.z*(1.-.45*freed)-.045*lead;
+  return vec3(origin.x+lead,origin.y*(1.-.36*freed),across);
  }
- vec3 escapePath(vec3 origin,float age,float seed){
-  float side=sign(origin.z);
-  float d=age*age*(48.+seed*71.);
-  // A closer orbit advances, a more distant one falls behind.
-  return vec3(-side*d*(.055*age+.035)+origin.x*age*.4,origin.y*age*.35,
-    side*d+origin.z*age*.3);
+`
+export const peel=streamPath+`
+ vec3 tidal(vec3 p,float t){
+  float shear=smoothstep(6.4,14.,t);
+  return p*vec3(1.+.92*shear,.92-.29*shear,1.-.34*shear)*805.;
+ }
+ vec3 escapePath(vec3 origin,float age,float seed,float radius){
+  vec3 q=streamOffset(origin,age,seed);
+  // Rotate the released fragment around Saturn, retaining the exact initial
+  // position at age zero. Half-angle form avoids subtracting two large radii.
+  float a=(q.x-origin.x)/radius;
+  float h=sin(.5*a),s=sin(a),r=radius+q.z;
+  return vec3(origin.x*(1.-2.*h*h)+r*s,q.y,q.z-2.*r*h*h-origin.x*s);
  }
  mat3 spinPiece(float a){
   float c=cos(a),s=sin(a),u=sin(a*.71),v=cos(a*.71);

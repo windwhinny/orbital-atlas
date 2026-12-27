@@ -72,7 +72,8 @@
 | SCENE-013 | 0.13.5 | 生效 | 按截图只保留第二个演示「入轨释放」 | 继承 SCENE-012 的分级与放星，移除亚轨道落海、路线选择和第一宇宙速度提示。第二宇宙速度只作逃逸参考 | motion/launch、features/rocket、ui/launch | check-rocket 六个时间节点、四档播放、重播和圆轨道闭合 |
 | SCENE-014 | 0.14.0 | 生效 | 土星昼夜、环上投影、卫星解体成环，聚焦第四级星环中的最大碎块 | 承接 SCENE-008。演化归运动控制，潮汐解体标为假说。沿用 TECH-008，近景跟随模拟冰块，交互见 UI-019 | motion/saturn、features/saturn、camera/saturn | check-saturn 成环时序、投影像素与跨尺度导航 |
 | SCENE-015 | 0.15.0 | 部分生效 | 做齐传统九颗天体静态近景，保留绕日轨道 | 承接 SCENE-008，保留地球和土星，新增其余七颗，共用行星相机、日心椭圆与细节裁剪。静态范围由 CORE-016、UI-023 扩展 | features/planets、motion/planets、camera/planet | check-planets 七颗天体、明暗像素、跨年与状态隔离 |
-| SCENE-016 | 0.16 | 生效 | 原卫星逐层剥离，远景丝带过渡到局部碎块，土星使用贴图 | 细化 SCENE-014，分层破碎、云顶图、按像素交接，沿用 TECH-008 | features/saturn、motion/saturn | check-saturn、分段回放 |
+| SCENE-016 | 0.16 | 生效 | 原卫星逐层剥离，远景丝带过渡到局部碎块，土星使用贴图 | 细化 SCENE-014，分层破碎、云顶图、按像素交接，沿用 TECH-008。剥离方向由 SCENE-017 修正 | features/saturn、motion/saturn | check-saturn、分段回放 |
+| SCENE-017 | 0.17.1 | 生效 | 近景碎块沿焦点轨道向前后散开，避免与尘粒流形成十字 | 细化 SCENE-016。壳片、碎冰和尘粒共用切向位移，先沿轨道展开，后扩展到内外环。调整放大窗与近景观察角度 | features/saturn、camera/planet、ui/saturn | check-saturn 分层渲染、俯视与侧视方向、反向回拖 |
 
 ## TECH · 工程与性能
 

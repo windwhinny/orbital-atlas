@@ -30,7 +30,7 @@ export function createDetail({T,renderer,parent,quad,paneVertex,glassCommon}){
   if(last===time)return
   last=time
   const d=7300+T.MathUtils.smoothstep(time,9,18)*4900
-  offset.set(1,.64,.24).setLength(d).applyAxisAngle(up.set(0,1,0),p.state.phase).applyQuaternion(p.rotation)
+  offset.set(.24,.64,1).setLength(d).applyAxisAngle(up.set(0,1,0),p.state.phase).applyQuaternion(p.rotation)
   lens.position.copy(p.anchor).add(offset)
   lens.up.copy(up.set(0,1,0).applyQuaternion(p.rotation))
   lens.lookAt(p.anchor)
