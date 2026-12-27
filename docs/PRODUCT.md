@@ -1,4 +1,4 @@
-# 产品规范 · 星野 0.13.3
+# 产品规范 · 星野 0.13.4
 
 [开发入口](../AGENTS.md) · [交互与视觉](../UI.md) · [需求沿革](REQUIREMENTS.md) · [架构](ARCHITECTURE.md)
 

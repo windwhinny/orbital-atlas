@@ -1,4 +1,4 @@
-# 星野 · 地球 0.13.3
+# 星野 · 地球 0.13.4
 
 本机优先。源码仓库首次使用运行 `npm ci` 和 `npm run build`，用 Chrome 打开 `assets/index.html`。目录版需完整解压并保留平级的 assets 和 offline 两个目录。单文件版 Orbital-Atlas.html 可以直接用浏览器打开，不需要本地服务。
 

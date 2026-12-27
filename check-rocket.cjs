@@ -49,6 +49,36 @@ const {pathToFileURL}=require('url'),path=require('path')
    const frames={}
    layers.launchMode=0;frames.pad=draw()
    test(rocket.root.visible&&pad.root.visible&&dome.sky.visible,'ground assets')
+   // Check real print pixels after unwrapping the cylinder into metres.
+   for(const stage of [rocket.lower,rocket.upper]){
+    const shell=stage.group.children.find(o=>o.material?.uniforms?.skin)
+    const {radiusTop,height}=shell.geometry.parameters
+    const image=shell.material.uniforms.skin.value.image
+    const {width:w,height:h}=image
+    const aspect=(2*Math.PI*radiusTop/w)/(height/h)
+    test(Math.abs(aspect-1)<.002,'shell texel aspect')
+    const rgba=image.getContext('2d').getImageData(0,0,w,h).data
+    for(const mid of [w/4,3*w/4]){
+     function ink(top,bottom){
+      let left=w,right=-1,start=h,end=-1
+      for(let y=Math.ceil(top*h);y<bottom*h;y++){
+       for(let x=mid-w/8;x<mid+w/8;x++){
+        const i=4*(x+y*w)
+        if(rgba[i]>80||rgba[i+1]>110)continue
+        left=Math.min(left,x);right=Math.max(right,x)
+        start=Math.min(start,y);end=Math.max(end,y)
+       }
+      }
+      test(right>left&&end>start,'missing shell print')
+      return {ratio:aspect*(right-left+1)/(end-start+1),start,end}
+     }
+     for(const glyph of [ink(.24,.37),ink(.37,.53)]){
+      test(glyph.ratio>.78&&glyph.ratio<1.22,'distorted shell glyph '+glyph.ratio)
+     }
+     const serial=ink(.53,.79)
+     test(serial.start>.58*h&&serial.end<.78*h,'serial crosses shell band')
+    }
+   }
    m.elapsed=1.1;frames.lift=draw()
    test(cloud.root.visible&&launchCamera.sample.engine===1,'ignition')
    const snap=JSON.stringify([motion,camera])

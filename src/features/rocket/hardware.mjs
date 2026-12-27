@@ -1,9 +1,14 @@
 import {kit,assembly,attach} from './geometry.mjs'
 import {ramp} from '../../motion/launch.mjs'
 
-function paint(T){
- const c=document.createElement('canvas');c.width=512;c.height=2048
+// The two cylinders share their radius but not their height. Match the
+// unwrapped surface in metres so glyphs stay square on either stage.
+function paint(T,r,h){
+ const c=document.createElement('canvas')
+ c.width=768;c.height=Math.round(c.width*h/(2*Math.PI*r))
  const g=c.getContext('2d')
+ // Keep the existing panel and band layout in its original UV coordinates.
+ g.save();g.scale(c.width/512,c.height/2048)
  g.fillStyle='#f0efe9';g.fillRect(0,0,512,2048)
  for(let i=0;i<2048;i+=64){
   g.fillStyle='#bfc5cb';g.fillRect(0,i,512,2)
@@ -16,12 +21,30 @@ function paint(T){
  for(let x=0;x<512;x+=256){
   g.fillStyle='#263c59';g.fillRect(x,1690,256,160)
   g.fillStyle='#dc5935';g.fillRect(x,1621,256,45)
-  g.fillStyle='#e36d37';g.beginPath();g.arc(x+128,480,42,0,Math.PI*2);g.fill()
-  g.fillStyle='#20344e';g.font='bold 58px sans-serif';g.textAlign='center'
-  Array.from('星野').forEach((s,j)=>g.fillText(s,x+128,740+j*95))
-  g.save();g.translate(x+128,1190);g.rotate(-Math.PI/2)
-  g.font='bold 40px sans-serif';g.fillText('ATLAS    01',0,12);g.restore()
+  g.fillStyle='#20344e'
   for(let j=0;j<8;j++)g.fillRect(x+j*32,260,16,46)
+ }
+ g.restore()
+ const ppm=c.width/(2*Math.PI*r)
+ const title=Math.min(1.66,h*.095)*ppm
+ const mark=Math.min(.86,h*.039)*ppm
+ const label='ATLAS  01'
+ g.textAlign='center'
+ function print(text,x,y){
+  const m=g.measureText(text)
+  g.fillText(text,x,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)
+ }
+ for(const x of [c.width*.25,c.width*.75]){
+  g.fillStyle='#e36d37';g.beginPath();g.arc(x,c.height*.205,mark,0,Math.PI*2);g.fill()
+  g.fillStyle='#20344e';g.font='bold '+title+'px sans-serif'
+  print('星',x,c.height*.37-title*.64)
+  print('野',x,c.height*.37+title*.64)
+  // The structural ring is at 57% and the orange band starts at 79%.
+  // Fit the entire line between them by scaling both axes together.
+  g.save();g.translate(x,c.height*.68);g.rotate(-Math.PI/2)
+  g.font='bold '+ppm+'px sans-serif'
+  const fit=Math.min(1,c.height*.185/g.measureText(label).width)
+  g.scale(fit,fit);print(label,0,0);g.restore()
  }
  const tex=new T.CanvasTexture(c);tex.anisotropy=4;return tex
 }
@@ -86,7 +109,8 @@ function exhaust(T,root){
  plume.renderOrder=5
  return plume
 }
-function stage(T,root,y,h,r,first,shared,skin){
+function stage(T,root,y,h,r,first,shared){
+ const skin=paint(T,r,h)
  const group=assembly(T,root,0,y),k=kit(T,group),mat=shell(T,shared,skin)
  attach(T,group,new T.CylinderGeometry(r,r,h,64,1,true).rotateY(-Math.PI/2),mat,0,h/2+2)
  for(const t of [2,2.32,h*.43+2,h+1.7,h+2])k.cyl(0x647384,0,t,0,r+.055,.14)
@@ -138,7 +162,7 @@ function stage(T,root,y,h,r,first,shared,skin){
    jet.material.uniforms.time.value=p.elapsed
   }
  }
- return {group,update}
+ return {group,update,skin}
 }
 function payload(T,parent){
  const root=assembly(T,parent,0,58),k=kit(T,root)
@@ -162,9 +186,9 @@ function payload(T,parent){
  k.finish();return {root,wings}
 }
 export function buildRocket(T,parent){
- const root=assembly(T,parent),shared={mode:{value:0}},skin=paint(T)
- const lower=stage(T,root,0,35,2.65,true,shared,skin),upper=stage(T,root,37,15,2.65,false,shared,skin)
- const cap=shell(T,shared,skin);cap.uniforms.cap.value=1
+ const root=assembly(T,parent),shared={mode:{value:0}}
+ const lower=stage(T,root,0,35,2.65,true,shared),upper=stage(T,root,37,15,2.65,false,shared)
+ const cap=shell(T,shared,upper.skin);cap.uniforms.cap.value=1
  const profile=[[2.65,0],[3,1.4],[3,6],[2.87,7.7],[2.47,9.3],[1.82,10.8],[.94,12.2],[.22,12.95],[0,13]].map(([r,h])=>new T.Vector2(r,h))
  const halves=[0,Math.PI].map(angle=>attach(T,root,new T.LatheGeometry(profile,36,angle,Math.PI),cap,0,54))
  const sat=payload(T,root)
