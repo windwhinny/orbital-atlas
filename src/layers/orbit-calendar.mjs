@@ -185,7 +185,7 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
   const edge=Math.abs(inclination)<.135
   const top=height/2-94
   function crowded(x,y,end){
-   if(Math.abs(x)>width*.5-222||y<bottom||y>top)return true
+   if(Math.abs(x)>width*.5-(width<1440?34:222)||y<bottom||y>top)return true
    if(showSun&&Math.abs(x-sx)<48&&Math.abs(y-sy+14)<43)return true
    if(depth>=55*RE&&Math.abs(x-earth.x)<48&&Math.abs(y-earth.y+14)<43)return true
    if(box&&Math.abs(x+width/2-card.x-card.w/2)<card.w/2+31&&Math.abs(height/2-y-card.y-card.h/2)<card.h/2+20)return true
@@ -197,7 +197,7 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
    q.set(a.z,0,-a.x).applyQuaternion(path.quaternion)
    if(p.z>=0)continue
    const x=p.x*focal/-p.z,y=p.y*focal/-p.z
-   if(Math.abs(x)>width*.5-154||y<bottom-40||y>top+40)continue
+   if(Math.abs(x)>width*.5-(width<1440?14:154)||y<bottom-40||y>top+40)continue
    let dx=q.y-q.z*p.y/p.z,dy=-q.x+q.z*p.x/p.z
    if(dx*(x-sx)+dy*(y-sy)<0){dx=-dx;dy=-dy}
    const d=Math.hypot(dx,dy)||1

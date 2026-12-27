@@ -1,3 +1,4 @@
+import {hudCoordinates,hudDistance} from '../ui/sphere.mjs'
 export function createProjection({T,cam,panel,anchors,magnify}){
  const q=new T.Vector3(),eyeLocal=new T.Vector3(),out={x:0,y:0}
  return (key,eye,xr,W,H)=>{
@@ -8,9 +9,10 @@ export function createProjection({T,cam,panel,anchors,magnify}){
   if(xr){
    panel.worldToLocal(eyeLocal.copy(eye))
    panel.worldToLocal(q.add(eye)).sub(eyeLocal)
-   if(q.z>=-.0001)return null
-   q.multiplyScalar(-eyeLocal.z/q.z).add(eyeLocal)
-   out.x=W*(.5+q.x/2.32);out.y=H*(.5-q.y/1.45)
+   q.normalize()
+   const d=hudDistance(eyeLocal,q)
+   if(d<=0)return null
+   hudCoordinates(out,q.multiplyScalar(d).add(eyeLocal),W,H)
   }else{
    q.add(eye).applyMatrix4(cam.matrixWorldInverse)
    if(q.z>=0)return null

@@ -2,7 +2,8 @@ import {createTextureSource} from './textures.js'
 import {createEarth} from '../entities/earth.mjs'
 import {createLunar} from '../entities/lunar.mjs'
 import {createOrbit} from '../entities/orbit.mjs'
-import {$,R0,RE,RS,T,U,V,axis,ball,cam,group,magnify,mesh,optical,pi,r,rad,ring,scene,sky,starfield,tau,world} from './setup.js'
+import {invalidate} from '../ui/session.js'
+import {viewport,$,R0,RE,RS,T,U,V,axis,ball,cam,group,magnify,mesh,optical,pi,r,rad,ring,scene,sky,starfield,tau,world} from './setup.js'
 
 const {vertexShader,globe,haze}=createEarth({T,U,world,RE})
 const {orbit,track,station,sats,rail,vehicles}=createOrbit({T,axis,scene,group,ring,rad,tau,RE,R0})
@@ -31,6 +32,8 @@ Promise.all(['daymap','nightmap','clouds','sea','moon','sky','climate'].map(asyn
  ready=true
  $('status').textContent=''
  if(navigator.xr)navigator.xr.isSessionSupported("immersive-vr").then(ok=>{
+  viewport.vrAvailable=ok
+  if(ok&&viewport.compact)invalidate()
   document.title=ok?"星野 · 太阳系 | VR 就绪":"星野 · 太阳系 | 平面模式"
  }).catch(()=>{})
 }).catch(error=>{

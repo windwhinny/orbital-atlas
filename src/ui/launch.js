@@ -8,8 +8,9 @@ import {tool,zone,ink,pill,divider} from './controls.js'
 import {parentMotion} from './orbit.js'
 import {setSlider} from './session.js'
 
-const views=[['升空跟拍','rocket'],['箭体跟随','sight'],['轨迹总览','globe'],['地面定点','station']]
-const modes=[['真实外观','rocket'],['热力图','temp'],['燃料透视','field']]
+export const launchStages=[[0,'点火'],[19,'一级分离'],[37,'入轨开舱'],[43,'释放'],[53,'展翼'],[launchDuration,'绕行一周']]
+export const views=[['升空跟拍','rocket'],['箭体跟随','sight'],['轨迹总览','globe'],['地面定点','station']]
+export const modes=[['真实外观','rocket'],['热力图','temp'],['燃料透视','field']]
 function list(left,title,items,index,change){
  const x=left?26:W-182,y=H*.5-86
  glass(x,y,156,left?207:212,22)
@@ -86,7 +87,7 @@ export function launchPanels(){
  const start=x+34,span=638,u=m.elapsed/end
  rect(start,y+68,span,4,'#d8e6fa50',2)
  if(u)rect(start,y+68,span*u,4,cyan,2)
- const stops=[[0,'点火'],[19,'一级分离'],[37,'入轨开舱'],[43,'释放'],[53,'展翼'],[end,'绕行一周']]
+ const stops=launchStages
  for(const [t,name] of stops){
   const pos=start+t/end*span
   rect(pos-2,y+66,4,8,white,2)

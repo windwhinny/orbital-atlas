@@ -13,7 +13,7 @@ import {earthLitPercent,lunarBasis,lunarCamera,lunarFov,resetLunarFov} from '../
 import {orbitPose,placeOrbitCamera,resetLunarTwist,space} from '../camera/orbit.js'
 import {advanceZoom,atLargeScale,isOrbitCamera,updateOverview,zoomBy,zoomTravel} from '../camera/zoom.js'
 import {glide} from '../input/desktop.js'
-import {dead,pointers} from '../input/xr.js'
+import {dead,pointers,trackHUD} from '../input/xr.js'
 import {syncLayers} from '../layers/environment.js'
 import {H,W,layout} from '../ui/layout.js'
 import {northArrow,bodyNames} from '../layers/guides.js'
@@ -81,6 +81,7 @@ function startFrames(){
   if(!xr&&viewport.pending&&innerWidth>0&&innerHeight>0){size();layout()}
   panel.visible=xr
   if(xr){
+   trackHUD()
    for(const f of pointers)f()
    for(const input of r.xr.getSession().inputSources){
     const a=input.gamepad?.axes;if(!a||a.length<2)continue

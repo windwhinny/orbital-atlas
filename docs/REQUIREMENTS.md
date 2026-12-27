@@ -55,9 +55,11 @@
 | UI-021 | 0.16 | 生效 | 土星视角找不到太阳，要求看清解体与近景交接 | 延续 UI-019，定位真实太阳，保持几何角径，加入取景动作和遮挡验证 | ui/saturn、camera/planet | check-saturn 太阳与遮挡 |
 | UI-022 | 0.16.1 | 生效 | 天体选择面板移除整组编号卫星 | 细化 UI-014、UI-020。保留月球、天宫、火箭和全部卫星轨道，编号卫星继续支持画面点选与直达，近景连续切换见 UI-026 | features/orbit/fleet、ui/navigation | check-axis、check-planets、check-vehicles |
 | UI-023 | 0.17.0 | 生效 | 九颗天体底部调自转，右侧独立开关自转轴、黄道面、环日轨道 | 扩展 UI-020，配合 CORE-016。保留 UI-005 三维直角和月份。倾斜轨道的近景标明平行参考 | features/planets/controls、ui/planet、layers/planet-guides | check-rotation、check-celestial、check-months |
-| UI-024 | 0.18.0 | 生效 | 进入 VR 后能看到并操作退出按钮 | 配合 CORE-017。右上角入口切换为退出，天体菜单展开时仍可用。面板退出与系统退出共用清理 | ui/navigation、layout、input/xr | check-xr、PICO 4 重复进出 |
+| UI-024 | 0.18.0 | 生效 | 进入 VR 后能看到并操作退出按钮 | 配合 CORE-017，位置调整见 UI-028。右上角入口切换为退出，天体菜单展开时仍可用。面板退出与系统退出共用清理 | ui/navigation、layout、input/xr | check-xr、PICO 4 重复进出 |
 | UI-025 | 方向提示 | 生效 | 移除地球望月中独立悬空的黄、蓝箭头 | 保留光线上的箭头、地轴几何和带锚点的教学标注，桌面和 VR 共用 | layers/environment、runtime/frame | check-celestial、地平线复核 |
 | UI-026 | 卫星切换 | 生效 | 近景中可连续切换卫星 | 配合 CORE-019。在轨道控制条中切换相邻对象，面包屑不列出 35 颗教学卫星 | ui/orbit | check-vehicles、check-xr |
+| UI-027 | 手机适配 | 生效 | 横竖屏触控界面，视角和图层默认收起 | 收纳状态不写入镜头、图层或时钟。保留天体选择、拖动、双指缩放和教学控制 | ui/mobile、ui/layout | check-mobile |
+| UI-028 | VR 球面 | 生效 | 面板面向双眼中心，正前方留给天体 | 替代 UI-024 的平面定位，保留退出、双手交互和侧握召回。文字、玻璃、标注与命中共享球面 | ui/sphere、ui/glass、input/xr | check-xr、check-teaching、check-state |
 
 ## SCENE · 教学与天体拓展
 

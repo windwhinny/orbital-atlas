@@ -11,7 +11,8 @@ import {footprint} from '../rendering/footprint.mjs'
 import {bodyNames} from './guides.js'
 import {otherBodyVisible} from '../rendering/visibility.js'
 import {glassProxy,glassCommon,glassQuad,paneVertex,frosted} from '../ui/glass.js'
-import {H,W} from '../ui/layout.js'
+import {folded,mobileInset} from '../ui/session.js'
+import {H,W,compact} from '../ui/layout.js'
 
 import {invalidate} from '../ui/session.js'
 
@@ -26,7 +27,7 @@ export function drawSaturn(){
  const active=stops[camera.body].system==='saturn'
  const visible=p.visible
  const m=motion.saturn,near=camera.body==='rings'&&closeCraft()
- const magnified=visible&&camera.body==='saturn'&&m.elapsed<19&&layers.ringLabels&&camera.zoom>.04
+ const magnified=(!compact||folded())&&visible&&camera.body==='saturn'&&m.elapsed<19&&layers.ringLabels&&camera.zoom>.04
  if(magnified!==ringInsetVisible||near!==nearIce){
   ringInsetVisible=magnified;nearIce=near;invalidate()
  }
@@ -41,7 +42,7 @@ export function drawSaturn(){
  saturnScene.update(p,m,layers.ringGuide,footprint,magnified)
  if(magnified){
   if(!detail)detail=createDetail({T,renderer:r,parent:frosted,quad:glassQuad,paneVertex,glassCommon})
-  detail.draw(saturnScene.ice,p,m.elapsed,W,H)
+  detail.draw(saturnScene.ice,p,m.elapsed,W,H,compact?mobileInset:null)
  }
  if(!active||!layers.ringLabels||-Math.log(camera.zoom)>=stops.system.enter)return
  const size=footprint.pixels(p.anchor,p.state.focusSize)

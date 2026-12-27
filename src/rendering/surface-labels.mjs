@@ -73,7 +73,8 @@ export function createSurfaceLabels({T,scene,radius:RE,entries}){
    const inset=edge>0?Math.min(1,(1-room/rx)/edge):1
    dx*=inset;dy*=inset
    const x=W*.5+dx,y=cy+dy
-   if(x<222||x>W-210||y<98||y>H-margin)continue
+   const compact=W<1100
+   if(x<(compact?s.width/2+6:222)||x>W-(compact?s.width/2+6:210)||y<(compact?76:98)||y>H-(compact?86:margin))continue
    if(card?.h&&x>card.x-42&&x<card.x+card.w+42&&y>card.y-22&&y<card.y+card.h+22)continue
    let alpha=scale*T.MathUtils.smoothstep(facing,.07,.29)
    for(let k=0;k<i;k++){

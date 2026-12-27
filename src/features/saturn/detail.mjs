@@ -22,11 +22,10 @@ export function createDetail({T,renderer,parent,quad,paneVertex,glassCommon}){
  inset.frustumCulled=false;inset.renderOrder=92;parent.add(inset)
  const savedColor=new T.Color()
  let last=-1
- return {inset,draw(ice,p,time,w,h){
+ return {inset,draw(ice,p,time,w,h,mobile){
   inset.visible=true
-  rect.set(w/2+388,47,220,107)
-  inset.position.set(((rect.x+110)/w-.5)*2.32,((rect.y+53.5)/h-.5)*1.45,0)
-  inset.scale.set(220/w*2.32,107/h*1.45,1)
+  if(mobile)rect.set(mobile.x,h-mobile.y-mobile.h,mobile.w,mobile.h)
+  else rect.set(w/2+388,47,220,107)
   if(last===time)return
   last=time
   const d=7300+T.MathUtils.smoothstep(time,9,18)*4900

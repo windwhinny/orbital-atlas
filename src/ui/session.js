@@ -4,6 +4,14 @@ import {motion} from '../runtime/state.js'
 let tab=motion.orbiting?1:-1,displayDay=-1
 export const menuBounds={x:0,y:0,w:0,h:0}
 let bodyMenu=false,hover='',slide=null,actions=[]
+
+export const mobileInset={x:0,y:0,w:0,h:0}
+export const mobileArea={x:0,y:0,w:0,h:0}
+export let drawer=''
+export function setDrawer(name){drawer=name}
+export function folded(){return !drawer&&!bodyMenu}
+export function fold(){drawer='';setBodyMenu(false)}
+
 let lastHud=0,hudDirty=false
 function setTab(value){tab=value}
 function setSlider(value){slide=value}

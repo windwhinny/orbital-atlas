@@ -2,7 +2,7 @@ import {mixDistance} from './travel.mjs'
 import {basisMatrix,bodies,eY,eZ,observer,orbitBasis,scratchRotation} from './astronomy.js'
 import {flight} from './flight.js'
 import {moonDistance} from './zoom.js'
-import {RE,RM,T,U,V,axis,cam,frame,pi,rad,world} from '../runtime/setup.js'
+import {RE,RM,T,U,V,axis,cam,viewport,frame,pi,rad,world} from '../runtime/setup.js'
 import {camera,motion} from '../runtime/state.js'
 
 // The centre of the map (+X) faces Earth. +Y is lunar orbital north.
@@ -40,7 +40,7 @@ function lunarCamera(){
   moonPose.setFromEuler(moonEuler.set(pitch,yaw-pi/2,0,'XYZ'))
  }
  observer.copy(moonPose).multiply(scratchRotation.copy(moonFrame).invert())
- let fov=2*Math.atan(Math.tan(24*rad)/(horizon?lens:1))/rad
+ let fov=2*Math.atan(Math.tan(viewport.baseFov*.5*rad)/(horizon?lens:1))/rad
  if(flight?.lunar){
   const start=flight.start,k=T.MathUtils.smootherstep(flight.time,0,flight.duration)
   const p=start.moon
@@ -74,6 +74,6 @@ function setFov(degrees){
  if(cam.fov===degrees)return
  cam.fov=degrees;cam.updateProjectionMatrix()
 }
-function resetLunarFov(){setFov(48);lunarFov=false}
+function resetLunarFov(){setFov(viewport.baseFov);lunarFov=false}
 
 export {earthLitPercent,lunarBasis,lunarCamera,lunarFov,moonFrame,resetLunarFov,setFov}

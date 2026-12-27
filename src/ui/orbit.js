@@ -38,16 +38,18 @@ export function craftMotion(){
   sat?sat.speed:motion.satelliteSpeed,
   v=>{if(sat)sat.speed=v;else motion.satelliteSpeed=v})
  label(item.altitude+' km',W/2+72,H-87,14,muted,'right')
- function adjacent(step){
+ for(const step of [-1,1]){
+  const id=step<0?'previousCraft':'nextCraft',x=W/2+124+step*21,y=H-87
+  rect(x-17,y-17,34,34,hover===id?'#cbdef060':'#c2dcf429',17,'#d5edff50')
+  label(step<0?'‹':'›',x,y-1,23,cyan)
+  zone(id,x-21,y-21,42,42,()=>adjacentCraft(step))
+ }
+}
+
+export function adjacentCraft(step){
+  const item=stops[camera.body]
   const pending=flight?.direct&&stops[flight.destination]
   const focus=pending?.model?pending:item
   const i=fleet.findIndex(obj=>obj.id===focus.id)
   selectBody(fleet[(i+step+fleet.length)%fleet.length].id)
  }
- for(const step of [-1,1]){
-  const id=step<0?'previousCraft':'nextCraft',x=W/2+124+step*21,y=H-87
-  rect(x-17,y-17,34,34,hover===id?'#cbdef060':'#c2dcf429',17,'#d5edff50')
-  label(step<0?'‹':'›',x,y-1,23,cyan)
-  zone(id,x-21,y-21,42,42,()=>adjacent(step))
- }
-}

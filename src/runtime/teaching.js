@@ -17,7 +17,8 @@ import {onMoon} from './targets.js'
 import {tool,zone} from '../ui/controls.js'
 import {ctx,cyan,label,muted,panel,white} from '../ui/drawing.js'
 import {frosted,glass,glassCommon,glassQuad,paneVertex} from '../ui/glass.js'
-import {H,W,refresh} from '../ui/layout.js'
+import {folded} from '../ui/session.js'
+import {H,W,compact,refresh} from '../ui/layout.js'
 import {bodyMenu,hudDirty,invalidate,tab} from '../ui/session.js'
 
 const bindings=createBindings({T,U,lunar,sunBall,motion,calendar,obliquity})
@@ -49,14 +50,14 @@ function updateTeaching(t,xr,dt){
  }
  age+=dt
  pointerLine.hide();secondaryMark.hide()
- const active=note&&!bodyMenu&&!atLargeScale()&&camera.section===2&&ready
+ const active=note&&(!compact||folded())&&!bodyMenu&&!atLargeScale()&&camera.section===2&&ready
  const showAxis=!!active&&!onMoon()&&note.anchor.startsWith('earth.axis')&&camera.focus===0&&!remote()&&!flight
  guideAxis(showAxis&&!layers.axis)
  U.region.value.w=2
  if(!active){if(hudDirty)refresh();return}
- const eye=xr?r.xr.getCamera().position:cam.position
- const visible=p=>p&&p.x>24&&p.x<W-24&&p.y>85&&p.y<H-(tab<0?85:233)&&
-  !(p.x<192&&Math.abs(p.y-H/2)<130)&&!(p.x>W-184&&Math.abs(p.y-H/2)<245)
+ const eye=xr?panel.position:cam.position
+ const visible=p=>p&&p.x>24&&p.x<W-24&&p.y>85&&p.y<H-(compact||tab<0?85:233)&&(compact||
+  !(p.x<192&&Math.abs(p.y-H/2)<130)&&!(p.x>W-184&&Math.abs(p.y-H/2)<245))
  if(note.type==='region'){
   const point=anchors.locate(note.anchor,eye)
   if(point){
@@ -67,7 +68,7 @@ function updateTeaching(t,xr,dt){
  const p=projectAnchor(note.anchor,eye,xr,W,H)
  const hidden=!visible(p)||!!(flight?.jump&&flight.time<.32)
  if(hiddenTarget!==hidden){hiddenTarget=hidden;invalidate()}
- if(!hidden&&(!note.placement||note.placement==='auto')){
+ if(!compact&&!hidden&&(!note.placement||note.placement==='auto')){
   if(side==='left'&&p.x<553){side='right';invalidate()}
   if(side==='right'&&p.x>W-553){side='left';invalidate()}
  }
@@ -75,8 +76,8 @@ function updateTeaching(t,xr,dt){
  const b=cards.box
  if(!hidden&&note.type!=='caption'){
   const marker=!b.h&&note.type!=='arrow'
-  const x=marker?p.x:b.h?(b.x<W/2?b.x+b.w:b.x):p.x-90
-  const y=marker?p.y:b.h?b.y+Math.min(b.h-28,93):p.y-48
+  const x=compact&&b.h?Math.max(b.x+12,Math.min(p.x,b.x+b.w-12)):marker?p.x:b.h?(b.x<W/2?b.x+b.w:b.x):p.x-90
+  const y=compact&&b.h?b.y+(p.y<b.y?0:b.h):marker?p.y:b.h?b.y+Math.min(b.h-28,93):p.y-48
   if(!b.h||p.x<b.x-12||p.x>b.x+b.w+12||p.y<b.y-12||p.y>b.y+b.h+12)
    pointerLine.move(x,y,p.x,p.y,W,H,t*.001,age*2.6,marker)
  }

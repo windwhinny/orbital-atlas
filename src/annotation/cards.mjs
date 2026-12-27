@@ -13,14 +13,17 @@ export function createCards({ctx,glass,label,tool,zone,white,muted,cyan,format,g
   cache.set(text,lines)
   return lines
  }
- function draw(W,H,side,hidden,hover){
+ function draw(W,H,side,hidden,hover,area=null){
   const d=getDirector(),note=d.note,step=d.index,tour=step>=0,question=d.question
   if(!note||!note.content.title){box.h=0;return}
   const {title,value,description}=note.content
   const lines=description?linesOf(format(description)):[]
-  const w=box.w,h=105+lines.length*24+(tour||question?55:8)
+  const w=306,footer=tour||question?55:8
+  const line=area?Math.max(15,Math.min(24,(area.h-footer-90)/Math.max(1,lines.length))):24
+  const h=(area?90:105)+lines.length*line+footer
   const compact=camera.focus===0&&h<=208&&H>=870
-  const x=compact?32:side==='right'?W-198-w:198,y=compact?115:Math.max(124,Math.min(H*.143,H-249-h))
+  const x=area?area.x+(area.w>600?0:(area.w-w)/2):compact?32:side==='right'?W-198-w:198
+  const y=area?area.y:compact?115:Math.max(124,Math.min(H*.143,H-249-h))
   Object.assign(box,{x,y,h})
   glass(x,y,w,h,22)
   const caption=hidden?'目标在视野外或被遮挡':question?'课堂提问':tour?'讲解    '+(step+1)+' / '+d.total:'观察提示'
@@ -29,9 +32,9 @@ export function createCards({ctx,glass,label,tool,zone,white,muted,cyan,format,g
   zone('dismiss',x+w-48,y,48,45,question?d.resume:d.close)
   const heading=format(title),key=format(value)
   ctx.save();ctx.font='600 22px system-ui,sans-serif';ctx.fillStyle=white;ctx.textAlign='left'
-  ctx.fillText(heading,x+19,y+53,w-38)
-  ctx.fillStyle=cyan;ctx.font='550 16px system-ui,sans-serif';ctx.fillText(key,x+20,y+80,w-40);ctx.restore()
-  lines.forEach((line,i)=>label(line,x+20,y+107+i*24,16,white,'left',400))
+  ctx.fillText(heading,x+19,y+(area?47:53),w-38)
+  ctx.fillStyle=cyan;ctx.font='550 16px system-ui,sans-serif';ctx.fillText(key,x+20,y+(area?69:80),w-40);ctx.restore()
+  lines.forEach((line,i)=>label(line,x+20,y+(area?91:107)+i*line,Math.min(16,line-1),white,'left',400))
   const base=y+h-48
   if(question)tool('resume',x+15,base,w-30,39,'返回讲解',d.resume,true)
   else if(tour){

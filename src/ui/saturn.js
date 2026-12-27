@@ -11,7 +11,7 @@ import {tool,zone} from './controls.js'
 import {H,W} from './layout.js'
 import {setSlider} from './session.js'
 
-const explanations=[
+export const explanations=[
  '一颗冰质卫星绕土星运行，轨道逐渐靠近土星。',
  '潮汐作用使冰块逐渐松动，内外侧碎片开始错开。',
  '冰块逐层剥离，沿轨道向前后延展开来。',

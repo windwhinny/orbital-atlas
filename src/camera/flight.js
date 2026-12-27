@@ -5,7 +5,7 @@ import {cancelZoom,isOrbitCamera} from './zoom.js'
 import {stopInertia} from '../input/inertia.js'
 import {otherBodyVisible} from '../rendering/visibility.js'
 import {lunar,moon,ready} from '../runtime/entities.js'
-import {RE,RM,T,U,axis,ball,cam,frame,magnify,mesh,rad,scene,world} from '../runtime/setup.js'
+import {RE,RM,T,U,axis,ball,cam,viewport,frame,magnify,mesh,rad,scene,world} from '../runtime/setup.js'
 import {camera} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 
@@ -83,8 +83,8 @@ function animateCamera(dt){
  if(f.toEarth){
   // Interpolate focal length on the same scale as distance. A magnified
   // view from the lunar limb must not snap back to 48 degrees on frame one.
-  const start=Math.tan(f.start.fov*rad/2),end=Math.tan(24*rad)
-  setFov(u>=1?48:2*Math.atan(start*Math.pow(end/start,k))/rad)
+  const start=Math.tan(f.start.fov*rad/2),end=Math.tan(viewport.baseFov*.5*rad)
+  setFov(u>=1?viewport.baseFov:2*Math.atan(start*Math.pow(end/start,k))/rad)
   if(magnify.value>1){
    const lens=magnify.value
    magnify.value=Math.pow(lens,T.MathUtils.smootherstep(k,.65,1))

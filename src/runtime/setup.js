@@ -9,13 +9,19 @@ scene.background=new T.Color(0x02050c)
 const frame=new T.Group(),axis=new T.Group(),world=new T.Group()
 scene.add(frame);frame.add(axis);axis.add(world)
 // Some headset browsers report a zero viewport while the shell is asleep.
-export const viewport={width:1440,height:900,pending:false}
+export const viewport={width:1440,height:900,pending:false,compact:false,baseFov:48,vrAvailable:false}
 function size(){
  if(r.xr.isPresenting)return
  viewport.pending=!(innerWidth>0&&innerHeight>0)
  if(!viewport.pending){viewport.width=innerWidth;viewport.height=innerHeight}
- r.setPixelRatio(Math.min(devicePixelRatio,1.7));r.setSize(viewport.width,viewport.height)
- cam.aspect=viewport.width/viewport.height;cam.updateProjectionMatrix()
+ r.setPixelRatio(Math.min(devicePixelRatio,1.7));r.setSize(viewport.width,viewport.height,false)
+ cam.aspect=viewport.width/viewport.height
+ viewport.compact=viewport.width<=1024||cam.aspect<1.12||viewport.height<=540
+ // Keep the same orbit and physical sizes. Widen the vertical field on
+ // tall screens so the narrower dimension still contains the subject.
+ viewport.baseFov=cam.aspect<.79?2*Math.atan(Math.tan(24*rad)*.79/cam.aspect)/rad:48
+ cam.fov=viewport.baseFov
+ cam.updateProjectionMatrix()
 }
 size()
 const stars=[]

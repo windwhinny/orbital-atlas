@@ -10,18 +10,22 @@ import {glass} from './glass.js'
 import {W} from './layout.js'
 import {bodyMenu,hover,menuBounds,setBodyMenu} from './session.js'
 
+export function brand(x,y){
+ ctx.save();ctx.translate(x+20,y)
+ ctx.strokeStyle=cyan;ctx.lineWidth=1.6
+ for(const [a,b,t] of [[13,13,0],[21,6,-.56]]){ctx.beginPath();ctx.ellipse(0,0,a,b,t,0,tau);ctx.stroke()}
+ ctx.beginPath();ctx.arc(10,-13,2,0,tau);ctx.fillStyle=cyan;ctx.fill();ctx.restore()
+ label('星野',x+54,y,21,white,'left',700)
+ ctx.save();ctx.font='13px monospace';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=muted
+ Array.from('ORBITAL ATLAS').forEach((ch,i)=>ctx.fillText(ch,x+111+9*i,y));ctx.restore()
+}
 function breadcrumb(){
  if(camera.body==='rocket'||camera.body==='rings')glass(22,15,338,96,20)
  ctx.save()
  ctx.shadowColor='#010712ea';ctx.shadowBlur=5;ctx.shadowOffsetY=1
  const trail=zoomTree.breadcrumb(camera.body),section=trail.length-1
  const x=38
- ctx.save();ctx.translate(x+20,45);ctx.strokeStyle=cyan;ctx.lineWidth=1.6
- for(const [a,b,t] of [[13,13,0],[21,6,-.56]]){ctx.beginPath();ctx.ellipse(0,0,a,b,t,0,tau);ctx.stroke()}
- ctx.beginPath();ctx.arc(10,-13,2,0,tau);ctx.fillStyle=cyan;ctx.fill();ctx.restore()
- label('星野',x+54,45,21,white,'left',700)
- ctx.save();ctx.font='13px monospace';ctx.fillStyle=muted;ctx.textBaseline='middle'
- Array.from('ORBITAL ATLAS').forEach((ch,i)=>ctx.fillText(ch,x+111+9*i,45));ctx.restore()
+ brand(x,45)
  let cursor=x
  trail.forEach((node,i)=>{
   const name=stops[node].name
@@ -57,7 +61,7 @@ function bodySelector(x,level){
 // Cache the visible tree, skipping the same framing groups as the breadcrumb.
 // Some entities are picked directly in the scene without a menu row.
 const menus=new Map()
-function menuFor(root){
+export function menuFor(root){
  if(menus.has(root))return menus.get(root)
  const rows=[]
  let height=36

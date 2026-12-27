@@ -39,8 +39,7 @@ export function createLeader({T,parent,quad,vertex,common}){
   uniforms.bounds.value.set(left,H-top-h,w,h)
   uniforms.from.value.set(x,H-y);uniforms.to.value.set(u,H-v)
   uniforms.time.value=t;uniforms.age.value=age;uniforms.kind.value=+marker
-  mesh.position.set(((left+w/2)/W-.5)*2.32,(.5-(top+h/2)/H)*1.45,.0001)
-  mesh.scale.set(w/W*2.32,h/H*1.45,1);mesh.visible=true
+  mesh.visible=true
  }
  return {move,hide(){mesh.visible=false},mesh}
 }

@@ -20,7 +20,7 @@ import {AU,D,RE,RM,T,U,axis,cam,frame,group,scene,sky,starfield,tau,world} from 
 import {camera,layers,motion} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 import {cards} from '../runtime/teaching.js'
-import {H,W} from '../ui/layout.js'
+import {H,W,compact} from '../ui/layout.js'
 import {bodyMenu,hover,menuBounds,tab} from '../ui/session.js'
 
 // A centred, tilted dipole in the rotating terrestrial frame.
@@ -76,7 +76,7 @@ function syncLayers(dt){
  ecliptic.sync(earthGuides,far,observer,frame,axis,longitude,layers.markers,layers)
  if(orbital&&markersOn()&&(!here&&layers.solarOrbit||depth>15*D)){
   if(!orbitCalendar)orbitCalendar=createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt})
-  const bottom=here?145:tab===1||tab===2?248:tab===0||tab===3?166:95
+  const bottom=compact?90:here?145:tab===1||tab===2?248:tab===0||tab===3?166:95
   orbitCalendar.update({path,frame,month,longitude,height:H,width:W,fov:cam.fov,depth,far,
    guideKey:earthGuides?4*layers.axis+2*layers.ecliptic+Number(layers.solarOrbit):0,axisLabels:earthGuides?ecliptic.tags:null,bottom:bottom-H/2,
    card:here&&!bodyMenu?null:avoid,hover})

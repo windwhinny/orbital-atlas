@@ -42,14 +42,14 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
     async end(){this.ended++;this.dispatchEvent(new Event('end'))}
     frame(){
      return {session:this,getPose:space=>this.poses[space.i],getViewerPose:()=>({views:this.inputSources.map(({handedness},i)=>({
-      eye:handedness,transform:{matrix:new T.Matrix4().makeTranslation(i?.032:-.032,.045,0).elements},
+      eye:handedness,transform:{matrix:new T.Matrix4().makeTranslation(this.offset||0,.045,0).multiply(new T.Matrix4().makeRotationY(this.turn||0)).multiply(new T.Matrix4().makeTranslation(i?.032:-.032,0,0)).elements},
       projectionMatrix:new T.PerspectiveCamera(82,1,.025,1e8).projectionMatrix.elements
      }))})}
     }
     fire(type,i=0){this.dispatchEvent(Object.assign(new Event(type),{inputSource:this.inputSources[i],frame:this.frame()}))}
     aim(i,x,y){
      const start=new V(i?.22:-.22,-.14,-.31)
-     const goal=panel.localToWorld(new V((x/W-.5)*2.32,(.5-y/H)*1.45,0))
+     const goal=panel.localToWorld(hudPoint(new V(),x/W,y/H))
      const q=new T.Quaternion().setFromUnitVectors(new V(0,0,-1),goal.sub(start).normalize())
      this.poses[i]={transform:{matrix:new T.Matrix4().compose(start,q,new V(1,1,1)).elements}}
     }
@@ -84,6 +84,20 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
    function test(ok,msg){checks++;if(!ok)throw Error(msg)}
    const h=headset,vr=()=>actions.find(a=>a.id==='vr')
    test(r.xr.getCamera().cameras.length===2&&vr().fn===exitVR,'stereo exit')
+   const vertices=panel.geometry.attributes.position,point=new V()
+   for(let i=0;i<vertices.count;i+=31){
+    if(Math.abs(point.fromBufferAttribute(vertices,i).length()-1.65)>1e-5)throw Error('HUD radius')
+   }
+   test(vertices.count>4000,'subdivided HUD')
+   h.offset=.14;h.turn=-.55;h.tick()
+   test(panel.position.distanceTo(new V(.14,.045,0))<1e-6,'eye midpoint')
+   test(Math.abs(panel.rotation.y)<1e-6,'turn toward a fixed panel')
+   h.fire('squeezestart');h.tick()
+   test(Math.abs(panel.rotation.y-h.turn)<1e-5,'recall bearing')
+   const rays=layers.rays
+   h.click('layer6',1);test(layers.rays!==rays,'right edge hit')
+   h.click('layer6',0);test(layers.rays===rays,'left hand restore')
+   h.turn=h.offset=0;h.tick();h.fire('squeezestart');h.tick()
    for(const i of [0,1]){
     test(r.xr.getController(i).visible&&r.xr.getControllerGrip(i).visible,'tracking')
     const before=JSON.stringify([motion,layers]),yaw=camera.yaw,pitch=camera.pitch

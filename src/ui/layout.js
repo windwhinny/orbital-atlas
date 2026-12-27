@@ -1,3 +1,5 @@
+import {fold,folded,mobileArea} from './session.js'
+import {mobileHud,mobileInsets} from './mobile.js'
 import {saturnPanels} from './saturn.js'
 import {portraitPanel} from './portraits.js'
 import {formationEnd} from '../motion/saturn.mjs'
@@ -26,6 +28,13 @@ import {actions,beginHud,bodyMenu,displayDay,hover,invalidate,setBodyMenu,slide}
 function refresh(){
  beginHud();resetPanes()
  ctx.clearRect(0,0,W,H)
+ if(compact){
+  mobileHud()
+  if(folded()&&!atLargeScale())cards.draw(W,H,side,hiddenTarget,hover,mobileArea)
+  else cards.box.h=0
+  texture.needsUpdate=true
+  return
+ }
  const menuStart=breadcrumb()
  if(atLargeScale())outerPanels()
  else if(stops[camera.body].portrait)portraitPanel(stops[camera.body])
@@ -44,10 +53,15 @@ function refresh(){
 function layout(){
  invalidateGlass()
  const xr=r.xr.isPresenting
- W=xr?1440:Math.max(1440,Math.round(900*viewport.width/viewport.height))
- H=xr?900:Math.round(W*viewport.height/viewport.width)
+ const small=!xr&&viewport.compact
+ if(compact!==small||xr)fold()
+ compact=small
+ const unit=Math.max(1,360/viewport.width,362/viewport.height)
+ W=xr?1440:small?viewport.width*unit:Math.max(1440,Math.round(900*viewport.width/viewport.height))
+ H=xr?900:W*viewport.height/viewport.width
+ if(small)mobileInsets(unit)
  if(texture)texture.dispose()
- const scale=xr?1.25:Math.min(1.6,Math.max(1,devicePixelRatio*viewport.width/W))
+ const scale=xr?1.25:small?Math.min(2.5,devicePixelRatio)/unit:Math.min(1.6,Math.max(1,devicePixelRatio*viewport.width/W))
  board.width=Math.round(W*scale);board.height=Math.round(H*scale)
  ctx.setTransform(board.width/W,0,0,board.height/H,0,0)
  texture=new T.CanvasTexture(board);texture.colorSpace=T.SRGBColorSpace
@@ -83,6 +97,7 @@ function target(x,y){
  }
  const button=actions.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
  if(button)return button
+ if(compact&&!folded())return {id:'fold',fn:fold}
  if(orbitCalendar?.root.visible&&markersOn()&&!r.xr.isPresenting){
   const month=monthTargets[orbitCalendar.pick(x-W/2,H/2-y)]
   if(month)return month
@@ -91,7 +106,7 @@ function target(x,y){
 }
 function hit(x,y){
  stopInertia()
- if(!bodyMenu&&slide&&x>=slide.x-20&&x<=slide.x+slide.w+20&&y>=slide.y&&y<=slide.y+(slide.lunar?21:slide.launch?30:38)){director.pause();seek(x);return 'slide'}
+ if(!bodyMenu&&slide&&x>=slide.x-20&&x<=slide.x+slide.w+20&&y>=slide.y&&y<=slide.y+(slide.touchHeight??(slide.lunar?21:slide.launch?30:38))){director.pause();seek(x);return 'slide'}
  const a=target(x,y)
  if(a){
   if(a.body)return 'body'
@@ -102,6 +117,7 @@ function hit(x,y){
 }
 function pixel(e){return [e.clientX*W/viewport.width,e.clientY*H/viewport.height]}
 
+export let compact=false
 let texture,W=1440,H=900
 
 export {H,W,hit,layout,pixel,refresh,seek,target}

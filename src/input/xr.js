@@ -1,3 +1,4 @@
+import {arcX,hudCoordinates,hudDistance,hudRadius} from '../ui/sphere.mjs'
 import {held} from './desktop.js'
 import {dragOrbit} from './orbit-drag.js'
 import {stopInertia} from './inertia.js'
@@ -14,9 +15,24 @@ function release(i=owner){
  if(owner!==i)return
  owner=-1;gesture=''
 }
+let alignOnEntry=true
+const hudBearing=new V(),secondEye=new V()
+function alignHUD(eye){
+ hudBearing.set(0,0,-1).applyQuaternion(eye.quaternion)
+ panel.rotation.set(0,Math.atan2(-hudBearing.x,-hudBearing.z),0,'YXZ')
+}
+export function trackHUD(){
+ // WebXR has populated each view's local matrix before this frame callback.
+ // Camera positions are in local tracking space, before the stereo union pass.
+ const eyes=r.xr.getCamera().cameras
+ if(!eyes.length)return
+ panel.position.setFromMatrixPosition(eyes[0].matrix)
+ if(eyes.length>1)panel.position.lerp(secondEye.setFromMatrixPosition(eyes[1].matrix),.5)
+ if(alignOnEntry){alignHUD(eyes[0]);alignOnEntry=false}
+}
 function resetInput(){
  release();stopInertia();setHover('');setBodyMenu(false)
- panel.position.set(0,0,-1.45);panel.rotation.set(0,0,0)
+ panel.position.set(0,0,0);panel.rotation.set(0,0,0);alignOnEntry=true
 }
 function restoreDesktop(){
  ending=false
@@ -47,23 +63,24 @@ function startControllers(){
   const cursor=mesh(ray,new T.SphereGeometry(.008,12,8),0xffdc75)
   for(const o of [laser,cursor]){o.renderOrder=102;o.material.transparent=true;o.material.depthTest=false;o.material.depthWrite=false}
   const local=new T.Matrix4(),point=new V(),dir=new V()
-  const grabPlane=new T.Matrix4(),origin=new V(),up=new V(0,1,0)
-  const {width,height}=panel.geometry.parameters
+  const grabFrame=new T.Matrix4(),uv={x:0,y:0}
   let x=0,y=0,valid=false
   function sample(){
    ray.updateWorldMatrix(true,false);panel.updateWorldMatrix(true,false)
    const grabbing=owner===i&&gesture!=='slide'
-   if(grabbing)local.copy(grabPlane)
+   if(grabbing)local.copy(grabFrame)
    else local.copy(panel.matrixWorld).invert()
    local.multiply(ray.matrixWorld)
    point.setFromMatrixPosition(local)
    dir.set(0,0,-1).transformDirection(local)
-   const d=dir.z<-.25?-point.z/dir.z:-1
+   const d=hudDistance(point,dir)
    valid=d>0&&d<5
-   if(d>0)point.addScaledVector(dir,d)
-   x=(.5+point.x/width)*W;y=(.5-point.y/height)*H
+   if(valid){
+    hudCoordinates(uv,point.addScaledVector(dir,d),W,H)
+    x=uv.x;y=uv.y
+   }
    const inside=valid&&x>=0&&x<=W&&y>=0&&y<=H
-   const length=inside||grabbing&&valid?d:1.55
+   const length=inside||grabbing&&valid?d:hudRadius
    laser.position.z=-length/2;laser.scale.y=length
    cursor.visible=inside||grabbing&&valid;cursor.position.z=-length
    if(cursor.visible)cursor.material.color.set(owner===i||target(x,y)?0xffc454:0x94d6ff)
@@ -84,7 +101,8 @@ function startControllers(){
      if(dx*dx+dy*dy<16)return
      gesture='orbit';director.pause()
     }
-    dragOrbit(dx,dy,H)
+    const circle=W*2*pi/arcX
+    dragOrbit(dx-circle*Math.round(dx/circle),dy,H)
     lastX=x;lastY=y
    }
   })
@@ -93,17 +111,9 @@ function startControllers(){
    const inside=sample()
    const result=inside?hit(x,y):''
    if(result==='button')return
-   if(inside)grabPlane.copy(panel.matrixWorld).invert()
-   else{
-    // A globe can remain in sight after the user has moved past the HUD.
-    // Freeze a projection plane perpendicular to this ray for that gesture.
-    origin.setFromMatrixPosition(ray.matrixWorld)
-    dir.set(0,0,-1).transformDirection(ray.matrixWorld)
-    point.copy(origin).addScaledVector(dir,1.25)
-    grabPlane.identity().lookAt(origin,point,up).setPosition(point).invert()
-    x=W/2;y=H/2
-    stopInertia()
-   }
+   if(!valid)return
+   grabFrame.copy(panel.matrixWorld).invert()
+   if(!inside)stopInertia()
    owner=i;lastX=x;lastY=y
    gesture=result==='slide'?'slide':'armed'
   })
@@ -114,10 +124,7 @@ function startControllers(){
   ray.addEventListener('disconnected',()=>release(i))
   ray.addEventListener('squeezestart',()=>{
    release()
-   const eye=r.xr.getCamera(),dir=new V(0,0,-1).applyQuaternion(eye.quaternion)
-   const yaw=Math.atan2(-dir.x,-dir.z)
-   panel.rotation.set(0,yaw,0,'YXZ')
-   panel.position.set(0,0,-1.45).applyAxisAngle(new V(0,1,0),yaw).add(eye.position)
+   alignHUD(r.xr.getCamera())
   })
  }
 }

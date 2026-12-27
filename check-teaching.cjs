@@ -87,7 +87,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    const ray=r.xr.getController(0)
    function trigger(id){
     const a=actions.find(o=>o.id===id)
-    const v=panel.localToWorld(new V(((a.x+a.w/2)/W-.5)*2.32,(.5-(a.y+a.h/2)/H)*1.45,0))
+    const v=panel.localToWorld(hudPoint(new V(),(a.x+a.w/2)/W,(a.y+a.h/2)/H))
     ray.quaternion.setFromUnitVectors(new V(0,0,-1),v.normalize());ray.visible=true;ray.updateMatrix()
     ray.dispatchEvent({type:'selectstart'});ray.dispatchEvent({type:'selectend'})
    }

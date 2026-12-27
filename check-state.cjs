@@ -106,7 +106,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    panel.visible=true;panel.updateMatrixWorld(true)
    const ray=r.xr.getController(0)
    function aim(x,y){
-    const v=panel.localToWorld(new V((x/W-.5)*2.32,(.5-y/H)*1.45,0))
+    const v=panel.localToWorld(hudPoint(new V(),x/W,y/H))
     ray.quaternion.setFromUnitVectors(new V(0,0,-1),v.normalize());ray.visible=true;ray.updateMatrix()
    }
    function trigger(id){
@@ -125,9 +125,23 @@ const {pathToFileURL}=require('url'),path=require('path')
    function lighting(yaw,xr){
     camera.yaw=yaw;flight=null;renderWorld(0)
     panel.visible=xr
-    if(xr){cam.fov=53.130102;cam.updateProjectionMatrix()}
+    if(xr){
+     // Look directly at the right-hand pane, then sample its projected
+     // tangent edges. Its pixels no longer match the flat desktop canvas.
+     cam.fov=55;cam.lookAt(hudPoint(new V(),1342/W,.5));cam.updateProjectionMatrix()
+    }
     dirtyGlass=true;illuminate(0,xr);r.render(scene,cam)
     function luma(x,y,w,h){
+     if(xr){
+      let total=0
+      const rgba=new Uint8Array(4)
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+       const p=hudPoint(new V(),(x+i+.5)/W,(y+j+.5)/H).project(cam)
+       gl.readPixels(Math.floor(720*(1+p.x)),Math.floor(450*(1+p.y)),1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba)
+       total+=rgba[1]
+      }
+      return total/(w*h)
+     }
      const data=new Uint8Array(w*h*4)
      gl.readPixels(x,900-y-h,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data)
      let sum=0;for(let i=0;i<data.length;i+=4)sum+=data[i+1]

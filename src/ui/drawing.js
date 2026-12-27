@@ -1,13 +1,15 @@
+import {hudSurface} from './sphere.mjs'
 import {inkMap} from '../rendering/style.mjs'
 import {$,T,mesh,scene} from '../runtime/setup.js'
 
 const board=$('board'),ctx=board.getContext('2d')
-const panel=mesh(scene,new T.PlaneGeometry(2.32,1.45),0xffffff)
+const panel=mesh(scene,hudSurface(T),0xffffff)
 panel.material.transparent=true;panel.material.depthTest=false;panel.material.depthWrite=false;panel.renderOrder=100
-panel.visible=false;panel.position.set(0,0,-1.45)
+panel.visible=false;panel.frustumCulled=false
 const {accent:cyan,text:white,secondary:muted}=inkMap
 const lunarModes={4:'月相',5:'日食',6:'月食'}
 const icons={
+ stack:'M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17',
  plane:'M2 16L8 6H22L16 16ZM5 11H19M15 6L9 16',
  ellipse:'M2 15C0 8 21 3 22 9S3 21 2 15ZM6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
  saturn:'M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M5 12Q-4 21 12 14T19 9',

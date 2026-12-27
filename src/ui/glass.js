@@ -1,3 +1,4 @@
+import {sphereShader,arcX,arcY} from './sphere.mjs'
 import {flight} from '../camera/flight.js'
 import {globe,haze,moon,sunBall} from '../runtime/entities.js'
 import {T,V,cam,group,r,scene,sky,starfield} from '../runtime/setup.js'
@@ -8,6 +9,7 @@ import {H,W} from './layout.js'
 // The backdrop contains only world objects. It never samples the interface itself.
 // Share a small cyclopean capture between the two eyes and reproject each eye's rays.
 const frosted=group(scene),panes=[],glassQuad=new T.PlaneGeometry(1,1)
+const curvedQuad=new T.PlaneGeometry(1,1,40,24)
 const envScene=new T.Scene(),envCamera=new T.PerspectiveCamera(48,1,.025,3e11)
 envScene.background=scene.background
 const backdrop=new T.WebGLRenderTarget(288,180,{minFilter:T.LinearFilter,magFilter:T.LinearFilter})
@@ -25,6 +27,7 @@ const glassCommon={
 }
 let paneCount=0,lastCapture=-1,dirtyGlass=true
 const paneVertex=`
+ ${sphereShader}
  uniform bool immersive;
  uniform vec4 bounds;
  uniform vec2 screenSize;
@@ -34,7 +37,7 @@ const paneVertex=`
  void main(){
   at=uv;
   screenUV=(bounds.xy+uv*bounds.zw)/screenSize;
-  vec4 world=modelMatrix*vec4(position,1.);
+  vec4 world=modelMatrix*vec4(hudPosition(screenUV),1.);
   eyeRay=world.xyz-cameraPosition;
   gl_Position=immersive?projectionMatrix*viewMatrix*world:vec4(screenUV*2.-1.,0.,1.);
  }`
@@ -61,11 +64,17 @@ const paneFragment=`
   vec2 pUV=screenUV;
   if(immersive){
    vec3 v=inversePanel*eyeRay;
-   pUV=.5+v.xy/(vec2(1.6,1.)*max(-v.z,.02));
+   pUV=.5+v.xy/(vec2(3.2,2.6)*max(-v.z,.02));
   }
   // Diffuse, bevel and rim share one light vector in the plane's own basis.
   vec2 center=(bounds.xy+.5*dim)/screenSize-.5;
   vec2 lateral=illumination.xy+min(illumination.z,0.)*center*vec2(screenAspect,1.)*.84;
+  if(immersive){
+   vec2 a=center*vec2(${arcX},${arcY});
+   vec3 right=vec3(cos(a.x),0.,sin(a.x));
+   vec3 up=vec3(-sin(a.x)*sin(a.y),cos(a.y),cos(a.x)*sin(a.y));
+   lateral=vec2(dot(right,illumination),dot(up,illumination));
+  }
   lateral+=eyeOffset.xy*.13;
   vec2 L=normalize(lateral+vec2(-.0001,.0002));
   float inc=clamp(.20+.80*length(lateral),.0,1.);
@@ -110,11 +119,12 @@ function glass(x,y,w,h,radius=18){
  paneCount++
  const u=o.material.uniforms
  u.bounds.value.set(x-2,H-y-h-2,w+4,h+4);u.curvature.value=Math.min(radius,h/2)
- o.position.set(((x+w/2)/W-.5)*2.32,(.5-(y+h/2)/H)*1.45,0)
- o.scale.set((w+4)/W*2.32,(h+4)/H*1.45,1)
  o.visible=true
 }
 function illuminate(t,xr){
+ // Only XR needs tessellation. New panes can appear while already immersed.
+ const quad=xr?curvedQuad:glassQuad
+ for(const child of frosted.children)if(child.geometry!==quad)child.geometry=quad
  glassCommon.immersive.value=xr
  glassCommon.screenSize.value.set(W,H);glassCommon.screenAspect.value=W/H
  frosted.position.copy(panel.position);frosted.quaternion.copy(panel.quaternion)
@@ -129,8 +139,8 @@ function illuminate(t,xr){
  if(!dirtyGlass&&t>=lastCapture&&t-lastCapture<(flight?42:xr?105:72))return
  dirtyGlass=false;lastCapture=t
  if(xr){
-  envCamera.position.copy(r.xr.getCamera().position);envCamera.quaternion.copy(panel.quaternion)
-  envCamera.fov=53.130102;envCamera.aspect=1.6
+  envCamera.position.copy(panel.position);envCamera.quaternion.copy(panel.quaternion)
+  envCamera.fov=2*Math.atan(1.3)*180/Math.PI;envCamera.aspect=1.6/1.3
  }else{
   envCamera.position.copy(cam.position);envCamera.quaternion.copy(cam.quaternion)
   envCamera.fov=cam.fov;envCamera.aspect=cam.aspect
