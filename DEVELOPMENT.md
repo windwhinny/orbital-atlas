@@ -1,4 +1,4 @@
-# 星野 0.9 开发约定
+# 星野 0.10 开发约定
 
 ## 本地运行
 
@@ -10,6 +10,7 @@
 node build.mjs
 node check-state.cjs
 node check-teaching.cjs
+node check-celestial.cjs
 ```
 
 Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipalign、apksigner 的工具目录。运行 `bash build.sh` 生成 `.build/Earth.apk`。可以设置 ANDROID_TOOLS 和 ANDROID_JAR，默认使用 W 下的 android-14 和 android-34/android.jar。W 默认指向 .local。本机开发签名位于 W/dev.jks，缺失会自动生成新开发签名。覆盖安装需要原签名。请勿提交开发密钥或将它用于生产发布。
@@ -31,6 +32,12 @@ Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipali
 | src/runtime | 持久状态、命令、组装和主循环 | 只在这里接线。常规场景对三组对象分别执行 Object.assign |
 
 `.mjs` 文件导出自包含的命名函数，由构建器自动发现。使用参数传依赖，避免依赖文件级闭包或外部导入。函数名全局唯一。新增场景还需在 ui/drawing、ui/controls 和名称表注册入口。原有渲染流程中的 `.js` 片段仍共享同一脚本作用域，顺序在 build.mjs 里声明。
+
+## 日地月的统一位置
+
+`motion/celestial.mjs` 根据相位、食相计算地心坐标，单位为千米。X 轴指向太阳，Z 轴指向黄道北极。`camera/astronomy.js` 选择观察基底，以同一旋转变换日月，再叠加地心位置。切换视角时插值观察基底，保持地心距离。地球、月球分别从实体中心到太阳的向量取光。玻璃使用观察点到太阳的向量。地月距离取平常演示与日食演示两组固定值。月食和日食的半影使用角半径近似过渡。
+
+`layers/solar-rays.mjs` 使用地球半径作局部单位。五条光路分别止于地球向阳面，长线段按对数距离细分以减少深度误差。名称与定位框独立于天体球体，深度测试和遮挡判定共同控制可见性。
 
 ## 帧更新
 

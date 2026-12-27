@@ -16,7 +16,6 @@ const fieldGeo=new T.BufferGeometry()
 fieldGeo.setAttribute('position',new T.Float32BufferAttribute(fieldPoints,3))
 magnetic.add(new T.LineSegments(fieldGeo,new T.LineBasicMaterial({color:0x65ffe1,transparent:true,opacity:.54})))
 const windGPU=createWind({T,frame}),wind=windGPU.node
-const localLight=new V(),inverseEarth=new T.Quaternion(),sunward=new V(-1,0,0)
 function syncLayers(dt){
  const {focus,section}=camera
  const surface=frame.visible&&section===2&&!camera.year&&!camera.view
@@ -28,19 +27,15 @@ function syncLayers(dt){
  latBand.visible=surface&&focus===0&&!camera.nearby&&(layers.axis||layers.heat)
  directRing.visible=latBand.children[1].visible=latBand.children[2].visible=layers.heat
  polar.visible=latBand.children[4].visible=latBand.children[5].visible=layers.axis&&focus===0
- seasonArt.children[6].visible=seasonArt.children[7].visible=layers.night&&focus===0
- seasonArt.children[5].visible=focus===0
- seasonArt.visible=surface&&layers.rays
+ beam.node.visible=surface&&layers.rays
  magnetic.visible=surface&&layers.field;wind.visible=surface&&layers.wind
  orbit.visible=surface&&layers.satellites;locators.visible=orbit.visible&&layers.markers
  if(orbit.visible)updateSatellites()
- // The annotation geometry follows the Sun. Turning on rays never moves the Sun or camera.
-
- if(focus===0&&!camera.nearby)seasonArt.rotation.set(-.39-camera.pitch,0,0)
- else seasonArt.quaternion.setFromUnitVectors(sunward,localLight.copy(U.sun.value).applyQuaternion(inverseEarth.copy(frame.quaternion).invert()).normalize())
- wind.quaternion.copy(seasonArt.quaternion)
- if(wind.visible)windGPU.tick(dt,layers.field)
-
+ if(beam.node.visible||wind.visible){
+  beam.sync(U.sun.value,dt)
+  wind.quaternion.copy(beam.node.quaternion)
+  if(wind.visible)windGPU.tick(dt,layers.field)
+ }
  if(section===0){
   lunar.visible=frame.visible=northArrow.visible=ep.visible=false
   sky.rotation.set(camera.pitch,camera.yaw,.48);starfield.quaternion.copy(sky.quaternion)

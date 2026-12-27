@@ -44,7 +44,7 @@ export function createAnchors({T,world,frame,axis,moon,sunBall,lunar,station,orb
   if(key==='station.center'&&!visitor.visible&&!orbit.visible)return null
   for(let p=item.body;p;p=p.parent)if(!p.visible)return null
   item.resolve(v,eye)
-  if(item.occlude){
+  if((item.occlude||key.startsWith('moon.')||key.startsWith('sun.'))&&frame.visible){
    ray.subVectors(v,eye)
    a.subVectors(frame.position,eye)
    const t=Math.min(1,Math.max(0,a.dot(ray)/ray.lengthSq()))

@@ -1,45 +1,108 @@
+// One observer transform is applied to BOTH geocentric offsets. The same transform
+// also carries the inertial sky, lunar orbital plane and lunar surface orientation.
+const bodies=createCelestialModel({T,AU,D})
+const observer=new T.Quaternion(),orbitBasis=new T.Quaternion(),scratchRotation=new T.Quaternion()
+const eX=new V(1,0,0),eY=new V(0,1,0),eZ=new V(0,0,1)
+const basisMatrix=new T.Matrix4(),normalEcl=new V(),alongOrbit=new V(),antiX=new V(-1,0,0)
+const inertialSky=new T.Quaternion().setFromAxisAngle(eZ,.55)
+function earthBasis(){
+ const {dec,longitude}=calendar(motion.day)
+ const eps=motion.tilt?23.44*rad:0
+ normalEcl.set(0,Math.cos(eps),Math.sin(eps)*Math.cos(longitude)).normalize()
+ alongOrbit.crossVectors(normalEcl,antiX)
+ orbitBasis.setFromRotationMatrix(basisMatrix.makeBasis(antiX,alongOrbit,normalEcl))
+ // Transfer from the sun-fixed season diagram into the equatorial frame.
+ orbitBasis.premultiply(scratchRotation.setFromAxisAngle(eZ,-dec))
+}
+function orbitObserver(){
+ observer.copy(frame.quaternion).multiply(axis.quaternion).multiply(orbitBasis)
+}
+const viewTarget=new V(),aimLocal=new V(),aimWorld=new V(),aimRight=new V(),aimNorth=new V()
 function astronomy(){
- const {lunarKind:mode,phase,stage}=motion,{view,lens}=camera,{markers}=layers
- const dist=mode===5?363000:D,delta=stage-2
- // One unit = 1 km. Observer at the sublunar point, or above the orbital plane.
- const alpha=mode===4?phase*pi/4:mode===5?0:pi
- const beta=mode===4?.089*Math.cos(alpha):0
- const h=mode===4?dist*Math.sin(beta):delta*(mode===5?1820:4600)
- const horizontal=Math.sqrt(dist*dist-h*h)
- const m=new V(horizontal*Math.cos(alpha),horizontal*Math.sin(alpha),h)
- const sunPos=new V(AU,0,0)
- mU.map.value=U.moon.value
- mU.shade.value=mode===6?1:0;mU.offset.value=h/RM
- moon.scale.setScalar(RM);sunBall.scale.setScalar(RS)
- path.visible=view===1;path.scale.setScalar(dist)
- path.rotation.x=pi/2
- axis.rotation.z=0;frame.rotation.set(0,0,0);frame.scale.setScalar(RE)
- world.rotation.set(0,motion.angle+camera.yaw,0);U.sun.value.set(1,0,0)
+ const {view,lens}=camera,solar=motion.lunarKind===5
  if(view){
   const depth=view===1?D*3.9:AU*1.65
   frame.position.set(view===1?0:-AU*.5,depth*.075,-depth)
-  path.position.copy(frame.position)
-  moon.position.copy(frame.position).add(m)
-  sunBall.position.copy(frame.position).add(sunPos)
-  if(view===2){mark(ep,frame.position);mark(sp,sunBall.position)}
-  else {mark(ep,frame.position);mark(mp,moon.position)}
+  observer.identity()
  }else{
-  // Point the telescope at the Sun during a solar eclipse, otherwise at the Moon.
-  const up=mode===5?new V(1,0,0):m.clone().normalize()
-  const right=new V(up.y,-up.x,0).normalize()
-  const north=right.clone().cross(up).normalize()
-  function local(p){return new V(p.dot(right),p.dot(north),RE-p.dot(up))}
-  moon.position.copy(local(m));sunBall.position.copy(local(sunPos))
-  if(mode===4&&lens===1){
-   const orbitRoll=new V(0,0,1)
-   sunBall.position.applyAxisAngle(orbitRoll,1.13*Math.max(0,Math.cos(alpha))**12)
-  }
-  if(mode===5){moon.position.x=moon.position.y;moon.position.y=0}
-  if(mode===6){moon.position.y=0}
   magnify.value=lens
-  const a=-Math.atan((lens===1?.187:.073)/lens)
-  for(const o of [moon,sunBall])o.position.applyAxisAngle(new V(1,0,0),-a)
-  if(lens===1&&markers)mark(mp,mode===5?sunBall.position:moon.position)
+  // Eclipse alignment is observed from the subsolar point. For a Moon observation
+  // retain the Earth limb and include the parallax of the observer above it.
+  const up=Math.atan((lens===1?.187:.073)/lens)
+  aimWorld.set(0,Math.sin(up),-Math.cos(up))
+  if(solar)frame.position.copy(aimWorld).multiplyScalar(-(RE+.002))
+  else horizon()
+  const target=solar?bodies.sun:bodies.moon
+  const parallel=frame.position.dot(aimWorld)
+  const distance=parallel+Math.sqrt(target.lengthSq()-frame.position.lengthSq()+parallel*parallel)
+  viewTarget.copy(aimWorld).multiplyScalar(distance).sub(frame.position).normalize()
+  aimLocal.copy(target).normalize()
+  // In eclipse mode put the cross-track motion horizontally in the eyepiece.
+  if(solar)aimRight.copy(eZ)
+  else aimRight.crossVectors(aimLocal,eZ).normalize()
+  aimNorth.crossVectors(aimRight,aimLocal)
+  observer.setFromRotationMatrix(basisMatrix.makeBasis(aimRight,aimNorth,aimLocal.negate())).invert()
+  observer.premultiply(scratchRotation.setFromAxisAngle(eX,Math.atan2(viewTarget.y,-viewTarget.z)))
  }
+ frame.quaternion.copy(observer).multiply(scratchRotation.copy(orbitBasis).invert())
+ axis.rotation.set(0,0,0)
+ world.rotation.set(0,motion.angle+camera.yaw,0)
+}
+const lookNormal=new V(),nearPoint=new V(),farRay=new V(),moonAxis=new V()
+function diskVisible(position,radius){
+ const d=position.length()
+ farRay.copy(position).divideScalar(d)
+ const depth=frame.position.dot(farRay)
+ if(depth<=0||depth>=d)return true
+ return nearPoint.copy(frame.position).addScaledVector(farRay,-depth).length()+depth*radius/d>RE
+}
+function positionBodies(year,looking){
+ const {view,lens}=camera
+ sunBall.position.copy(bodies.sun).applyQuaternion(observer).add(frame.position)
+ moon.position.copy(bodies.moon).applyQuaternion(observer).add(frame.position)
+ sunBall.scale.setScalar(RS);moon.scale.setScalar(RM)
+ U.sun.value.subVectors(sunBall.position,frame.position).normalize()
+ U.toMoon.value.subVectors(moon.position,frame.position)
  mU.light.value.subVectors(sunBall.position,moon.position).normalize()
+ mU.earth.value.copy(U.toMoon.value).negate()
+ mU.map.value=U.moon?.value??null
+ // Keep the same lunar hemisphere facing Earth. Local +Y is orbital north.
+ moonAxis.copy(bodies.moon).normalize()
+ moon.quaternion.copy(observer).multiply(scratchRotation.setFromAxisAngle(eZ,Math.atan2(moonAxis.y,moonAxis.x)))
+ moon.quaternion.multiply(scratchRotation.setFromAxisAngle(eY,-Math.asin(moonAxis.z)))
+ moon.quaternion.multiply(scratchRotation.setFromAxisAngle(eX,pi/2))
+ path.visible=year||looking&&view===1
+ if(!year&&path.visible){
+  path.position.copy(frame.position);path.scale.setScalar(bodies.moon.length())
+  path.quaternion.copy(observer).multiply(bodies.orbitTilt).multiply(scratchRotation.setFromAxisAngle(eX,pi/2))
+ }
+ if(looking&&view){
+  mark(ep,frame.position)
+  if(view===2)mark(sp,sunBall.position);else mark(mp,moon.position)
+ }else if(looking&&lens===1&&!flight){
+  mark(mp,motion.lunarKind===5?sunBall.position:moon.position)
+  if(motion.lunarKind===4&&Math.cos(motion.phase*pi/4)>.95)mark(sp,sunBall.position)
+ }
+ const {longitude}=calendar(motion.day)
+ sky.quaternion.copy(observer).multiply(scratchRotation.setFromAxisAngle(eZ,-longitude)).multiply(inertialSky)
+ starfield.quaternion.copy(sky.quaternion)
+ // Only the optical halo is a billboard. The photosphere is a depth-tested sphere.
+ const clear=diskVisible(sunBall.position,RS)
+ const names=ready&&layers.markers&&camera.section===2&&!year&&!looking
+ const overlap=names&&moon.position.angleTo(sunBall.position)<.068
+ bodyNames.update(bodyNames.sunTag,sunBall.position,names&&clear&&!overlap)
+ bodyNames.update(bodyNames.moonTag,moon.position,names&&diskVisible(moon.position,RM))
+ lookNormal.copy(sunBall.position).normalize().negate()
+ corona.visible=clear
+ corona.quaternion.setFromUnitVectors(eZ,lookNormal)
+ corona.position.copy(sunBall.position)
+ glow.visible=clear&&!year&&!view&&lens===1
+ if(glow.visible){
+  const clearance=nearPoint.crossVectors(moon.position,lookNormal).length()
+  const total=moon.position.dot(lookNormal)<0&&clearance<RM-moon.position.length()*RS/sunBall.position.length()
+  glow.visible=!total
+  glow.scale.setScalar(.52*AU)
+  glow.quaternion.copy(corona.quaternion)
+  glow.position.copy(sunBall.position).multiplyScalar(.992)
+ }
 }

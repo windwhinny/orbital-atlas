@@ -20,7 +20,8 @@ function mark(o,v){
 const dot=mesh(world,new T.SphereGeometry(.022,12,8),0xffc977)
 dot.position.setFromSphericalCoords(1.012,50*rad,pi/2+116*rad)
 // The close view keeps sunlight horizontal. The axial projection changes in this frame only.
-const seasonArt=group(frame)
+const beam=createSolarRays({T,frame,RE,RS,AU})
+const bodyNames=createBodyNames({T,scene})
 const latBand=group(axis)
 const directRing=mesh(latBand,new T.TorusGeometry(1,.008,8,160),0xffcc4d)
 directRing.rotation.x=pi/2
@@ -31,11 +32,6 @@ for(const sign of [-1,1]){
 const polar=mesh(latBand,new T.CylinderGeometry(.008,.008,2.3,10),0xb5f8ff)
 polar.material.transparent=true;polar.material.opacity=.77;polar.material.depthTest=false;polar.renderOrder=3
 mesh(latBand,new T.ConeGeometry(.038,.09,16),0x94f4ff,0,1.18,0)
-for(let i=-2;i<=2;i++){
- const y=i*.298, end=-Math.sqrt(1-y*y)-.07
- const arrow=new T.ArrowHelper(new V(1,0,0),new V(-1.87,y,0),end+1.87,0xffdc87,.078,.049)
- seasonArt.add(arrow)
-}
 function caption(parent,str,w,x,y,col){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=112
  const g=canvas.getContext('2d');g.font='bold 70px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(str,256,56)
@@ -43,7 +39,4 @@ function caption(parent,str,w,x,y,col){
  const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false}))
  sprite.position.set(x,y,0);sprite.scale.set(w,w*112/512,1);sprite.renderOrder=6;parent.add(sprite)
 }
-caption(seasonArt,'太阳光',.93,-1.54,.792,'#ffda87')
-caption(seasonArt,'白昼',.92,-1.25,-.82,'#ffdf97')
-caption(seasonArt,'黑夜',.92,1.25,-.82,'#a8caff')
 caption(latBand,'北',.84,.145,1.14,'#a6f3ff')

@@ -6,12 +6,6 @@ function space(){
  // Manual orbit changes the observer's bearing. Spin alone never rotates the light.
  frame.rotation.set(.39+pitch,focus===0&&!nearby?yaw:0,0);axis.rotation.set(0,0,dec)
  world.rotation.set(0,motion.angle+(focus===1||nearby?yaw:0),0)
- U.sun.value.set(-1,0,0).applyQuaternion(frame.quaternion)
- if(focus===0&&!nearby&&yaw!==0){
-  const orbitQ=new T.Quaternion().setFromEuler(new T.Euler(.39+pitch,yaw,0))
-  orbitQ.multiply(new T.Quaternion().setFromAxisAngle(new V(1,0,0),-(.39+pitch)))
-  sky.quaternion.premultiply(orbitQ);starfield.quaternion.copy(sky.quaternion)
- }
  haze.visible=true
  const q=motion.orbitTime+pi/2+.38
  station.position.set(R0/RE*Math.cos(q),0,R0/RE*Math.sin(q));station.rotation.y=-q
@@ -22,8 +16,7 @@ function space(){
   frame.rotation.set(-down,q-pi/2,0,'XYZ')
   frame.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new V(1,0,0),-track.rotation.x))
   axis.rotation.z=0
-  U.sun.value.set(-Math.cos(dec),Math.sin(dec),0).applyQuaternion(frame.quaternion)
-  sky.quaternion.copy(frame.quaternion);starfield.quaternion.copy(frame.quaternion)
+
  }
 }
 function updateSatellites(){
@@ -43,12 +36,11 @@ function updateSatellites(){
 function yearView(){
  const {day,tilt}=motion
  const depth=3.95*AU,theta=calendar(day).longitude-pi/2
- sunBall.visible=path.visible=true;moon.visible=false
- sunBall.position.set(0,depth*.075,-depth)
- path.position.copy(sunBall.position);path.scale.setScalar(AU);path.rotation.x=.57
- frame.position.set(AU*Math.cos(theta),0,-AU*Math.sin(theta)).applyQuaternion(path.quaternion).add(sunBall.position)
+ path.position.set(0,depth*.075,-depth);path.scale.setScalar(AU);path.rotation.set(.57,0,0)
+ frame.position.set(AU*Math.cos(theta),0,-AU*Math.sin(theta)).applyQuaternion(path.quaternion).add(path.position)
  frame.scale.setScalar(RE);frame.rotation.set(.57,0,0);axis.rotation.z=tilt?23.44*rad:0
- U.sun.value.subVectors(sunBall.position,frame.position).normalize()
+ observer.copy(path.quaternion).multiply(scratchRotation.setFromAxisAngle(eY,theta+pi))
+ observer.multiply(scratchRotation.setFromAxisAngle(eX,-pi/2))
  mark(ep,frame.position)
  northArrow.visible=true;northArrow.position.copy(frame.position)
  northArrow.setDirection(new V(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion))

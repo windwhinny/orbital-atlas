@@ -3,8 +3,8 @@ export function createBindings({T,U,lunar,sunBall,motion,calendar}){
  const sunlight=new T.Vector3(),values=Object.create(null)
  const rad=Math.PI/180
  let lastDay=-1,lastTilt
- function sync(flying){
-  sunlight.copy(lunar.visible&&sunBall.visible&&!flying?sunBall.position:U.sun.value).normalize()
+ function sync(){
+  sunlight.copy(lunar.visible&&sunBall.visible?sunBall.position:U.sun.value).normalize()
   const day=Math.floor(motion.day)
   if(day===lastDay&&motion.tilt===lastTilt)return false
   lastDay=day;lastTilt=motion.tilt

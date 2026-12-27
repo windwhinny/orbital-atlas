@@ -11,21 +11,7 @@ void main(){
  gl_FragColor=vec4(mix(vec3(1.,.96,.91),vec3(.44,.54,1.),smoothstep(.01,.17,r)),f);
 }`})
 function horizon(){
- const {lunarKind:mode,phase,stage}=motion
  const down=Math.asin(RE/(RE+650))+.093
  frame.position.set(0,-Math.sin(down),-Math.cos(down)).multiplyScalar(RE+650)
- frame.scale.setScalar(RE);frame.rotation.set(-down+.11,0,0);axis.rotation.z=0
- world.rotation.set(0,motion.angle+camera.yaw-1.14,0)
- U.sun.value.copy(sunBall.position).sub(frame.position).normalize()
- // Retain the solar declination when changing the direction of observation.
- const noon=U.sun.value,normal=new V(0,1,0)
- normal.addScaledVector(noon,-normal.dot(noon)).normalize()
- const dec=calendar(motion.day).dec
- normal.multiplyScalar(Math.cos(dec)).addScaledVector(noon,Math.sin(dec))
- const pole=new V(0,1,0).applyQuaternion(frame.quaternion)
- frame.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(pole,normal))
- glow.visible=mode!==6&&sunBall.position.z<0
- glow.scale.setScalar(AU*.68);glow.position.copy(sunBall.position).multiplyScalar(.992)
- if(mode===5&&stage===2)glow.visible=false
- if(layers.markers&&mode===4&&Math.cos(phase*pi/4)>.95){mark(sp,sunBall.position);mp.material.color.set(0xd6eeff)}
+ U.horizonLight.value=+layers.night
 }

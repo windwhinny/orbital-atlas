@@ -26,6 +26,7 @@ const globe=new T.Mesh(new T.SphereGeometry(1,160,96),new T.ShaderMaterial({unif
 uniform sampler2D daymap,nightmap,clouds,sea,climate;
 uniform float climateMonth,nightOn,horizonLight,closeView;
 uniform vec4 region;
+uniform vec3 toMoon;
 uniform float drift,cloudsOn,heat,decl;
 void main(){
  vec3 N=normalize(n),V=normalize(v);
@@ -42,6 +43,9 @@ void main(){
  vec3 night=texture2D(nightmap,st).rgb*vec3(1.28,1.09,.87)*(1.-.8*cloud)+.047*albedo+.034*cloud;
  vec3 color=nightOn>.5?mix(night,day,smoothstep(-.12,.09,d)):mix(albedo,vec3(1.),cloud*.85)*(.68+.36*max(dot(N,V),0.));
  color+=vec3(.19,.49,.86)*rim*smoothstep(-.34,.36,d);
+ // Forward scattering along the illuminated limb at grazing angles.
+ float forward=pow(max(0.,-dot(V,sun)),6.);
+ color+=nightOn*forward*rim*vec3(.22,.45,.77)*smoothstep(-.24,.15,d);
  color+=nightOn*vec3(.19,.055,.012)*exp(-abs(d)*24.)*(.35+cloud);
 
  if(horizonLight>.01){
@@ -87,6 +91,16 @@ void main(){
   color+=vec3(.16,.37,.67)*rim*smoothstep(-.22,.48,d);
  }
  #include <logdepthbuf_fragment>
+ // The Moon casts a moving penumbra only on the sun-facing hemisphere.
+ if(nightOn>.5&&d>0.&&dot(toMoon,sun)>0.){
+  vec3 rel=toMoon-N*6371.;
+  float axial=dot(rel,sun);
+  float miss=length(rel-axial*sun);
+  float solarRadius=axial*.00465;
+  float coverage=min(1.,1737.4*1737.4/(solarRadius*solarRadius));
+  float shade=coverage*(1.-smoothstep(abs(1737.4-solarRadius),1737.4+solarRadius,miss));
+  color*=1.-.93*shade;
+ }
  if(region.w<1.){
   float boundary=dot(N,region.xyz)-region.w;
   float f=max(.00015,fwidth(boundary));

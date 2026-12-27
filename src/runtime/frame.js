@@ -1,24 +1,23 @@
 function renderWorld(dt){
  const {focus,view,nearby,lens,section}=camera
  const year=section===1||camera.year,looking=section===2&&focus===2&&!year
- lunar.rotation.x=0;magnify.value=1;targets.forEach(x=>x.visible=false)
+ magnify.value=1;targets.forEach(x=>x.visible=false)
  visitor.visible=nearby&&section===2&&!year
  frame.visible=!looking||!!view||lens===1
- lunar.visible=ready&&(looking||year)
+ lunar.visible=ready&&section!==0
  dot.visible=layers.markers&&layers.night&&frame.visible&&focus===0&&!year
- sky.rotation.set(0,0,.55);starfield.quaternion.copy(sky.rotation)
- northArrow.visible=glow.visible=corona.visible=false;moon.visible=true;haze.visible=true
+ northArrow.visible=glow.visible=corona.visible=false
  U.horizonLight.value=0
+ bodies.sample(motion)
+ earthBasis()
  space()
- if(year&&ready)yearView()
- else if(looking&&ready){
-  astronomy()
-  if(!view&&lens===1){horizon();U.horizonLight.value=+layers.night}
-  corona.visible=motion.lunarKind===5&&!view
-  if(corona.visible){corona.position.copy(sunBall.position);corona.rotation.x=Math.atan((lens===1?.187:.073)/lens)}
- }
- syncLayers(dt);animateCamera(dt);indicators()
- if(bindings.sync(!!flight)&&director.note&&!motion.orbiting)invalidate()
+ if(year)yearView()
+ else if(looking)astronomy()
+ else orbitObserver()
+ animateCamera(dt)
+ positionBodies(year,looking)
+ syncLayers(dt);indicators()
+ if(bindings.sync()&&director.note&&!motion.orbiting)invalidate()
 }
 let last=0
 r.setAnimationLoop(t=>{

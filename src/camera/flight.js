@@ -1,5 +1,5 @@
 function pose(){
- return {p:frame.position.clone(),f:frame.quaternion.clone(),a:axis.quaternion.clone(),g:world.quaternion.clone(),s:U.sun.value.clone(),sky:sky.quaternion.clone()}
+ return {p:frame.position.clone(),f:frame.quaternion.clone(),a:axis.quaternion.clone(),g:world.quaternion.clone(),basis:observer.clone()}
 }
 function remote(){return !!(camera.year||camera.view||camera.focus===2&&camera.lens>1||camera.section!==2)}
 const veil=mesh(scene,ball,0x02050c)
@@ -32,18 +32,8 @@ function animateCamera(dt){
  frame.quaternion.slerpQuaternions(a.f,frame.quaternion.clone(),k)
  axis.quaternion.slerpQuaternions(a.a,axis.quaternion.clone(),k)
  world.quaternion.slerpQuaternions(a.g,world.quaternion.clone(),k)
- sky.quaternion.slerpQuaternions(a.sky,sky.quaternion.clone(),k)
- starfield.quaternion.copy(sky.quaternion)
- const end=U.sun.value.clone().normalize()
- const q=new T.Quaternion().setFromUnitVectors(a.s.clone().normalize(),end)
- U.sun.value.copy(a.s).applyQuaternion(new T.Quaternion().slerp(q,k)).normalize()
- if(focus===2){
-  U.horizonLight.value*=k
-  const lift=(1-k)*1.55
-  lunar.rotation.x=lift
-  for(const mark of [mp,sp])mark.position.applyAxisAngle(new V(1,0,0),lift)
-  if(u<.35){lunar.visible=false;mp.visible=sp.visible=false}
- }
+ observer.slerpQuaternions(a.basis,observer.clone(),k)
+ if(focus===2)U.horizonLight.value*=k
  if(focus===1&&u<.7)visitor.visible=false
  if(layers.satellites&&focus===0)sp.visible=false
 }
