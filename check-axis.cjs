@@ -17,16 +17,18 @@ const {pathToFileURL}=require('url'),path=require('path')
    await p.mouse.click(a.x+a.w*.5,a.y+a.h*.5)
   }
   const wait=s=>p.waitForFunction('!flight && zoomGoal===null && '+s,{timeout:18500})
-  // One branch for the natural satellite, the station and all numbered craft.
+  // Numbered craft remain in the universe tree, outside the menu.
   await click('level3')
   await p.evaluate(()=>{
    renderWorld(0)
    if(lunarSites.sites.some(p=>p.visible&&p.x>menuBounds.x&&p.x<menuBounds.x+menuBounds.w&&p.y>menuBounds.y&&p.y<menuBounds.y+menuBounds.h))throw Error('Moon label behind menu')
    const get=id=>actions.find(a=>a.id==='select'+id)
    const rows=actions.filter(a=>a.id.startsWith('select'))
-   if(rows.length!==zoomTree.entities.length||new Set(rows.map(a=>a.id)).size!==rows.length)throw Error('incomplete entity menu')
+   const craft=zoomTree.entities.filter(item=>item.model==='satellite')
+   if(craft.length!==35||craft.some(item=>get(item.id)))throw Error('satellite menu policy')
+   if(rows.length!==zoomTree.entities.length-craft.length||new Set(rows.map(a=>a.id)).size!==rows.length)throw Error('incomplete entity menu')
    if(get('sun').x!==get('earth').x||get('moon').x!==get('station').x||get('moon').x<=get('earth').x||
-      get('sat-01').x!==get('moon').x)throw Error('menu hierarchy')
+      get('rocket').x!==get('moon').x)throw Error('menu hierarchy')
    for(const a of rows)if(target(a.x+a.w/2,a.y+a.h/2)?.id!==a.id)throw Error('unreachable '+a.id)
   })
   await click('level2')

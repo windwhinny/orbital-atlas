@@ -2,7 +2,7 @@
 export const craftStop=-3.45
 const vehicle=(id,name,model,index,altitude,range,limit,number=null)=>Object.freeze({
  kind:'entity',id,name,model,index,altitude,range,radius:index<0?.043:.006,icon:model==='tiangong'?'station':'sat',
- typeLabel:index<0?'空间站':'教学卫星',number,
+ typeLabel:index<0?'空间站':'教学卫星',number,inMenu:index<0,
  parent:'earth',pivot:id,stop:craftStop,maxZoom:Math.exp(-craftStop)*limit
 })
 export const fleet=Object.freeze([

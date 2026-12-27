@@ -16,7 +16,7 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
   await click('level2')
   await page.evaluate(()=>{
    const list=actions.filter(a=>a.id.startsWith('select'))
-   if(list.some(a=>a.y+a.h>H||a.x+a.w>W)||list.length!==zoomTree.entities.length)throw Error('menu items')
+   if(list.some(a=>a.y+a.h>H||a.x+a.w>W)||list.some(a=>a.id.startsWith('selectsat-'))||list.length!==zoomTree.entities.filter(n=>n.inMenu!==false).length)throw Error('menu items')
   })
   await click('selectmars')
   await page.waitForFunction("camera.body==='mars'&&zoomGoal===null&&portraitMesh.material.uniforms.loaded.value")

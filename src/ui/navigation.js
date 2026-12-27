@@ -54,24 +54,19 @@ function bodySelector(x,level){
 }
 
 // Cache the visible tree, skipping the same framing groups as the breadcrumb.
-// Numbered siblings share a compact grid without adding an intermediate node.
-const menus=new Map(),columns=9
+// Some entities are picked directly in the scene without a menu row.
+const menus=new Map()
 function menuFor(root){
  if(menus.has(root))return menus.get(root)
  const rows=[]
  let height=36
  function visit(parent,depth){
   const children=zoomTree.visibleChildren(parent)
-  const numbered=[]
   for(const item of children){
-   if(item.number){numbered.push(item);continue}
+   if(item.inMenu===false)continue
    rows.push({item,depth,top:height})
    height+=36
    visit(item.id,depth+1)
-  }
-  if(numbered.length){
-   rows.push({numbered,depth,top:height})
-   height+=34+Math.ceil(numbered.length/columns)*34
   }
  }
  visit(root,0)
@@ -87,24 +82,12 @@ function drawBodyMenu(cursor){
  Object.assign(menuBounds,{x,y,w,h:height})
  glass(x,y,w,height,20)
  label(stops[root].name,x+20,y+21,14,muted,'left',570)
- for(const {item,numbered,depth,top} of rows){
+ for(const {item,depth,top} of rows){
   const l=x+10+depth*28,t=y+top,cy=t+18,span=x+w-10-l
   if(depth){
    const left=l-8
-   rect(left,t-1,1,numbered?20:36,'#c7dcf355',0)
+   rect(left,t-1,1,36,'#c7dcf355',0)
    rect(left,cy,12,1,'#c7dcf355',0)
-  }
-  if(numbered){
-   label(numbered[0].typeLabel,l+12,cy,15,white,'left',550)
-   label('编号',x+w-24,cy,13,muted,'right')
-   const dx=span/columns
-   numbered.forEach(({id,number},i)=>{
-    const key='select'+id,on=camera.body===id,px=l+i%columns*dx,py=t+34+Math.floor(i/columns)*34
-    pill(key,px+2,py+2,dx-4,30,on,10)
-    label(number,px+dx/2,py+17,15,on?ink:white)
-    zone(key,px,py,dx,34,()=>selectBody(id))
-   })
-   continue
   }
   const {id,name,icon:glyph,typeLabel}=item
   const key='select'+id,on=camera.body===id,c=on?ink:white

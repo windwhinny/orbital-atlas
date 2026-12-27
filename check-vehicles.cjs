@@ -48,7 +48,18 @@ const {pathToFileURL}=require('url'),path=require('path')
   await wait('motion.spinning&&motion.satelliteRunning&&motion.satelliteSpeed===2&&motion.orbitTime<0')
   await click('level2')
   await wait("camera.body==='earth'&&cam.near===.025")
-  await click('level2');await click('selectsat-04')
+  await click('layer2')
+  const dot=await p.evaluate(()=>{
+   stopInertia()
+   for(let i=0;i<24;i++){
+    camera.yaw=i*Math.PI/12;renderWorld(0)
+    const v=new V().fromArray(coords,9).project(cam)
+    const x=W/2*(1+v.x),y=H/2*(1-v.y)
+    if(target(x,y)?.body==='sat-04')return [x,y]
+   }
+   throw Error('satellite 04 is not pickable from its orbit')
+  })
+  await p.mouse.click(...dot)
   await wait("vehicles.id==='sat-04'")
   await click('run3');await click('speed3-0')
   await wait('motion.satellites[3].angle<0&&motion.satellites[3].speed===0')
@@ -92,7 +103,13 @@ const {pathToFileURL}=require('url'),path=require('path')
     hit(a.x+a.w/2,a.y+a.h/2)
    }
    for(const id of ['moon','station','sat-01','moon']){
-    press('level3');press('select'+id);settle()
+    if(id==='sat-01'){
+     press('level3')
+     check(!actions.some(a=>a.id.startsWith('selectsat-')),'numbered craft leaked into station menu')
+     press('level3')
+     selectBody(id)
+    }else{press('level3');press('select'+id)}
+    settle()
     check(camera.body===id&&!bodyMenu,'sibling '+id)
     check(JSON.stringify([layers,motion])===before,'sibling flight changed settings')
    }

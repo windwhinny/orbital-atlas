@@ -41,7 +41,7 @@
 | UI-011 | 0.12 | 生效 | 中间控制关注点，左侧控制上一级 | 地球左侧为绕日，月球及航天器左侧为地球自转。撤掉地球的空间站机位和飞近按钮 | ui/controls、orbit、moon | check-state、check-vehicles |
 | UI-012 | 0.12.1 | 生效 | 暂时撤下所有页面的场景选择，优先打磨基础控制 | 不创建场景面板及其命中区。保留场景数据、执行逻辑和讲解供后续完善 | ui/layout、controls、moon | check-state、check-teaching、check-moon |
 | UI-013 | 0.12.1 | 生效 | 缩放轴仅作内部概念 | 移除档位栏和命中区，保留 CORE-008、CORE-011 的缩放路径、平滑过渡和面包屑 | ui/controls、camera/zoom | check-axis、check-zoom、check-vehicles |
-| UI-014 | 0.12.2 | 生效 | 面包屑和选择菜单都体现宇宙树层级 | 末项展开分层菜单，同属地球的对象同级显示。点击地球返回，缩放不改关注点 | ui/navigation | check-axis、check-vehicles |
+| UI-014 | 0.12.2 | 生效 | 面包屑和选择菜单都体现宇宙树层级 | 末项展开分层菜单，同属地球的对象同级显示。编号卫星入口见 UI-022。点击地球返回，缩放不改关注点 | ui/navigation | check-axis、check-vehicles |
 | UI-015 | 0.12.3 | 生效 | 小天体统一使用首张参考图的近白四段弧和下方名称 | 统一默认、望月、地月、地日和远景定位，禁止场景单独绘制彩色整圈。保留真实球体、遮挡、标记开关与命中 | rendering/style、layers/body-names | check-markers、check-axis、check-months、截图 |
 | UI-016 | 0.13 | 生效 | 观察地面、箭体、高空、热量和内部燃料 | 四机位，三种材质与独立轨迹开关，关键节点可定位，顶部显示模拟读数。箭体涂装排版见 UI-018 | ui/launch、features/rocket | check-rocket 和实景录屏 |
 | UI-017 | 0.13.1 | 生效 | 飞近时保持小目标可辨认 | 继承 UI-015，标记开启时跟随选中航天器的轨道锚点，近处淡出，受地球遮挡时隐藏，不开启轨道图层 | camera/vehicle、layers/body-names | check-vehicles 的标记交接与关闭检查 |
@@ -49,6 +49,7 @@
 | UI-019 | 0.14.0 | 生效 | 观察星环的形成与近景颗粒 | 配合 SCENE-014，五段可拖动时间轴、初期同步放大、四档速度。延续 UI-015，标记与焦点轨道独立 | ui/saturn、layers/saturn、features/saturn/detail | check-saturn 放大窗、拖动与拾取 |
 | UI-020 | 0.15.0 | 生效 | 简洁浏览九颗天体外观 | 配合 SCENE-015，距日顺序菜单和相邻切换，标注冥王星为矮行星。无新增图层和轨迹面板 | ui/portraits、ui/navigation | check-planets 菜单、全景拾取与近看 |
 | UI-021 | 0.16 | 生效 | 土星视角找不到太阳，要求看清解体与近景交接 | 延续 UI-019，定位真实太阳，保持几何角径，加入取景动作和遮挡验证 | ui/saturn、camera/planet | check-saturn 太阳与遮挡 |
+| UI-022 | 0.16.1 | 生效 | 天体选择面板移除整组编号卫星 | 细化 UI-014、UI-020。保留月球、天宫、火箭和全部卫星轨道，编号卫星继续支持画面点选与直达 | features/orbit/fleet、ui/navigation | check-axis、check-planets、check-vehicles |
 
 ## SCENE · 教学与天体拓展
 
