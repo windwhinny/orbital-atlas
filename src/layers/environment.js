@@ -19,7 +19,7 @@ const windGPU=createWind({T,frame}),wind=windGPU.node
 let orbitCalendar
 function syncLayers(dt){
  const {focus,section}=camera
- const surface=frame.visible&&section===2&&!camera.year&&!camera.view
+ const surface=frame.visible&&section===2&&!camera.view
  const {dec,climateMonth,month,longitude}=calendar(motion.day)
  U.closeView.value=+(focus!==0||camera.nearby);U.nightOn.value=+layers.night;U.cloudsOn.value=+layers.clouds
  U.heat.value=layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
@@ -28,24 +28,24 @@ function syncLayers(dt){
  latBand.visible=surface&&focus===0&&!camera.nearby&&(layers.axis||layers.heat)
  directRing.visible=latBand.children[1].visible=latBand.children[2].visible=layers.heat
  polar.visible=latBand.children[4].visible=layers.axis&&focus===0
- const overview=section===1||camera.year&&section===2
- const close=surface&&focus===0&&!camera.nearby
- ecliptic.sync(layers.axis&&(close||overview),overview,observer,frame,axis,motion.tilt,longitude)
- if(overview&&layers.markers){
-  if(!orbitCalendar)orbitCalendar=createOrbitCalendar({T,scene,AU,starts,midpoints,longitudeAt})
-  ecliptic.nameO.visible=false
+ const {depth,far,path}=orbitPose
+ const orbital=depth>0
+ if(orbital)syncOrbitPose(longitude)
+ ecliptic.sync(layers.axis&&orbital,far,observer,frame,axis,motion.tilt,longitude,layers.markers)
+ if(orbital&&layers.markers&&(layers.axis||depth>32*RE)){
+  if(!orbitCalendar)orbitCalendar=createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt})
   const bottom=section===1?113:tab===1||tab===2?248:tab===0||tab===3?166:95
-  orbitCalendar.update({path,frame,month,longitude,height:H,width:W,fov:cam.fov,
+  orbitCalendar.update({path,frame,month,longitude,height:H,width:W,fov:cam.fov,depth,far,
    axisLabels:layers.axis?ecliptic.tags:null,bottom:bottom-H/2,tilt:motion.tilt,
    card:section===2?cards.box:null,hover})
  }else if(orbitCalendar)orbitCalendar.root.visible=false
- beam.node.visible=surface&&layers.rays
- beam.halo.visible=layers.rays&&(overview||close||surface&&focus===1||section===2&&camera.view===2&&!camera.year)
+ beam.node.visible=surface&&layers.rays&&far<1
+ beam.halo.visible=layers.rays&&(orbital||surface&&focus===1||section===2&&camera.view===2)
  magnetic.visible=surface&&layers.field;wind.visible=surface&&layers.wind
- orbit.visible=surface&&layers.satellites;locators.visible=orbit.visible&&layers.markers
- if(orbit.visible)updateSatellites()
+ orbit.visible=surface&&layers.satellites;locators.visible=orbit.visible&&layers.markers&&depth<60*RE
+ if(orbit.visible&&depth<60*RE)updateSatellites()
  if(beam.node.visible||beam.halo.visible||wind.visible){
-  beam.sync(observer,sunBall.position,dt,overview||camera.view===2,longitude)
+  beam.sync(observer,sunBall.position,dt,camera.view===2?1:far,longitude)
   wind.quaternion.copy(beam.node.quaternion)
   if(wind.visible)windGPU.tick(dt,layers.field)
  }
@@ -66,7 +66,7 @@ function cue(ar,v,enabled){
  ar.setDirection(v.normalize())
 }
 function indicators(){
- cueGroup.visible=frame.visible&&camera.section===2&&!camera.year&&!camera.view&&(camera.nearby||camera.focus!==0)
+ cueGroup.visible=frame.visible&&camera.section===2&&!camera.view&&(camera.nearby||camera.focus!==0)
  if(!cueGroup.visible)return
  const n=new V(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion)
  cue(poleCue,n,layers.axis)

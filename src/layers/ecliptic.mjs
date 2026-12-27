@@ -44,7 +44,7 @@ export function createEcliptic({T,scene,RE,AU}){
     float fade=1.-smoothstep(.72,1.,r);
     float rim=1.-smoothstep(0.,max(.001,fwidth(r)*1.2),abs(r-.97));
     float offset=abs(r-1./1.29)/max(fwidth(r),.0001);
-    float highlight=overview*(1.-smoothstep(0.,2.,offset));
+    float highlight=smoothstep(.97,1.,overview)*(1.-smoothstep(0.,2.,offset));
     gl_FragColor=vec4(.37,.69,1.,(.09+.14*grid)*fade+.14*rim*(1.-overview)+.73*highlight);
    }`
  }))
@@ -141,22 +141,23 @@ export function createEcliptic({T,scene,RE,AU}){
   }
   if(score<Infinity)text(nameO,best,0,22)
  }
- function sync(enabled,year,observer,earth,axis,tilt,longitude){
+ function sync(enabled,far,observer,earth,axis,tilt,longitude,calendarVisible){
   root.visible=enabled
   for(const tag of tags)tag.visible=false
   if(!enabled)return
   root.position.copy(earth.position);root.quaternion.copy(observer)
-  const scale=year?-.104*earth.position.z:RE
+  const scale=Math.max(RE,-.104*earth.position.z)
   diagram.scale.setScalar(scale)
-  overview.value=+year
-  crossing.visible=track.visible=!year
-  plane.position.x=year?AU:0
-  plane.rotation.z=year?-longitude:0
-  plane.scale.setScalar(year?1.29*AU:RE*2.14)
+  overview.value=far
+  crossing.visible=track.visible=far<1
+  track.material.opacity=.92*(1-T.MathUtils.smoothstep(far,.97,1))
+  plane.position.x=far*AU
+  plane.rotation.z=-longitude
+  plane.scale.setScalar(T.MathUtils.lerp(scale*2.14,1.29*AU,far))
   if(scale!==lastScale){
    lastScale=scale
    for(const tip of arrows){
-    const t=tip.userData.side*(year?1.24:1.47*RE/AU)
+    const t=tip.userData.side*T.MathUtils.lerp(1.47*scale/AU,1.24,far)
     tip.position.copy(circle(t))
     tip.quaternion.setFromUnitVectors(up,direction.set(Math.sin(t),-Math.cos(t),0))
     tip.scale.set(.021*scale,.091*scale,.021*scale)
@@ -184,20 +185,21 @@ export function createEcliptic({T,scene,RE,AU}){
   const center=earth.position
   text(nameN,p.copy(center).addScaledVector(n,scale*.72),side*57,0)
   text(tilt?nameA:upright,p.copy(center).addScaledVector(pole,scale*.76),-side*(tilt?56:45),0)
-  corner.scale.setScalar(year?.23:.185)
+  corner.scale.setScalar(.185+.045*far)
   // Only the glyph stays upright. Its attachment point is the outer 3D vertex.
   labelAnchor.getWorldPosition(p)
   const dx=p.x-p.z*center.x/center.z,dy=p.y-p.z*center.y/center.z
   const radius=Math.hypot(dx,dy)
   if(radius>1e-5)text(angle,p,25*dx/radius,18*dy/radius)
   else text(angle,p,24,14)
-  if(year){
+  nameP.material.opacity=T.MathUtils.smoothstep(Math.abs(far-.65),0,.19)
+  if(far>.65){
    const sun=w.set(AU,0,0).applyQuaternion(observer).add(center)
    text(nameP,sun,0,-54)
-   text(nameO,p.copy(sun).addScaledVector(u,center.x>0?-AU:AU),0,19)
+   if(!calendarVisible)text(nameO,p.copy(sun).addScaledVector(u,center.x>0?-AU:AU),0,19)
   }else{
    text(nameP,p.copy(center).addScaledVector(u,1.42*scale),0,-22)
-   labelOrbit(center,observer)
+   if(!calendarVisible)labelOrbit(center,observer)
   }
  }
  return {tags,nameO,root,diagram,track,crossing,plane,vertical,corner,foot,base,alongNormal,alongTangent,labelAnchor,angle,axisArc,sync}

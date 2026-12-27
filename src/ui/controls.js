@@ -48,11 +48,11 @@ function tool(id,x,y,w,h,text,fn,on=false,size=16){
  zone(id,x,y,w,h,fn)
 }
 function sidebars(){
- const x=26,y=H/2-119,w=158
- glass(x,y,w,238,23)
+ const h=camera.focus===2?238:204,x=26,y=(H-h)/2,w=158
+ glass(x,y,w,h,23)
  label('视角',x+20,y+23,17,white,'left',600)
  cams.forEach((name,i)=>{
-  const id='camera'+i,top=y+40+i*39,active=i===camera.focus&&!camera.year&&!camera.view&&!camera.nearby
+  const id='camera'+i,top=y+40+i*39,active=i===camera.focus&&!camera.view&&!camera.nearby
   pill(id,x+9,top+2,w-18,35,active)
   icon(['globe','station','sight'][i],x+30,top+19.5,19,active?ink:muted)
   label(name,x+49,top+19.5,16,active?ink:white,'left',active?580:400)
@@ -64,8 +64,7 @@ function sidebars(){
   tool('system',x+80,y+165,70,32,'日地',()=>setCamera({view:camera.view===2?0:2}),camera.view===2,15)
   tool('lens',x+8,y+197,142,34,'望远镜   '+Number(camera.lens.toFixed(1))+'×',()=>setCamera({view:0,lens:camera.lens<10?10:camera.lens<50?50:1}),!camera.view&&camera.lens!==1,15)
  }else{
-  tool('yearView',x+9,y+164,140,34,camera.year?'返回近景':'公转全景',()=>setCamera({year:!camera.year,nearby:false}),camera.year,15)
-  tool('closeup',x+9,y+198,140,34,camera.nearby?'退出近景':'飞近天宫',()=>setCamera({nearby:!camera.nearby,year:false}),camera.nearby,15)
+  tool('closeup',x+9,y+164,140,34,camera.nearby?'退出近景':'飞近天宫',()=>setCamera({nearby:!camera.nearby}),camera.nearby,15)
  }
  const width=144,left=W-26-width,top=H/2-186
  glass(left,top,width,372,24)
@@ -133,10 +132,10 @@ function motionBar(){
   starts.forEach((d,i)=>{
    const px=slide.x+802*d/365
    rect(px-1,start+50,2,12,'#e2eae4',1)
-   if(i<12)label((i+1)+'月',px+33,start+73,14,i===month?'#ffdc91':muted)
+   if(i<12)label((i+1)+'月',px+33,start+73,14,i===month?'#e0f5ff':muted)
   })
-  for(const d of terms)rect(slide.x+802*d/365-2,start+50,4,12,'#ffc868',2)
-  rect(slide.x+802*m.day/365-9,start+47,18,18,'#ffd679',9)
+  for(const d of terms)rect(slide.x+802*d/365-2,start+50,4,12,'#9ecdf3',2)
+  rect(slide.x+802*m.day/365-9,start+47,18,18,cyan,9)
   seasons.forEach((n,i)=>tool('term'+i,x+16+i*120,start+89,113,38,n,()=>setDay(terms[i]),Math.floor(m.day)===terms[i]))
   tool('oneDay',x+496,start+89,159,38,m.turnLeft?'停止演示':'固定日期转一天',showDay,!!m.turnLeft,16)
   tool('tilt',x+662,start+89,176,38,m.tilt?'地轴倾角 23.44°':'地轴直立 0°',()=>m.tilt=!m.tilt,m.tilt)

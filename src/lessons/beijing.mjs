@@ -12,7 +12,7 @@ export function beijingLesson(){
   id:'beijing-'+i,type:'callout',anchor,content:{title,value,description},
   highlight:{type:'pulse',target:anchor},comparison:i===5,
   patch:{
-   camera:{section:2,focus:0,year:false,nearby:false,view:0,lens:1,pitch:i===1?-.39:.07,yaw:i===1?0:.46,zoom:i===1?.86:.895},
+   camera:{section:2,focus:0,nearby:false,view:0,lens:1,pitch:i===1?-.39:.07,yaw:i===1?0:.46,zoom:i===1?.86:.895},
    motion:{day,spinning:false,orbiting:false,turnLeft:0,tilt:true,angle:-3.95,auto:false},
    layers:{heat:i>=2&&i!==3,heatKind:2,axis:i===1,night:true,clouds:true,rays:false,satellites:false,field:false,wind:false}
   }

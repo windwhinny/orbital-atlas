@@ -1,12 +1,12 @@
 function pose(){
  return {p:frame.position.clone(),f:frame.quaternion.clone(),a:axis.quaternion.clone(),g:world.quaternion.clone(),basis:observer.clone()}
 }
-function remote(){return !!(camera.year||camera.view||camera.focus===2&&camera.lens>1||camera.section!==2)}
+function remote(){return !!(isOrbitCamera()&&camera.zoom<.45||camera.view||camera.focus===2&&camera.lens>1||camera.section!==2)}
 const veil=mesh(scene,ball,0x02050c)
 veil.scale.setScalar(10);veil.renderOrder=80;veil.material.side=T.BackSide
 veil.material.transparent=true;veil.material.depthTest=veil.material.depthWrite=false;veil.visible=false
 function transition(change){
- stopInertia()
+ stopInertia();cancelZoom()
  const start=pose(),old=camera.focus,was=remote(),wasNear=camera.nearby
  change()
  if(!ready||!start.p.length())return

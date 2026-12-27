@@ -1,8 +1,8 @@
 function space(){
- const {pitch,zoom,focus,nearby,yaw}=camera
+ const {pitch,focus,nearby,yaw}=camera
  const {dec}=calendar(motion.day)
- const z=-RE*4.14/zoom
- frame.position.set(0,-z*.075,z);frame.scale.setScalar(RE)
+ frame.scale.setScalar(RE)
+ frame.position.set(0,baseDistance*.075,-baseDistance)
  // Manual orbit changes the observer's bearing. Spin alone never rotates the light.
  frame.rotation.set(.39+pitch,focus===0&&!nearby?yaw:0,0);axis.rotation.set(0,0,dec)
  world.rotation.set(0,motion.angle+(focus===1||nearby?yaw:0),0)
@@ -33,17 +33,80 @@ function updateSatellites(){
  for(let i=0;i<sats.length;i++)sats[i].a.getWorldPosition(p).toArray(coords,i*3)
  locators.geometry.attributes.position.needsUpdate=true
 }
-function yearView(){
- const {day,tilt}=motion
- const depth=3.95*AU/camera.yearZoom,theta=calendar(day).longitude-pi/2
- path.position.set(0,depth*.075,-depth);path.scale.setScalar(AU);path.rotation.set(camera.yearPitch,camera.yearYaw,0,'XYZ')
- frame.position.set(AU*Math.cos(theta),0,-AU*Math.sin(theta)).applyQuaternion(path.quaternion).add(path.position)
- frame.scale.setScalar(RE);frame.quaternion.copy(path.quaternion);axis.rotation.z=tilt?23.44*rad:0
- observer.copy(path.quaternion).multiply(scratchRotation.setFromAxisAngle(eY,theta+pi))
- observer.multiply(scratchRotation.setFromAxisAngle(eX,-pi/2))
- mark(ep,frame.position)
- ep.scale.multiplyScalar(.62)
- northArrow.visible=layers.axis;northArrow.position.copy(frame.position)
- northArrow.setDirection(new V(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion))
- northArrow.setLength(depth*.112,depth*.017,depth*.009)
+// A single wheel coordinate covers both scales. Keep fine control at each
+// end and cross the empty space between Earth and its orbit more quickly.
+const zoomExtra=7.4,baseDistance=4.14*RE
+const minZoom=baseDistance*Math.exp(zoomExtra)/(4.35*AU)
+function isOrbitCamera(){
+ return camera.section===1||camera.section===2&&!camera.focus&&!camera.nearby&&!camera.view
+}
+let zoomGoal=null
+function cancelZoom(){zoomGoal=null}
+function queueZoom(factor){
+ // Reversing the wheel cancels any queued travel in the old direction.
+ if(zoomGoal!==null&&(factor-1)*(zoomGoal-camera.zoom)<0)cancelZoom()
+ zoomGoal=T.MathUtils.clamp((zoomGoal??camera.zoom)*factor,minZoom,1.75)
+}
+function advanceZoom(dt){
+ if(zoomGoal===null)return
+ if(!isOrbitCamera()){cancelZoom();return}
+ const gap=Math.log(zoomGoal/camera.zoom)
+ // If time passed in the distant frame, keep the acquired bearing as
+ // we come back. Unwinding it here can spin the sky by half a turn.
+ if(gap>0&&heading){camera.yaw+=heading;heading=0}
+ // Integrate on the render clock, limiting jumps from coarse mouse wheels.
+ const speed=1.68-.9*T.MathUtils.smoothstep(-Math.log(camera.zoom),1.45,1.99)
+ const step=Math.min(.045,dt)*speed
+ camera.zoom*=Math.exp(T.MathUtils.clamp(gap*(-Math.expm1(-dt*13)),-step,step))
+ if(Math.abs(gap)<.00015){camera.zoom=zoomGoal;cancelZoom()}
+}
+const orbitPose={
+ path:new T.Object3D(),depth:0,far:0,center:0,
+ reset(){this.depth=this.far=this.center=0}
+}
+let heading=0,priorLongitude=0,priorBlend=0
+const oblique=new T.Quaternion(),orbitPole=new V(),obliqueEuler=new T.Euler()
+function placeOrbitCamera(){
+ const {longitude}=calendar(motion.day)
+ const {zoom,yaw,pitch}=camera
+ const extra=zoomExtra*T.MathUtils.smootherstep(-Math.log(zoom),0,2.03)
+ const depth=orbitPose.depth=baseDistance*Math.exp(extra)/zoom
+ const k=T.MathUtils.smootherstep(Math.log(depth/RE),Math.log(16),Math.log(.14*AU/RE))
+ const center=orbitPose.center=T.MathUtils.smootherstep(depth/AU,1.05,4.22)
+ orbitPose.far=T.MathUtils.smootherstep(depth/AU,.19,1.12)
+ // Carry only the change in longitude while pulling back. A paused
+ // calendar never rotates the camera in azimuth, whatever the date.
+ // Track the shortest arc across New Year.
+ if(k===0)heading=0
+ else if(priorBlend>0){
+  const delta=longitude-priorLongitude
+  heading+=k*Math.atan2(Math.sin(delta),Math.cos(delta))
+  heading=Math.atan2(Math.sin(heading),Math.cos(heading))
+ }
+ priorLongitude=longitude;priorBlend=k
+ if(k===0)orbitObserver()
+ else{
+  const roll=Math.atan2(normalEcl.z,normalEcl.y)
+  observer.setFromEuler(obliqueEuler.set(.39+pitch+.49*k,yaw+heading,0,'XYZ'))
+  observer.multiply(oblique.setFromAxisAngle(eX,roll*(1-k)))
+   .multiply(oblique.setFromAxisAngle(eY,pi)).multiply(oblique.setFromAxisAngle(eX,-pi/2))
+  frame.quaternion.copy(observer).multiply(oblique.copy(orbitBasis).invert()).multiply(oblique.copy(axis.quaternion).invert())
+ }
+ // Keep the Sun, Earth and orbit in one rigid frame. Only the observer's
+ // target moves along the Earth–Sun segment. No scene switch or camera cut.
+ frame.position.set(0,depth*.075,-depth)
+ orbitPole.set(1,0,0).applyQuaternion(observer)
+ frame.position.addScaledVector(orbitPole,-AU*center)
+}
+function syncOrbitPose(longitude){
+ const {path,depth}=orbitPose
+ path.position.copy(sunBall.position)
+ path.quaternion.copy(observer).multiply(oblique.setFromAxisAngle(eX,pi/2))
+  .multiply(oblique.setFromAxisAngle(eY,-longitude-pi/2))
+ if(layers.axis&&depth>10*RE){
+  northArrow.visible=true;northArrow.position.copy(frame.position)
+  northArrow.setDirection(orbitPole.set(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion))
+  const length=-frame.position.z*.112
+  northArrow.setLength(length,length*.15,length*.08)
+ }
 }

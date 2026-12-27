@@ -1,20 +1,11 @@
 const pts=new Map()
 let held=null,vx=0,vy=0,lastDrag=0
-function isOverview(){return camera.section===1||camera.year}
 function rotateCamera(dx,dy){
- if(isOverview()){
-  camera.yearYaw+=dx
-  camera.yearPitch=T.MathUtils.clamp(camera.yearPitch+dy,-1.49,1.49)
- }else{
-  camera.yaw+=dx;camera.pitch+=dy
- }
+ camera.yaw+=dx;camera.pitch+=dy
 }
 function zoomBy(factor){
- if(isOverview()){
-  camera.yearZoom=T.MathUtils.clamp(camera.yearZoom*factor,.62,1.38)
-  return
- }
- if(camera.focus===2&&!camera.view&&!camera.year){
+ if(isOrbitCamera())queueZoom(factor)
+ else if(camera.focus===2&&!camera.view){
   camera.lens=T.MathUtils.clamp(camera.lens*factor,1,50)
   invalidate()
  }else camera.zoom=T.MathUtils.clamp(camera.zoom*factor,.42,1.75)
@@ -57,7 +48,7 @@ board.onpointermove=e=>{
  }
  const dist=pts.size===2?gap():0;pts.set(e.pointerId,e)
  if(dist){zoomBy(gap()/dist);stopInertia();return}
- const scale=4.5/innerHeight/(isOverview()?camera.yearZoom:camera.zoom),dx=(e.x-prev.x)*scale,dy=(e.y-prev.y)*scale
+ const scale=4.5/innerHeight/Math.max(.9,camera.zoom),dx=(e.x-prev.x)*scale,dy=(e.y-prev.y)*scale
  rotateCamera(dx,dy)
  const dt=Math.max(10,e.timeStamp-prev.timeStamp)/1000
  vx=T.MathUtils.clamp(dx/dt,-3,3);vy=T.MathUtils.clamp(dy/dt,-2,2);lastDrag=e.timeStamp

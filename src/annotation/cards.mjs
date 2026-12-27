@@ -31,7 +31,7 @@ export function createCards({ctx,glass,label,rect,tool,zone,icon,white,muted,cya
   const lines=description?linesOf(format(description)):[]
   const extra=note.comparison&&!customDate?68:0
   const w=box.w,h=105+lines.length*24+extra+(tour||question?55:8)
-  const compact=camera.year&&h<=208
+  const compact=camera.focus===0&&!camera.nearby&&h<=208&&H>=870
   const x=compact?32:side==='right'?W-198-w:198,y=compact?115:Math.max(124,Math.min(H*.143,H-249-h))
   Object.assign(box,{x,y,h})
   glass(x,y,w,h,22)

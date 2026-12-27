@@ -43,7 +43,7 @@ function seek(x){
 const monthTargets=midpoints.map((day,i)=>({id:'monthTag'+i,fn:()=>setDay(day)}))
 function target(x,y){
  const button=actions.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
- if(button||!orbitCalendar||!layers.markers||!isOverview()||r.xr.isPresenting)return button
+ if(button||!orbitCalendar||!layers.markers||!orbitCalendar.root.visible||r.xr.isPresenting)return button
  return monthTargets[orbitCalendar.pick(x-W/2,H/2-y)]
 }
 function hit(x,y){

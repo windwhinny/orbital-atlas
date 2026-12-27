@@ -95,6 +95,8 @@ const {pathToFileURL}=require('url'),path=require('path')
    trigger('resume');draw(true);trigger('dismiss');draw(false)
    check(api.status().step===0,'xr exit')
    camera.yaw=0;camera.zoom=1
+   // The scene clock is frozen above. Restore just the zoom integrator.
+   r.setAnimationLoop(()=>advanceZoom(1/60))
    return count
   })
   await page.mouse.move(720,400);await page.mouse.down()

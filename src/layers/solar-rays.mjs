@@ -55,7 +55,7 @@ export function createSolarRays({T,frame,scene,RE,RS,AU}){
       float base=mix(.075,.30,wide)*fade;
      #else
       float t=travel*1.25+phase;
-      float base=mix(.34,.095,smoothstep(1.,5.,travel));
+      float base=mix(.34,.095,smoothstep(1.,5.,travel))*(1.-wide);
      #endif
      float pulse=pow(.5+.5*cos(6.2831853*t),13.);
      gl_FragColor=vec4(1.,.81+.15*pulse,.49+.24*pulse,base*(1.+1.6*pulse));
@@ -78,15 +78,15 @@ export function createSolarRays({T,frame,scene,RE,RS,AU}){
  halo.frustumCulled=false;halo.scale.setScalar(AU);halo.visible=false
  scene.add(halo)
  const north=new T.Vector3(0,0,1),inverse=new T.Quaternion(),halfTurn=new T.Quaternion().setFromAxisAngle(north,Math.PI)
- function sync(observer,sunPosition,dt,year,longitude){
+ function sync(observer,sunPosition,dt,wideMix,longitude){
   // Keep the distribution in the orbital frame while the user orbits the globe.
   inverse.copy(frame.quaternion).invert()
   node.quaternion.copy(inverse).multiply(observer).multiply(halfTurn)
   if(halo.visible){
    halo.position.copy(sunPosition)
    halo.quaternion.copy(observer).multiply(inverse.setFromAxisAngle(north,-longitude))
-   span.value=year?1.35:.16
-   wide.value=+year
+   span.value=.16+wideMix*1.19
+   wide.value=wideMix
   }
   phase.value=(phase.value+dt*.65)%1
  }

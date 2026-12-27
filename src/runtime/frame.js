@@ -1,21 +1,22 @@
 function renderWorld(dt){
  const {focus,view,nearby,lens,section}=camera
- const year=section===1||camera.year,looking=section===2&&focus===2&&!year
+ const looking=section===2&&focus===2
  magnify.value=1;targets.forEach(x=>x.visible=false)
- visitor.visible=nearby&&section===2&&!year
+ visitor.visible=nearby&&section===2
  frame.visible=!looking||!!view||lens===1
  lunar.visible=ready&&section!==0
- dot.visible=layers.markers&&layers.night&&frame.visible&&focus===0&&!year
+ dot.visible=layers.markers&&layers.night&&frame.visible&&focus===0&&section===2&&camera.zoom>.51
  northArrow.visible=glow.visible=corona.visible=false
  U.horizonLight.value=0
  bodies.sample(motion)
  earthBasis()
  space()
- if(year)yearView()
+ orbitPose.reset()
+ if(isOrbitCamera())placeOrbitCamera()
  else if(looking)astronomy()
  else orbitObserver()
  animateCamera(dt)
- positionBodies(year,looking)
+ positionBodies(looking)
  syncLayers(dt);indicators()
  if(bindings.sync()&&director.note&&!motion.orbiting)invalidate()
 }
@@ -36,7 +37,7 @@ r.setAnimationLoop(t=>{
  }
  if(!xr)glide(dt)
  if(ready&&!flight&&camera.section===2)director.tick(dt)
- camera.zoom=T.MathUtils.clamp(camera.zoom,.42,1.75)
+ advanceZoom(dt)
  camera.pitch=T.MathUtils.clamp(camera.pitch,-1.35,1.35)
  if(ready)tickMotion(dt)
  renderWorld(dt)

@@ -9,9 +9,25 @@ const {pathToFileURL}=require('url'),path=require('path')
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   await page.setViewport({width:1440,height:900})
   const base=process.env.ATLAS_URL||pathToFileURL(path.join(__dirname,'assets/index.html')).href
-  await page.goto(base+'?year=1&play=1')
+  await page.goto(base+'?axis=1&play=1')
   await page.waitForFunction('ready && orbitCalendar?.root.visible && motion.orbiting && motion.day>0')
-  await page.evaluate(()=>{r.setAnimationLoop(null);motion.orbiting=false;refresh()})
+  await page.evaluate(()=>{
+   motion.orbiting=motion.spinning=motion.satelliteRunning=false;setDay(0);refresh();renderWorld(0)
+   const labels=orbitCalendar.slots
+   if([11,0,1].some(i=>labels[i].z>=0)||actions.some(a=>a.id==='yearView'))throw Error('default orbit labels')
+   window.initialState=JSON.stringify([layers,motion,camera.focus,camera.section])
+   window.travel=[]
+   const watch=()=>{travel.push(orbitPose.center);if(orbitPose.center<1)requestAnimationFrame(watch)}
+   watch()
+  })
+  await page.mouse.move(720,410)
+  await page.mouse.wheel({deltaY:2600})
+  await page.waitForFunction('zoomGoal===null&&orbitPose.center===1',{timeout:16000})
+  await page.evaluate(()=>{
+   if(!travel.some(f=>f>.1&&f<.9)||travel.some((v,i)=>i&&v<travel[i-1]))throw Error('unexpected camera jump')
+   if(initialState!==JSON.stringify([layers,motion,camera.focus,camera.section]))throw Error('zoom changed settings')
+   r.setAnimationLoop(null);refresh()
+  })
   for(let i=11;i>=0;i--){
    const [x,y]=await page.evaluate(i=>[W/2+orbitCalendar.slots[i].x,H/2-orbitCalendar.slots[i].y],i)
    await page.mouse.click(x,y)
@@ -29,7 +45,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    for(const axis of [false,true]){
     layers.axis=axis
     for(let i=0;i<12;i++){
-     camera.yearYaw=i*.39;camera.yearPitch=i*.19-1.05
+     camera.yaw=i*.39;camera.pitch=i*.19-1.05
      setDay(starts[i]);draw()
      check(model.active===i,'month boundary')
      check(worldPoint(model.boundaries[i]).distanceTo(frame.position)<.001,'start position')
@@ -40,14 +56,14 @@ const {pathToFileURL}=require('url'),path=require('path')
      check(model.band.geometry.drawRange.start===i*model.band.geometry.drawRange.count,'active band')
      for(let j=0;j<12;j++){
       const a=model.slots[j]
-      check(model.pick(a.x,a.y)===j,'label collision '+i+' '+j)
+      check(a.z<0&&model.pick(a.x,a.y)===j,'label collision '+i+' '+j+' axis '+axis)
       check(a.y>=248-H/2&&a.y<=H/2-94,'panel overlap')
      }
      setDay(starts[i+1]-.001);draw()
      check(model.active===i,'last instant in month')
     }
    }
-   Object.assign(camera,{yearYaw:0,yearPitch:.57,yearZoom:1})
+   Object.assign(camera,{yaw:-2,pitch:-.12,zoom:minZoom})
    layers.axis=false;motion.orbiting=true
    motion.day=364.99;tickMotion(.02);draw()
    check(model.active===0,'December to January')
@@ -62,10 +78,45 @@ const {pathToFileURL}=require('url'),path=require('path')
    check(boundary.distanceTo(worldPoint(model.boundaries[3]))<.001,'month drift during playback')
    layers.markers=false;draw()
    check(!model.root.visible&&model.pick(0,0)===-1,'markers toggle')
-   layers.markers=true;camera.year=false;draw()
-   check(!model.root.visible,'near view')
-   camera.section=1;draw()
-   check(model.root.visible,'solar overview')
+   layers.markers=layers.axis=true;motion.orbiting=false
+   const stable=JSON.stringify([layers,motion])
+   zoomBy(1/minZoom)
+   let prior=1,steps=0
+   const lastPose=observer.clone()
+   while(zoomGoal!==null&&steps++<300){
+    advanceZoom(1/60);renderWorld(0)
+    const {center,depth}=orbitPose
+    check(lastPose.angleTo(observer)<.11,'inward camera spin')
+    lastPose.copy(observer)
+    check(prior>=center&&prior-center<.04,'smooth reverse centre')
+    const target=frame.position.clone().lerp(sunBall.position,center)
+    check(target.distanceTo(new V(0,.075*depth,-depth))<.00001,'zoom pivot')
+    check(Math.abs(sunBall.position.distanceTo(frame.position)-AU)<.00001,'orbit scale')
+    prior=center
+   }
+   check(steps<300&&prior===0&&camera.zoom===1,'returned to Earth')
+   check(stable===JSON.stringify([layers,motion]),'wheel changed simulation')
+   for(let m=0;m<12;m++){
+    setDay(midpoints[m]);renderWorld(0)
+    for(const i of [m,(m+1)%12,(m+11)%12]){
+     const a=model.slots[i]
+     check(a.z<0&&model.pick(a.x,a.y)===i,'local label '+m+' '+i)
+    }
+    check(model.slots.filter(a=>a.z<0).length===3,'out of frame labels')
+   }
+   zoomBy(.01);advanceZoom(.03);const at=camera.zoom
+   zoomBy(1.1);advanceZoom(.03)
+   check(camera.zoom>at,'immediate reversal');cancelZoom()
+   camera.zoom=.36;setDay(364.999);renderWorld(0)
+   const before=observer.clone()
+   setDay(0);renderWorld(0)
+   check(observer.angleTo(before)<.001,'year seam')
+   camera.zoom=1;layers.axis=false;draw()
+   check(!model.root.visible,'axis off near Earth')
+   navigate(1);flight=null;draw()
+   check(model.root.visible&&orbitPose.center===1,'solar breadcrumb')
+   navigate(2);flight=null;draw()
+   check(camera.zoom===1&&orbitPose.center===0,'return from solar breadcrumb')
    check(!r.getContext().getError(),'GL error')
    return count
   })

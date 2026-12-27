@@ -104,7 +104,7 @@ const {pathToFileURL}=require('url'),path=require('path')
      if(!view&&kind===5)check(sunBall.position.angleTo(moon.position)<1e-7,'total eclipse misaligned')
     }
    }
-   camera.year=true;draw();invariant()
+   Object.assign(camera,{focus:0,view:0,lens:1,zoom:minZoom});draw();invariant()
    const vectors=beam.halo.geometry.attributes.position
    const octants=new Set()
    for(let i=0;i<vectors.count;i+=32){
@@ -113,11 +113,11 @@ const {pathToFileURL}=require('url'),path=require('path')
     octants.add((v.x>0?1:0)+(v.y>0?2:0)+(v.z>0?4:0))
    }
    check(octants.size===8,'emission does not cover the sphere')
-   Object.assign(camera,{focus:0,view:0,lens:1,year:false})
+   Object.assign(camera,{focus:0,view:0,lens:1,zoom:1})
    layers.axis=true
    for(const year of [false,true])for(const tilt of [false,true])for(const day of [0,78,171,265,355]){
     Object.assign(motion,{tilt,day})
-    Object.assign(camera,{year,yearYaw:day*.012,yearPitch:day*.005-.72,yaw:day*.011,pitch:.1})
+    Object.assign(camera,{zoom:year?minZoom:1,yaw:day*.011,pitch:.1})
     draw()
     const {root,plane,vertical,foot,corner,base,axisArc,track,crossing,labelAnchor,alongNormal,alongTangent}=ecliptic
     check(root.visible&&axisArc.visible===tilt&&track.visible!==year,'axis geometry visibility')
@@ -148,12 +148,12 @@ const {pathToFileURL}=require('url'),path=require('path')
      check(Math.abs(point.sub(frame.position).dot(normal))<.001,'orbit off the ecliptic')
     }
     check(beam.halo.visible&&beam.halo.position.distanceTo(sunBall.position)<.01,'displaced solar emission')
-    if(year)check(path.position.distanceTo(sunBall.position)<.01,'year view centre')
+    if(year)check(orbitPose.path.position.distanceTo(sunBall.position)<.01,'year view centre')
    }
    // A screen-facing square would pass the 3D orthogonality test alone.
    // Project the actual corners from two fixed camera poses, with the date held still.
    function projectedAngle(year,yaw,pitch){
-    Object.assign(camera,{year,yearYaw:yaw,yearPitch:pitch,yaw,pitch})
+    Object.assign(camera,{zoom:year?minZoom:1,yaw,pitch})
     Object.assign(motion,{day:171,tilt:true})
     draw()
     const {corner,labelAnchor,angle}=ecliptic
@@ -170,17 +170,17 @@ const {pathToFileURL}=require('url'),path=require('path')
    }
    for(const year of [false,true]){
     const acute=projectedAngle(year,-1,.53),obtuse=projectedAngle(year,-2.44,.52)
-    check(acute<75&&obtuse>110,'marker follows camera instead of orbit')
+    check(acute<75&&obtuse>110,'marker projection '+year+' '+acute+' '+obtuse)
     console.log(year?'overview':'close-up',acute.toFixed(1),obtuse.toFixed(1))
    }
-   motion.day=355;camera.yearYaw=0
+   motion.day=355;camera.yaw=0;draw()
    const saved=JSON.stringify([motion,camera])
    layers.rays=layers.axis=false;draw()
    check(!beam.node.visible&&!beam.halo.visible&&!ecliptic.root.visible&&!northArrow.visible,'hidden geometry')
    check(saved===JSON.stringify([motion,camera]),'layers mutated simulation')
    const before=observer.clone()
-   rotateCamera(.38,-.31);zoomBy(1.12);draw()
-   check(before.angleTo(observer)>.1&&camera.yearZoom>1,'orbit camera controls')
+   rotateCamera(.38,-.31);zoomBy(1.12);advanceZoom(1/60);draw()
+   check(before.angleTo(observer)>.1&&camera.zoom>minZoom,'orbit camera controls')
    check(motion.day===355,'year camera changed date')
    return {count,angles}
   })

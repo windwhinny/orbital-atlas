@@ -56,7 +56,7 @@ function diskVisible(position,radius){
  if(depth<=0||depth>=d)return true
  return nearPoint.copy(frame.position).addScaledVector(farRay,-depth).length()+depth*radius/d>RE
 }
-function positionBodies(year,looking){
+function positionBodies(looking){
  const {view,lens}=camera
  sunBall.position.copy(bodies.sun).applyQuaternion(observer).add(frame.position)
  moon.position.copy(bodies.moon).applyQuaternion(observer).add(frame.position)
@@ -71,8 +71,8 @@ function positionBodies(year,looking){
  moon.quaternion.copy(observer).multiply(scratchRotation.setFromAxisAngle(eZ,Math.atan2(moonAxis.y,moonAxis.x)))
  moon.quaternion.multiply(scratchRotation.setFromAxisAngle(eY,-Math.asin(moonAxis.z)))
  moon.quaternion.multiply(scratchRotation.setFromAxisAngle(eX,pi/2))
- path.visible=year||looking&&view===1
- if(!year&&path.visible){
+ path.visible=looking&&view===1
+ if(path.visible){
   path.position.copy(frame.position);path.scale.setScalar(bodies.moon.length())
   path.quaternion.copy(observer).multiply(bodies.orbitTilt).multiply(scratchRotation.setFromAxisAngle(eX,pi/2))
  }
@@ -88,15 +88,16 @@ function positionBodies(year,looking){
  starfield.quaternion.copy(sky.quaternion)
  // Only the optical halo is a billboard. The photosphere is a depth-tested sphere.
  const clear=diskVisible(sunBall.position,RS)
- const names=ready&&layers.markers&&camera.section===2&&!year&&!looking
+ const names=ready&&layers.markers&&camera.section===2&&!looking&&orbitPose.far<.5
  const overlap=names&&moon.position.angleTo(sunBall.position)<.068
  bodyNames.update(bodyNames.sunTag,sunBall.position,names&&clear&&!overlap)
- bodyNames.update(bodyNames.moonTag,moon.position,names&&diskVisible(moon.position,RM))
+ const moonClear=orbitPose.depth<5*D||moon.position.angleTo(frame.position)>.057
+ bodyNames.update(bodyNames.moonTag,moon.position,names&&moonClear&&diskVisible(moon.position,RM))
  lookNormal.copy(sunBall.position).normalize().negate()
  corona.visible=clear
  corona.quaternion.setFromUnitVectors(eZ,lookNormal)
  corona.position.copy(sunBall.position)
- glow.visible=clear&&(year||!view&&lens===1)
+ glow.visible=clear&&!view&&lens===1
  if(glow.visible){
   const clearance=nearPoint.crossVectors(moon.position,lookNormal).length()
   const total=moon.position.dot(lookNormal)<0&&clearance<RM-moon.position.length()*RS/sunBall.position.length()
