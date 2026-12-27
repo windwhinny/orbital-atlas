@@ -1,4 +1,4 @@
-# 星野 0.12.2 开发约定
+# 星野 0.12.3 开发约定
 
 ## 本地运行
 
@@ -21,12 +21,13 @@ git diff --check
 | check-teaching.cjs | 讲解、插入问题、锚点与手势 |
 | check-celestial.cjs | 尺寸、投影、受光、三维直角 |
 | check-months.cjs | 公转刻度与日期联动 |
+| check-markers.cjs | UI-015，实际画面四段弧与缺口、标签命中、遮挡、日食合标、不同尺度和纹理复用 |
 | check-vehicles.cjs | 第四层菜单、轨道命中和遮挡、拖拽滚轮、36 个轨道实体及独立时钟、近景绘制增量 |
 | check-zoom.cjs | 特殊机位退出、倍率和过渡 |
 | check-moon.cjs | 月面光照、地名合批、月球讲解、返航 |
 | check-axis.cjs | 树形菜单层级与命中、月球返回父级、三条轴往返、非法焦点、滚轮、不同关注点的月相时钟 |
 
-`npm run check` 不启动浏览器。`npm test` 还会重新构建并运行八组浏览器测试。无设备时不得将手柄模拟结果写成真机通过。
+`npm run check` 不启动浏览器。`npm test` 还会重新构建并运行九组浏览器测试。无设备时不得将手柄模拟结果写成真机通过。
 
 Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipalign、apksigner 的工具目录。运行 `bash build.sh` 生成 `.build/Earth.apk`。可以设置 ANDROID_TOOLS 和 ANDROID_JAR，默认使用 W 下的 android-14 和 android-34/android.jar。W 默认指向 .local。本机开发签名位于 W/dev.jks，缺失会自动生成新开发签名。覆盖安装需要原签名。请勿提交开发密钥或将它用于生产发布。
 
@@ -72,7 +73,7 @@ layers/outer-space.mjs 在接近地日范围后利用空闲时间初始化。太
 
 `camera/orbit.js` 用同一台相机计算默认视角和太阳系面包屑。地月距离附近保留细调范围。月球轨道与月球共用姿态、倾角和距离，并随观察距离淡入淡出。拉远到约 1.67 AU 时触发日心取景，反向拉近到约 3.69 AU 时触发地心取景。观察中心沿日地连线做五次平滑插值。触发后可松手，反向滚动可中断。日地距离、天体半径、运动与图层状态不随缩放改变。运行 `check-zoom.cjs` 可验证真实滚轮输入、反向缩放和不同初始仰角，支持通过 ATLAS_URL 指定本机预览地址。
 
-`layers/orbit-calendar.mjs` 首次显示月份时加载。近景方向提示的引线连接到相应方向的轨道点。日心轨道基底与 orbitPose.path 保持一致，月份刻度的位置由 `motion/calendar.js` 的 longitudeAt 按月初和月中计算。当前月切换复用预生成的弧段和字形图集，月名、太阳、地球标记共用一个绘制批次。投影与碰撞处理使用面板逻辑像素。桌面命中检测使用最终标签位置。运行 check-months.cjs 时可以设置 ATLAS_URL 以检查本机 HTTP 服务。
+`layers/orbit-calendar.mjs` 首次显示月份时加载。近景方向提示的引线连接到相应方向的轨道点。日心轨道基底与 orbitPose.path 保持一致，月份刻度的位置由 `motion/calendar.js` 的 longitudeAt 按月初和月中计算。当前月切换复用预生成的弧段和字形图集，日历批次只负责月份。太阳、地球等交给 layers/body-names.mjs，日历为其预留空间。投影与碰撞处理使用面板逻辑像素。桌面命中检测使用最终标签位置。运行 check-months.cjs 时可以设置 ATLAS_URL 以检查本机 HTTP 服务。
 
 ## 帧更新
 

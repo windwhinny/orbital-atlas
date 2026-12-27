@@ -32,7 +32,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    await page.waitForFunction('camera.focus===0&&!flight&&zoomGoal===null&&orbitPose.depth<6*RE')
    await page.mouse.wheel({deltaY:875})
    await page.waitForFunction('currentScale()==="pair"&&path.visible&&zoomGoal===null')
-   const ok=await page.evaluate(()=>bodyNames.moonMark.visible&&bodyNames.earthMark.visible&&
+   const ok=await page.evaluate(()=>bodyNames.moonTag.visible&&bodyNames.earthTag.visible&&
     orbitPose.center===0&&camera.section===2&&beforeZoom===JSON.stringify([layers,motion]))
    if(!ok)throw Error('Moon framing or settings after camera '+focus)
    // Just past the trigger. End the gesture here, before the solar distance.
@@ -93,7 +93,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    zoomBy(4);settle()
    zoomBy(Math.exp(-1.12)/camera.zoom);settle()
    layers.markers=false;renderWorld(0)
-   check(!path.visible&&!bodyNames.moonMark.visible&&!bodyNames.earthMark.visible,'marks hidden')
+   check(!path.visible&&!bodyNames.moonTag.visible&&!bodyNames.earthTag.visible,'marks hidden')
    layers.markers=layers.axis=true;renderWorld(0)
    check(path.visible&&orbitCalendar.root.visible,'independent axis')
    r.render(scene,cam)

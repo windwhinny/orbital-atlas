@@ -8,7 +8,8 @@ import {advanceZoom,atLargeScale,isOrbitCamera,updateOverview,zoomBy,zoomTravel}
 import {glide} from '../input/desktop.js'
 import {dead,pointers} from '../input/xr.js'
 import {indicators,syncLayers} from '../layers/environment.js'
-import {northArrow,targets} from '../layers/guides.js'
+import {H,W} from '../ui/layout.js'
+import {northArrow,bodyNames} from '../layers/guides.js'
 import {positionBodies} from '../rendering/bodies.js'
 import {director} from './directors.js'
 import {corona,lunar,ready} from './entities.js'
@@ -25,7 +26,7 @@ function renderWorld(dt){
  const {focus,view,lens,section}=camera
  const here=onMoon()||departingBody(zoomTravel())==='moon',looking=!here&&section===2&&focus===2
  if((!here||isOrbitCamera()&&zoomTravel()>.24)&&lunarFov&&!flight?.toEarth){resetLunarFov()}
- U.mag.value=magnify.value=1;targets.forEach(x=>x.visible=false)
+ U.mag.value=magnify.value=1
  frame.visible=!looking||!!view||lens===1
  lunar.visible=ready&&section!==0
  northArrow.visible=glow.visible=corona.visible=false
@@ -43,10 +44,11 @@ function renderWorld(dt){
  else orbitObserver()
  applyCraftCamera()
  animateCamera(dt)
+ bodyNames.begin(W,H,cam.fov)
  positionBodies(looking)
  syncVehicle()
  updateOverview()
- syncLayers(dt);indicators()
+ syncLayers(dt);bodyNames.finish();indicators()
  if(here&&focus===2&&!flight){
   const next=earthLitPercent()
   if(next!==lastEarthLit)invalidate()

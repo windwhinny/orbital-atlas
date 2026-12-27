@@ -104,10 +104,10 @@ const {pathToFileURL}=require('url'),path=require('path')
     const p=v.clone().project(cam)
     return bodyTarget(W*(1+p.x)/2,H*(1-p.y)/2)?.body
    }
-   check(at(sp.position)==='station','station picking')
+   check(at(stationPosition)==='station','station picking')
    check(sats.some(({a,index})=>at(a.getWorldPosition(new V()))===list[index+1].id),'satellite picking')
    motion.orbitTime=-2.5;renderWorld(0)
-   check(!bodyNames.stationTag.visible&&at(sp.position)!=='station','occlusion')
+   check(!bodyNames.stationTag.visible&&at(stationPosition)!=='station','occlusion')
    return {checks,calls}
   })
   if(errors.length)throw Error(errors.join('\n'))

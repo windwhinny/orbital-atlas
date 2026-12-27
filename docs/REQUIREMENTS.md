@@ -39,6 +39,7 @@
 | UI-012 | 0.12.1 | 生效 | 暂时撤下所有页面的场景选择，优先打磨基础控制 | 不创建场景面板及其命中区。保留场景数据、执行逻辑和讲解供后续完善 | ui/layout、controls、moon | check-state、check-teaching、check-moon |
 | UI-013 | 0.12.1 | 生效 | 缩放轴仅作内部概念 | 移除档位栏和命中区，保留 CORE-008、CORE-011 的缩放路径、平滑过渡和面包屑 | ui/controls、camera/zoom | check-axis、check-zoom、check-vehicles |
 | UI-014 | 0.12.2 | 生效 | 面包屑和选择菜单都体现宇宙树层级 | 末项展开分层菜单，同属地球的对象同级显示。点击地球返回，缩放不改关注点 | ui/navigation | check-axis、check-vehicles |
+| UI-015 | 0.12.3 | 生效 | 小天体统一使用首张参考图的近白四段弧和下方名称 | 统一默认、望月、地月、地日和远景定位，禁止场景单独绘制彩色整圈。保留真实球体、遮挡、标记开关与命中 | rendering/style、layers/body-names | check-markers、check-axis、check-months、截图 |
 
 ## SCENE · 教学与天体拓展
 

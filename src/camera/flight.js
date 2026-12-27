@@ -3,10 +3,9 @@ import {setFov} from './moon.js'
 import {cancelZoom,isOrbitCamera} from './zoom.js'
 import {stopInertia} from '../input/inertia.js'
 import {otherBodyVisible} from '../rendering/visibility.js'
-import {sp} from '../layers/guides.js'
 import {lunar,moon,ready} from '../runtime/entities.js'
 import {RE,RM,T,U,axis,ball,cam,frame,magnify,mesh,rad,scene,world} from '../runtime/setup.js'
-import {camera,layers} from '../runtime/state.js'
+import {camera} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 
 function pose(){
@@ -97,7 +96,6 @@ function animateCamera(dt){
    .multiply(scratchRotation.copy(axis.quaternion).invert())
  }
  if(focus===2)U.horizonLight.value*=k
- if(layers.satellites&&focus===0)sp.visible=false
 }
 
 let flight=null

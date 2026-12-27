@@ -1,7 +1,8 @@
 import {bodies,eX,eY,eZ,normalEcl,observer,orbitBasis,orbitObserver,scratchRotation} from './astronomy.js'
 import {baseDistance,stops,zoomDistance} from './ranges.js'
 import {moonDistance,solarEnd,solarStart} from './zoom.js'
-import {coords,locators,mark,northArrow,sp} from '../layers/guides.js'
+import {otherBodyVisible} from '../rendering/visibility.js'
+import {bodyNames,satelliteTags,coords,locators,northArrow,stationPosition} from '../layers/guides.js'
 import {calendar} from '../motion/calendar.js'
 import {haze,rail,sats,station,sunBall,track} from '../runtime/entities.js'
 import {AU,D,R0,RE,T,V,axis,frame,pi,world} from '../runtime/setup.js'
@@ -22,7 +23,7 @@ function space(){
  station.position.set(R0/RE*Math.cos(q),0,R0/RE*Math.sin(q));station.rotation.y=-q
 
 }
-function updateSatellites(){
+function updateSatellites(hover){
  for(const {a,R,offset,index} of sats){
   const f=offset+motion.satellites[index].angle
   a.position.set(R*Math.cos(f),0,R*Math.sin(f));a.rotation.y=-f
@@ -31,15 +32,19 @@ function updateSatellites(){
  if(!layers.markers)return
  frame.updateMatrixWorld(true)
  if(camera.focus===0){
-  const p=station.getWorldPosition(satPosition)
-  mark(sp,p)
-  if(sp.visible&&p.dot(frame.position)>0){
-   const t=frame.position.dot(p)/p.lengthSq()
-   if(t<1&&frame.position.lengthSq()-t*t*p.lengthSq()<RE*RE)sp.visible=false
-  }
+  const p=station.getWorldPosition(stationPosition)
+  if(otherBodyVisible(p,0,frame.position,RE))bodyNames.add(bodyNames.stationTag,p)
  }
  const p=satPosition
  for(let i=0;i<sats.length;i++)sats[i].a.getWorldPosition(p).toArray(coords,i*3)
+ // The orbit layer is dense. Only the pointed-at satellite expands its label.
+ if(hover.startsWith('go-sat-')&&camera.focus===0){
+  const index=Number(hover.slice(7))-1
+  if(satelliteTags[index]){
+   p.fromArray(coords,index*3)
+   if(otherBodyVisible(p,0,frame.position,RE))bodyNames.add(satelliteTags[index],p)
+  }
+ }
  locators.geometry.attributes.position.needsUpdate=true
 }
 const orbitPose={

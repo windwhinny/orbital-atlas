@@ -1,28 +1,14 @@
 import {planets,eccentricAnomaly} from '../motion/planets.mjs'
-import {inkMap,typography,mapText} from '../rendering/style.mjs'
-export function createOuterSpace({T,scene,AU}){
+import {inkMap} from '../rendering/style.mjs'
+export function createOuterSpace({T,scene,AU,bodyNames}){
  const rad=Math.PI/180,V=T.Vector3
- function sprite(text,color){
-  const c=document.createElement('canvas')
-  c.width=256;c.height=96
-  const g=c.getContext('2d')
-  g.scale(3,3);g.shadowColor='#030716';g.shadowBlur=8
-  if(text){
-   mapText(g,text,42.67,16,inkMap.text,typography.minor)
-  }else{
-   const grad=g.createRadialGradient(42.67,16,0,42.67,16,15)
-   grad.addColorStop(0,'#ffffff');grad.addColorStop(.17,color);grad.addColorStop(.22,color+'70');grad.addColorStop(1,color+'00')
-   g.fillStyle=grad;g.fillRect(0,0,86,32)
-  }
-  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
-  const o=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,depthWrite:false}))
-  o.renderOrder=10;scene.add(o);o.visible=false
-  return o
+ function pointOfInterest(name){
+  return {name,mark:bodyNames.register(name),pos:new V()}
  }
  const z=new V(0,0,1),x=new V(1,0,0),rot=new T.Quaternion()
  const system=new T.Group();system.visible=false;system.scale.setScalar(AU);scene.add(system)
- const objects=planets.map(([name,color,a,e,inc,L,peri,node])=>{
-  const body={name,mark:sprite('',color),label:sprite(name,color),pos:new V(),x:0,y:0}
+ const objects=planets.map(([name,,a,e,inc,L,peri,node])=>{
+  const body=pointOfInterest(name)
   if(!a)return body
   const q=new T.Quaternion().setFromAxisAngle(z,node*rad)
    .multiply(rot.setFromAxisAngle(x,inc*rad)).multiply(rot.setFromAxisAngle(z,(peri-node)*rad))
@@ -36,42 +22,7 @@ export function createOuterSpace({T,scene,AU}){
   }
   return body
  })
- const home={name:'太阳系',mark:sprite('','#fce1a6'),label:sprite('太阳系','#ffebbe'),pos:new V()}
- const core={name:'银心',mark:sprite('','#ffdbb5'),label:sprite('银心','#ffeed8'),pos:new V()}
- const labels=[...objects,home,core],used=[]
- const paths=[[0,-23],[0,24],[41,0],[-41,0],[36,-24],[-36,24],[36,24],[-36,-24],[0,-48],[0,48]]
- for(const r of [56,84,112])for(let i=0;i<12;i++)paths.push([r*Math.cos(i*Math.PI/6),r*Math.sin(i*Math.PI/6)])
- const leaders=new T.BufferGeometry(),ends=new T.BufferAttribute(new Float32Array(11*6),3)
- leaders.setAttribute('position',ends)
- const lines=new T.LineSegments(leaders,new T.LineBasicMaterial({color:inkMap.grid,transparent:true,opacity:.45,depthWrite:false,depthTest:false}))
- lines.visible=false;lines.frustumCulled=false;lines.renderOrder=9;scene.add(lines)
- let links=0
- let focal=1
- function show(o,alpha,W,H,size=1){
-  if(alpha<.005||o.pos.z>=0)return
-  const px=-o.pos.z/focal
-  const sx=W*.5+o.pos.x/px,sy=H*.5-o.pos.y/px
-  if(sx<18||sy<80||sx>W-18||sy>H-75)return
-  const {mark,label}=o
-  mark.visible=true;mark.material.opacity=alpha;mark.position.copy(o.pos)
-  mark.scale.set(85.33*px*size,32*px*size,1)
-  o.x=sx;o.y=sy
-  for(const [dx,dy] of paths){
-   if(o===core&&Math.hypot(dx,dy)<70)continue
-   const tx=sx+dx,ty=sy+dy
-   if(tx<35||ty<95||tx>W-35||ty>H-103)continue
-   if(used.some(a=>Math.abs(tx-a.tx)<53&&Math.abs(ty-a.ty)<21||Math.abs(tx-a.x)<27&&Math.abs(ty-a.y)<14))continue
-   label.visible=true;label.material.opacity=alpha
-   label.position.copy(o.pos);label.position.x+=dx*px;label.position.y-=dy*px
-   label.scale.set(85.33*px,32*px,1)
-   if(Math.hypot(dx,dy)>32){
-    ends.setXYZ(links++,o.pos.x,o.pos.y,o.pos.z)
-    const u=1-16/Math.hypot(dx,dy)
-    ends.setXYZ(links++,o.pos.x+dx*px*u,o.pos.y-dy*px*u,o.pos.z)
-   }
-   o.tx=tx;o.ty=ty;used.push(o);break
-  }
- }
+ const home=pointOfInterest('太阳系'),core=pointOfInterest('银心')
  const galacticDisk=createDisk()
  // One disk radius represents 50,000 light years. Use local units rather
  // than sending galactic kilometre coordinates to the GPU.
@@ -114,14 +65,12 @@ export function createOuterSpace({T,scene,AU}){
   return disk
  }
  const galPose=new T.Euler(),offset=new V(),north=new V(0,0,1)
- function update({s,stops,frame,sun,observer,longitude,day,yaw,pitch,W,H,fov,markers}){
+ function update({s,stops,frame,sun,observer,longitude,day,yaw,pitch,H,markers}){
   const smooth=T.MathUtils.smootherstep
   const galaxy=smooth(s,stops.system.stop,stops.galaxy.stop)
   const fade=smooth(s,stops.system.stop+.04,stops.galaxy.stop-.32)
   const alpha=smooth(s,stops.year.stop,stops.system.enter)*(1-fade)
   system.visible=alpha>0;galacticDisk.visible=galaxy>0
-  for(const o of labels)o.label.visible=o.mark.visible=false
-  links=0;used.length=0;focal=H*.5/Math.tan(fov*Math.PI/360)
   if(system.visible){
    system.position.copy(sun.position)
    system.quaternion.copy(observer).multiply(rot.setFromAxisAngle(north,-longitude))
@@ -130,7 +79,7 @@ export function createOuterSpace({T,scene,AU}){
     if(o.name==='太阳')o.pos.copy(sun.position)
     else if(o.name==='地球')o.pos.copy(frame.position)
     else o.move(day)
-    if(markers)show(o,alpha*smooth(s,stops.year.stop+.27,stops.system.enter),W,H,o.name==='太阳'?1.85:1)
+    if(markers&&s>=stops.system.enter)bodyNames.add(o.mark,o.pos,0,alpha)
    }
   }
   if(galacticDisk.visible){
@@ -142,10 +91,8 @@ export function createOuterSpace({T,scene,AU}){
    disk.material.uniforms.alpha.value=fade
    disk.material.uniforms.size.value=2.95e8*H/900
    home.pos.copy(disk.position).add(offset);core.pos.copy(disk.position)
-   if(markers){show(home,fade,W,H,1.4);show(core,fade,W,H)}
+   if(markers){bodyNames.add(home.mark,home.pos,0,fade);bodyNames.add(core.mark,core.pos,0,fade)}
   }
-  lines.visible=links>0
-  if(links){lines.material.opacity=.42*Math.max(alpha,fade);leaders.setDrawRange(0,links);ends.needsUpdate=true}
   return fade
  }
  return {update,objects,system,galacticDisk,home}

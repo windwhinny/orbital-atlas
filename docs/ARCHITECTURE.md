@@ -1,4 +1,4 @@
-# 架构与决策 · 星野 0.12.2
+# 架构与决策 · 星野 0.12.3
 
 [产品规则](PRODUCT.md) · [需求演化](REQUIREMENTS.md) · [视觉规范](../UI.md) · [性能规范](PERFORMANCE.md) · [开发说明](../DEVELOPMENT.md)
 
@@ -80,3 +80,12 @@ build.mjs 从 main.js 构建显式 ES 模块依赖图，虚拟入口 atlas:scene
 ### A05　文件与 HTTP 影像来源 · TECH-005
 
 标准 Chrome 禁止 WebGL 把相邻 file 文件当作同源影像。runtime/textures.js 在文件模式共享一份构建时生成的本地影像包。单文件版直接内嵌，目录版由经典脚本加载 offline/textures.js。HTTP 与头显回环服务仍按文件名加载原图。两种路径共用 TextureLoader、材质和按需解码逻辑。缺少影像时界面显示失败的文件或缺包原因。
+
+## 天体标记管线 · UI-015
+
+新目标初始化时调用 `bodyNames.register(name)`，保存句柄。样式来自 `rendering/style.mjs`，投影和批绘来自 `layers/body-names.mjs`。场景不另建定位纹理、精灵或描边材质。
+
+1. 相机动画完成后，帧循环调用 `begin(W,H,cam.fov)` 清空上一帧可见集。
+2. 天体、轨道器与远景模块根据图层、遮挡、镜头范围调用 `add(tag,position,radius,alpha,text)`。传入观察坐标和同单位的物理半径。组件裁掉背后和屏外目标。
+3. `finish()` 合并重叠弧线、放置名称、提交四边形批次，必要时追加引线。定位图集包含弧线、定位点及 62 个名称槽，按需复用空闲槽。跨场景可注册更多名称，同帧只接收前 62 个可见目标，密集目标优先在上游按可见性和悬停筛选。
+4. `input/picking.js` 用 `hit(tag,x,y)` 检查最终名称位置。本体命中沿用真实投影、前景遮挡和可选实体判断。月份由日历单独管理。

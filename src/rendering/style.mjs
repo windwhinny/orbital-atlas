@@ -27,3 +27,21 @@ export function guideMaterial(T,role,{depthTest=true,opacity,scale=1}={}){
   opacity:opacity??(role==='grid'?inkMap.gridOpacity:inkMap.axisOpacity)}
  return role==='normal'?new T.LineDashedMaterial({...opts,dashSize:inkMap.normalDash*scale,gapSize:inkMap.normalGap*scale}):new T.LineBasicMaterial(opts)
 }
+
+// Small-body locators share the original Moon silhouette at every scale.
+export const locatorStyle=Object.freeze({radius:14,halfArc:.43,stroke:1.2,caption:33})
+export function paintLocator(g){
+ const {radius,halfArc,stroke}=locatorStyle
+ g.save()
+ g.shadowColor=inkMap.shadow;g.shadowBlur=6
+ g.beginPath()
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2
+  g.moveTo(radius*Math.cos(a-halfArc),radius*Math.sin(a-halfArc))
+  g.arc(0,0,radius,a-halfArc,a+halfArc)
+ }
+ // The fine dark keyline keeps the white dashes visible over the solar halo.
+ g.strokeStyle=inkMap.outline;g.lineWidth=stroke+1.6;g.stroke()
+ g.strokeStyle=inkMap.text;g.lineWidth=stroke;g.stroke()
+ g.restore()
+}

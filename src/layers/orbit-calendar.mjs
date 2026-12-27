@@ -58,47 +58,39 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
  band.renderOrder=12;scale.add(band)
  const spoke=lines(scale,[new V(0,0,.055),new V(0,0,.96)],inkMap.orbit,.76,true)
 
- // One immutable glyph atlas and one quad batch for all labels and the Earth locator.
- const tileW=72,tileH=38,cols=4,rows=13
+ // One immutable glyph atlas and one quad batch for month labels.
+ const tileW=72,tileH=38,cols=4,rows=12
  const atlas=document.createElement('canvas')
  atlas.width=tileW*cols*3;atlas.height=tileH*rows*3
  const g=atlas.getContext('2d')
  g.scale(3,3);g.textAlign='center';g.textBaseline='middle'
- for(let i=0;i<52;i++){
-  if(i===27)continue
+ for(let i=0;i<48;i++){
   g.save();g.translate((i%cols+.5)*tileW,(Math.floor(i/cols)+.5)*tileH)
-  if(i===26){
-   const glow=g.createRadialGradient(0,0,2,0,0,18)
-   glow.addColorStop(0,'#c9f5ff');glow.addColorStop(.27,'#41b7f4bb');glow.addColorStop(1,'#328aca00')
-   g.fillStyle=glow;g.fillRect(-18,-18,36,36)
-   g.beginPath();g.arc(0,0,4.5,0,Math.PI*2);g.fillStyle='#e6faff';g.fill()
-  }else{
-   const active=i>=12&&i<24,hot=i>=28&&i<40
-   const str=i===24?'太阳':i===25?'地球':i>=40?'往'+(i-39)+'月':((hot?i-28:i)%12+1)+'月'
-   g.font=i>=40?'500 15px system-ui,sans-serif':(active||i>=24?'650 ':'500 ')+'17px system-ui,sans-serif'
-   if(active||hot){
-    g.beginPath()
-    if(g.roundRect)g.roundRect(-27,-14,54,28,14)
-    else g.rect(-27,-14,54,28)
-    g.fillStyle=active?'#aad8f5':'#c2dcf4';g.fill()
-    g.fillStyle='#10293d'
-    g.fillText(str,0,0)
-   }else mapText(g,str,0,0,i>=24&&i<=25?inkMap.text:inkMap.accent,i>=40?typography.minor:typography.label)
-  }
+  const active=i>=12&&i<24,hot=i>=24&&i<36
+  const str=i>=36?'往'+(i-35)+'月':((hot?i-24:i)%12+1)+'月'
+  g.font=i>=36?'500 15px system-ui,sans-serif':(active||i>=24?'650 ':'500 ')+'17px system-ui,sans-serif'
+  if(active||hot){
+   g.beginPath()
+   if(g.roundRect)g.roundRect(-27,-14,54,28,14)
+   else g.rect(-27,-14,54,28)
+   g.fillStyle=active?'#aad8f5':'#c2dcf4';g.fill()
+   g.fillStyle='#10293d'
+   g.fillText(str,0,0)
+  }else mapText(g,str,0,0,inkMap.accent,i>=36?typography.minor:typography.label)
   g.restore()
  }
  const map=new T.CanvasTexture(atlas)
  map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter
  const geo=new T.BufferGeometry(),indices=[]
- const xyz=new T.BufferAttribute(new Float32Array(15*12),3).setUsage(T.DynamicDrawUsage)
- const uv=new T.BufferAttribute(new Float32Array(15*8),2)
- for(let i=0;i<60;i+=4)indices.push(i,i+1,i+2,i+2,i+1,i+3)
+ const xyz=new T.BufferAttribute(new Float32Array(12*12),3).setUsage(T.DynamicDrawUsage)
+ const uv=new T.BufferAttribute(new Float32Array(12*8),2)
+ for(let i=0;i<48;i+=4)indices.push(i,i+1,i+2,i+2,i+1,i+3)
  geo.setAttribute('position',xyz);geo.setAttribute('uv',uv);geo.setIndex(indices)
  const labels=new T.Mesh(geo,new T.MeshBasicMaterial({map,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide}))
  labels.frustumCulled=false;labels.renderOrder=16;root.add(labels)
  const links=lines(root,Array.from({length:24},()=>new V()),0xb5d5fa,.51)
  const ends=links.geometry.attributes.position
- const slots=Array.from({length:15},()=>({x:0,y:0,z:0}))
+ const slots=Array.from({length:12},()=>({x:0,y:0,z:0}))
  function glyph(index,tile){
   for(let j=0;j<4;j++){
    const u=(tile%cols+(j&1))/cols,v=(Math.floor(tile/cols)+(j>>1))/rows
@@ -117,7 +109,6 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
   placements.push({pad,shift,cost:pad+Math.abs(shift)*1.2})
  }
  placements.sort((a,b)=>a.cost-b.cost)
- const earthPositions=[0,.88,-.88,1.57,-1.57,2.33,-2.33,Math.PI]
  let lastHover=-1
  const cache={width:0,height:0,longitude:NaN,pose:new T.Quaternion(),origin:new V()}
  let focal=1,active=-1
@@ -147,7 +138,6 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
   if(change){
    lastHover=hot;active=month
    geom.setDrawRange(month*steps*6,steps*6)
-   glyph(12,24);glyph(13,25);glyph(14,26)
   }
   const box=card?.h||0
   if(!change&&root.visible&&cache.longitude===longitude&&cache.height===height&&cache.width===width&&
@@ -182,13 +172,11 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
   // Near edge-on, separate the near and far sides using their depth.
   const sun=path.position,sx=focal*sun.x/(-sun.z||1),sy=focal*sun.y/(-sun.z||1)
   project(frame.position,earth)
-  for(let i=0;i<15;i++){
+  for(let i=0;i<12;i++){
    slots[i].z=0
    for(let j=0;j<4;j++)xyz.setXYZ(i*4+j,0,0,-1)
-   if(i<12){
-    ends.setXYZ(2*i,0,0,-1);ends.setXYZ(2*i+1,0,0,-1)
-    glyph(i,i===active?i+12:hot===i?i+28:i)
-   }
+   ends.setXYZ(2*i,0,0,-1);ends.setXYZ(2*i+1,0,0,-1)
+   glyph(i,i===active?i+12:hot===i?i+24:i)
   }
   uv.needsUpdate=true
   const showSun=far>=.5&&sun.z<0&&Math.abs(sx)<width/2-55&&sy<height/2-100&&sy>bottom
@@ -198,7 +186,8 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
   const top=height/2-94
   function crowded(x,y,end){
    if(Math.abs(x)>width*.5-222||y<bottom||y>top)return true
-   if(showSun&&Math.abs(x-sx)<48&&Math.abs(y-sy-29)<29)return true
+   if(showSun&&Math.abs(x-sx)<48&&Math.abs(y-sy+14)<43)return true
+   if(depth>=55*RE&&Math.abs(x-earth.x)<48&&Math.abs(y-earth.y+14)<43)return true
    if(box&&Math.abs(x+width/2-card.x-card.w/2)<card.w/2+31&&Math.abs(height/2-y-card.y-card.h/2)<card.h/2+20)return true
    return conflict(x,y,end)
   }
@@ -267,7 +256,7 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
      .addScaledVector(radial,-2*AU*Math.sin(angle/2)**2)
     if(p.z>=0)continue
     const x=p.x*focal/-p.z,y=p.y*focal/-p.z
-    if(sign&&hot!==i)glyph(i,40+i)
+    if(sign&&hot!==i)glyph(i,36+i)
     const push=sign*Math.max(0,122-Math.hypot(x-earth.x,y-earth.y))
     for(const offset of [1,-1,1.95,-1.95,2.95,-2.95]){
      const cx=x+dx*push-dy*offset*43,cy=y+dy*push+dx*offset*34
@@ -281,17 +270,6 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
    }
   }
   ends.needsUpdate=true
-  if(showSun)place(12,sx,sy+29,sun.z)
-  if(depth>=55*RE){
-   place(14,earth.x,earth.y,earth.z)
-   const angle=Math.PI+far*Math.atan2(earth.y-sy,earth.x-sx)
-   for(const a of earthPositions){
-    const x=earth.x+Math.cos(angle+a)*46,y=earth.y+Math.sin(angle+a)*34
-    if(crowded(x,y,12))continue
-    place(13,x,y,earth.z)
-    break
-   }
-  }
   xyz.needsUpdate=true
  }
  return {root,scale,band,spoke,slots,anchors,boundaries,update,pick,get active(){return active}}

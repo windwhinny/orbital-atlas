@@ -1,12 +1,11 @@
 import {fleet} from '../features/orbit/fleet.mjs'
-import {coords,sp,locators} from '../layers/guides.js'
+import {bodyNames,satelliteTags,coords,stationPosition,locators} from '../layers/guides.js'
 import {closeCraft} from '../camera/vehicle.js'
 import {otherBodyVisible} from '../rendering/visibility.js'
 import {flight} from '../camera/flight.js'
 import {orbitPose} from '../camera/orbit.js'
 import {atLargeScale,currentScale,zoomTravel} from '../camera/zoom.js'
-import {orbitCalendar,outerSpace} from '../layers/environment.js'
-import {bodyNames} from '../layers/guides.js'
+import {outerSpace} from '../layers/environment.js'
 import {moon,ready,sunBall} from '../runtime/entities.js'
 import {D,RE,RM,RS,U,V,cam,frame,magnify,r,rad} from '../runtime/setup.js'
 import {camera} from '../runtime/state.js'
@@ -24,11 +23,12 @@ function pickCraft(x,y,focal){
  let distance=Infinity,hit
  for(let i=0;i<craftTargets.length;i++){
   if(i===0&&!bodyNames.stationTag.visible)continue
-  const p=i===0?sp.position:sample.fromArray(coords,(i-1)*3)
+  const p=i===0?stationPosition:sample.fromArray(coords,(i-1)*3)
   if(p.z>=0||!otherBodyVisible(p,0,frame.position,RE))continue
   const dx=x-W/2+focal*p.x/p.z,dy=y-H/2-focal*p.y/p.z
-  const d=i===0&&Math.abs(dx)<24&&Math.abs(dy-33)<15?0:dx*dx+dy*dy
-  if(d<distance&&d<(i===0?20**2:12**2)){hit=craftTargets[i];distance=d}
+  const tag=i===0?bodyNames.stationTag:satelliteTags[i-1]
+  const d=bodyNames.hit(tag,x,y)?0:dx*dx+dy*dy
+  if(d<distance&&d<(tag.visible?20**2:12**2)){hit=craftTargets[i];distance=d}
  }
  return hit
 }
@@ -38,14 +38,14 @@ function bodyTarget(x,y){
  if(atLargeScale()&&outerSpace?.system.visible){
   for(const [i,target] of [[0,sunTarget],[1,earthTarget]]){
    const o=outerSpace.objects[i]
-   if(o.label.visible&&Math.abs(o.tx-x)<21&&Math.abs(o.ty-y)<12)return target
+   if(bodyNames.hit(o.mark,x,y))return target
   }
  }
  const focal=H*.5/Math.tan(cam.fov*rad*.5)
  const vehicle=pickCraft(x,y,focal)
  if(vehicle)return vehicle
  let best,score=Infinity
- function test(target,obj,R,tag,dy=33){
+ function test(target,obj,R,tag){
   if(!obj.visible||obj.position.z>=0)return
   if(target.body===camera.body&&zoomTravel()<.65)return
   if(target===moonTarget&&orbitPose.depth>15*D)return
@@ -57,18 +57,12 @@ function bodyTarget(x,y){
   const radius=Math.max(18,R*scale)
   if(cx+radius<0||cx-radius>W||cy+radius<0||cy-radius>H)return
   let distance=Math.hypot(x-cx,y-cy)
-  if(tag&&Math.abs(x-cx)<26&&Math.abs(y-cy-(dy??R*scale+19))<16)distance=0
+  if(bodyNames.hit(tag,x,y))distance=0
   if(distance<=radius&&distance<score){best=target;score=distance}
  }
- test(moonTarget,moon,RM,bodyNames.moonTag.visible||bodyNames.moonMark.visible)
- test(earthTarget,frame,RE,bodyNames.earthTag.visible||bodyNames.earthMark.visible,bodyNames.earthTag.visible?null:33)
- test(sunTarget,sunBall,RS,bodyNames.sunTag.visible)
- if(!best&&orbitCalendar?.root.visible){
-  for(const i of [12,13]){
-   const a=orbitCalendar.slots[i]
-   if(a.z<0&&Math.abs(x-W*.5-a.x)<23&&Math.abs(y-H*.5+a.y)<13)return i===12?sunTarget:earthTarget
-  }
- }
+ test(moonTarget,moon,RM,bodyNames.moonTag)
+ test(earthTarget,frame,RE,bodyNames.earthTag)
+ test(sunTarget,sunBall,RS,bodyNames.sunTag)
  return best
 }
 

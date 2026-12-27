@@ -6,7 +6,7 @@ import {stops} from '../camera/ranges.js'
 import {atLargeScale,markersOn,zoomTravel} from '../camera/zoom.js'
 import {earthPlaces} from '../features/earth/places.mjs'
 import {moonPlaces} from '../features/moon/places.mjs'
-import {bodyNames,sp,beam,directRing,ecliptic,latBand,lines,locators,polar} from './guides.js'
+import {bodyNames,beam,directRing,ecliptic,latBand,lines,locators,polar} from './guides.js'
 import {createOrbitCalendar} from './orbit-calendar.mjs'
 import {createOuterSpace} from './outer-space.mjs'
 import {createWind} from './wind.mjs'
@@ -41,7 +41,7 @@ magnetic.add(new T.LineSegments(fieldGeo,new T.LineBasicMaterial({color:0x65ffe1
 const windGPU=createWind({T,frame}),wind=windGPU.node
 let orbitCalendar,lunarSites,geography,outerSpace,preparingSpace=false
 function prepareOuterSpace(){
- if(!outerSpace)outerSpace=createOuterSpace({T,scene,AU})
+ if(!outerSpace)outerSpace=createOuterSpace({T,scene,AU,bodyNames})
 }
 function syncLayers(dt){
  const {focus,section}=camera
@@ -77,10 +77,7 @@ function syncLayers(dt){
  const rays=layers.rays&&!here&&s<stops.year.stop+.29&&(surface||orbital||section===2&&camera.view!==0)
  magnetic.visible=surface&&layers.field;wind.visible=surface&&layers.wind
  orbit.visible=surface&&layers.satellites;locators.visible=orbit.visible&&layers.markers&&depth<60*RE
- if(orbit.visible&&depth<60*RE)updateSatellites()
- const tag=locators.visible&&camera.focus===0&&sp.visible
- bodyNames.update(bodyNames.stationTag,sp.position,tag)
- if(tag)sp.visible=false
+ if(orbit.visible&&depth<60*RE)updateSatellites(hover)
  beam.sync(observer,sunBall.position,dt,rays,longitude,wind.visible)
  if(wind.visible){
   wind.quaternion.copy(beam.node.quaternion)
@@ -94,7 +91,7 @@ function syncLayers(dt){
  if(s>stops.year.stop&&!outerSpace)prepareOuterSpace()
  if(outerSpace&&(s>stops.year.stop||outerSpace.system.visible||outerSpace.galacticDisk.visible)){
   const fade=outerSpace.update({s,stops,frame,sun:sunBall,observer,longitude,day:motion.day,
-   yaw:camera.yaw,pitch:camera.pitch,W,H,fov:cam.fov,markers:markersOn()||camera.body==='sun'})
+   yaw:camera.yaw,pitch:camera.pitch,H,markers:markersOn()||camera.body==='sun'})
   sky.material.color.setHex(0x838ca5).multiplyScalar(1-.97*fade)
   starfield.material.opacity=.6-.54*fade
   if(fade>=1)frame.visible=lunar.visible=false
