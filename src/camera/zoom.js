@@ -45,7 +45,7 @@ function queueZoom(factor){
  const start=zoomGoal??camera.zoom
  const limit=stops[camera.body].maxZoom??zoomTree.zoom(zoomTree.path(camera.body)[0])
  let goal=T.MathUtils.clamp(start*factor,outerZoom,limit)
- if(stops[camera.body].stop!==undefined){
+ if(stops[camera.body].stop!==undefined&&!stops[camera.body].system){
   if(factor<1&&start>=enterSolar&&goal<=enterSolar&&goal>yearZoom*.78)goal=yearZoom
   if(factor>1&&start<leaveSolar&&goal>=leaveSolar)goal=Math.max(goal,enterSolar)
  }

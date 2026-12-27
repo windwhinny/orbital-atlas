@@ -46,6 +46,7 @@
 | UI-016 | 0.13 | 生效 | 观察地面、箭体、高空、热量和内部燃料 | 四机位，三种材质与独立轨迹开关，关键节点可定位，顶部显示模拟读数。箭体涂装排版见 UI-018 | ui/launch、features/rocket | check-rocket 和实景录屏 |
 | UI-017 | 0.13.1 | 生效 | 飞近时保持小目标可辨认 | 继承 UI-015，标记开启时跟随选中航天器的轨道锚点，近处淡出，受地球遮挡时隐藏，不开启轨道图层 | camera/vehicle、layers/body-names | check-vehicles 的标记交接与关闭检查 |
 | UI-018 | 0.13.4 | 生效 | 火箭上的字被压扁 | 继承 UI-016。一级和二级按各自圆柱展开尺寸绘制，中文和编号保持比例，避开金属箍与色带 | features/rocket/hardware.mjs | check-rocket 两级正反面像素检查和近景核对 |
+| UI-019 | 0.14.0 | 生效 | 观察星环的形成与近景颗粒 | 配合 SCENE-014，五段可拖动时间轴、初期同步放大、四档速度。延续 UI-015，标记与焦点轨道独立 | ui/saturn、layers/saturn、features/saturn/detail | check-saturn 放大窗、拖动与拾取 |
 
 ## SCENE · 教学与天体拓展
 
@@ -58,12 +59,13 @@
 | SCENE-005 | 0.8 基线及 f46b236 | 生效 | 从地球解释月牙、日食、月食 | 普通月相由观察几何形成，进入地影另讲 | earth.phases、earth.solar、earth.lunar | check-celestial |
 | SCENE-006 | 08bf61c | 已取代 | 北京示例课与地表定位点 | UI-008 移除默认展示，保留可编程锚点 | annotation/anchors | check-teaching |
 | SCENE-007 | 0.11 展望 | 计划 | 太阳近景与教学 | 已可选中太阳，近景未开放 | 待定义太阳资料与图层 | 近景与原太阳轴兼容 |
-| SCENE-008 | 0.11 展望 | 计划 | 火星、木星、土星的独立观察与教学 | 现有远景定位点不等于可选实体 | 各自建需求和天体目录 | 各自缩放轴与资源预算 |
+| SCENE-008 | 0.11 展望 | 部分生效 | 火星、木星、土星的独立观察与教学 | 土星见 SCENE-014，火星、木星仍为远景标记 | 各自建需求和天体目录 | 各自缩放轴与资源预算 |
 | SCENE-009 | 初始方向 | 计划 | 黑洞及更深入的银河系教学 | 已有银河系示意全景，其他内容待定义 | 待研究模型 | 物理与教学边界评审 |
 | SCENE-010 | 0.12 | 生效 | 单选天宫或任一教学卫星，近看三舱与飞行构型 | 替代 SCENE-003 的俯瞰入口，保留地球卫星轨道教学场景。示意轨道与停靠配置 | features/orbit、earth.satellites | check-vehicles、截图 |
 | SCENE-011 | 0.12 展望 → 0.13 | 生效 | 火箭也作为地球子实体 | 复用 CORE-011。由预留扩展转为可选实体，分段任务见 SCENE-012、SCENE-013 | universe/catalog、features/rocket | check-rocket |
 | SCENE-012 | 0.13 | 部分生效 | 从发射场升空，分级，分别演示落海与入轨开舱放星 | 双路线由 SCENE-013 取代。原版保留两种结局，修正原先用第一、第二宇宙速度命名的误解。亚轨道落海，圆轨道入轨，第二宇宙速度为逃逸参考 | motion/launch、features/rocket | 轨迹、分离、燃料、热量、落点、绕行一周 |
 | SCENE-013 | 0.13.5 | 生效 | 按截图只保留第二个演示「入轨释放」 | 继承 SCENE-012 的分级与放星，移除亚轨道落海、路线选择和第一宇宙速度提示。第二宇宙速度只作逃逸参考 | motion/launch、features/rocket、ui/launch | check-rocket 六个时间节点、四档播放、重播和圆轨道闭合 |
+| SCENE-014 | 0.14.0 | 生效 | 土星昼夜、环上投影、卫星解体成环，聚焦第四级星环中的最大碎块 | 承接 SCENE-008。演化归运动控制，潮汐解体标为假说。沿用 TECH-008，近景跟随模拟冰块，交互见 UI-019 | motion/saturn、features/saturn、camera/saturn | check-saturn 成环时序、投影像素与跨尺度导航 |
 
 ## TECH · 工程与性能
 

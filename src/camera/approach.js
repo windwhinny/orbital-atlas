@@ -32,7 +32,7 @@ export function approachView(item,profile){
  if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
  if(!view.active)joining=null
  if(!profile)return null
- return sampleApproach(view,camera.zoom,item.stop,baseDistance,profile)
+ return sampleApproach(view,camera.zoom,item.stop,item.approach.base??baseDistance,profile)
 }
 export function orientApproach(goal){
  turnTo(goal,view.join,camera.body)

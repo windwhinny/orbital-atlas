@@ -11,11 +11,13 @@ const frosted=group(scene),panes=[],glassQuad=new T.PlaneGeometry(1,1)
 const envScene=new T.Scene(),envCamera=new T.PerspectiveCamera(48,1,.025,3e11)
 envScene.background=scene.background
 const backdrop=new T.WebGLRenderTarget(288,180,{minFilter:T.LinearFilter,magFilter:T.LinearFilter})
-const proxies=[sky,starfield,globe,haze,moon,sunBall].map(source=>{
+const proxies=[]
+export function glassProxy(source){
  const copy=source.isPoints?new T.Points(source.geometry,source.material):new T.Mesh(source.geometry,source.material)
  copy.matrixAutoUpdate=false;envScene.add(copy)
- return {source,copy}
-})
+ proxies.push({source,copy})
+}
+for(const source of [sky,starfield,globe,haze,moon,sunBall])glassProxy(source)
 const lightDir=new V(-1,0,0),panelEye=new V(),invFrame=new T.Quaternion(),invMat=new T.Matrix4()
 const glassCommon={
  backgroundMap:{value:backdrop.texture},illumination:{value:lightDir},eyeOffset:{value:panelEye},

@@ -1,3 +1,5 @@
+import {saturnPanels} from './saturn.js'
+import {formationEnd} from '../motion/saturn.mjs'
 import {launchPanels} from './launch.js'
 import {launchDuration,clamp01} from '../motion/launch.mjs'
 import {craftMotion,parentMotion} from './orbit.js'
@@ -25,6 +27,7 @@ function refresh(){
  ctx.clearRect(0,0,W,H)
  const menuStart=breadcrumb()
  if(atLargeScale())outerPanels()
+ else if(stops[camera.body].system==='saturn')saturnPanels()
  else if(stops[camera.body].launch)launchPanels()
  else if(stops[camera.body].model)craftMotion()
  else if(onMoon()){moonPanels();parentMotion(336)}
@@ -52,6 +55,10 @@ function layout(){
 }
 function seek(x){
  if(!slide)return
+ if(slide.rings){
+  Object.assign(motion.saturn,{elapsed:clamp01((x-slide.x)/slide.w)*formationEnd,playing:false,drift:0})
+  invalidate();return
+ }
  if(slide.launch){
   const m=motion.launch
   m.elapsed=clamp01((x-slide.x)/slide.w)*launchDuration

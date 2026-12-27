@@ -4,7 +4,7 @@ import {earthView,localMoonView} from '../camera/views.mjs'
 import {flyToScale,isOrbitCamera,zoomTravel} from '../camera/zoom.js'
 import {setCamera} from './commands.js'
 import {selectDirector} from './directors.js'
-import {requestRelief} from './entities.js'
+import {ready,requestRelief} from './entities.js'
 import {pi} from './setup.js'
 import {camera,motion} from './state.js'
 import {invalidateGlass} from '../ui/glass.js'
@@ -29,8 +29,24 @@ function selectBody(name){
   return true
  }
  if(closeCraft()){
-  flyToScale('earth',()=>selectBody(name))
+  flyToScale(stops[previous].parent,()=>selectBody(name))
   return true
+ }
+ const nextSystem=stops[name].system,priorSystem=stops[previous].system
+ // Transfer across planetary branches at their shared solar-system stop.
+ if(nextSystem!==priorSystem&&ready&&zoomTravel()<stops.system.stop-.001){
+  flyToScale('system',()=>selectBody(name));return true
+ }
+ if(nextSystem&&previous==='saturn'&&name==='rings'&&camera.zoom>1.75){
+  flyToScale('saturn',()=>selectBody(name));return true
+ }
+ if(nextSystem||priorSystem){
+  departure=null;setTab(-1)
+  if(nextSystem!==priorSystem&&!ready)Object.assign(camera,earthView,{zoom:1})
+  Object.assign(camera,earthView,{body:name})
+  if(name==='moon')requestRelief()
+  selectDirector(name);setHover('');invalidateGlass()
+  flyToScale(zoomTree.path(name)[0]);invalidate();return true
  }
  if(name==='moon')requestRelief()
  if(stops[name].approach||stops[previous].approach)setTab(-1)

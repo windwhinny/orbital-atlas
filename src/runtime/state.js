@@ -1,3 +1,4 @@
+import {ringState} from '../motion/saturn.mjs'
 import {satelliteClocks} from '../features/orbit/fleet.mjs'
 import {R0,tau} from '../motion/constants.mjs'
 
@@ -5,11 +6,12 @@ import {R0,tau} from '../motion/constants.mjs'
 // The selected lesson and expanded toolbar are UI hints, never simulation inputs.
 const camera={body:'earth',launchView:0,focus:0,view:0,lens:1,section:2,zoom:1,pitch:-.12,yaw:-2.00}
 const baseLayers={heat:false,satellites:false,axis:false,field:false,wind:false,rays:true,geography:true,heatKind:1,markers:true}
-const layers={...baseLayers,moonMarkers:true,launchMode:0,launchPath:true}
+const layers={...baseLayers,moonMarkers:true,ringLabels:true,ringGuide:false,launchMode:0,launchPath:true}
 // A shareable local teaching view. The ordinary startup preset stays unchanged.
 const preview=new URLSearchParams(location.search)
 if(preview.get('axis')==='1')layers.axis=true
 const motion={
+ saturn:ringState(),
  launch:{playing:false,elapsed:0,rate:1},
  spinning:true,spinSpeed:1,angle:-1.55,orbiting:false,orbitSpeed:1,day:0,
  lunarKind:4,phasePlayback:'step',phase:1,stage:1,auto:false,timer:0,lunarSpeed:1,

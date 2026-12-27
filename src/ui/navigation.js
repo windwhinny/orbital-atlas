@@ -11,7 +11,7 @@ import {W} from './layout.js'
 import {bodyMenu,hover,menuBounds,setBodyMenu} from './session.js'
 
 function breadcrumb(){
- if(camera.body==='rocket')glass(22,15,338,96,20)
+ if(camera.body==='rocket'||camera.body==='rings')glass(22,15,338,96,20)
  ctx.save()
  ctx.shadowColor='#010712ea';ctx.shadowBlur=5;ctx.shadowOffsetY=1
  const trail=zoomTree.breadcrumb(camera.body),section=trail.length-1

@@ -1,6 +1,7 @@
 import {bodyNames,satelliteTags} from '../layers/guides.js'
 import {footprint} from '../rendering/footprint.mjs'
 import {otherBodyVisible} from '../rendering/visibility.js'
+import {placeSaturn,prepareRings} from './saturn.js'
 import {prepareLaunch,placeLaunch} from './launch.js'
 import {approachView,orientApproach,placeApproach,markerReveal,markerOpacity} from './approach.js'
 import {stops} from './ranges.js'
@@ -20,8 +21,9 @@ export function applyCraftCamera(dt){
  const item=stops[camera.body],profile=item.approach
  const launch=profile?.kind==='launch'
  // Distant launch markers still need their physical anchor outside the near view.
- const view=approachView(item,launch?prepareLaunch(dt):profile)
- if(launch)placeLaunch(view)
+ const view=approachView(item,launch?prepareLaunch(dt):profile?.kind==='rings'?prepareRings(profile):profile)
+ if(item.system==='saturn')placeSaturn(view)
+ else if(launch)placeLaunch(view)
  else if(view?.active)placeVehicle(item,view)
 }
 function placeVehicle(item,view){

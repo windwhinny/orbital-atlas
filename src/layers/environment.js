@@ -52,7 +52,8 @@ function syncLayers(dt){
  if(showMaria&&!lunarSites)lunarSites=createSurfaceLabels({T,scene,radius:RM,entries:moonPlaces})
  if(lunarSites)lunarSites.update(showMaria,moon,W,H,cam.fov,145,avoid)
  const outer=atLargeScale()
- const surface=!closeCraft()&&!outer&&!here&&frame.visible&&section===2&&!camera.view
+ const saturn=stops[camera.body].system==='saturn'
+ const surface=!saturn&&!closeCraft()&&!outer&&!here&&frame.visible&&section===2&&!camera.view
  const localDetail=surface&&footprint.allows(frame.position,RE*1.24,3,U.mag.value)
  const showPlaces=localDetail&&layers.geography&&ready&&(!flight||flight.toEarth)
  if(showPlaces&&!geography)geography=createSurfaceLabels({T,scene,radius:RE,entries:earthPlaces})
@@ -66,7 +67,7 @@ function syncLayers(dt){
  directRing.visible=latBand.children[1].visible=latBand.children[2].visible=layers.heat
  polar.visible=latBand.children[4].visible=layers.axis&&focus===0
  const {depth,far,path}=orbitPose
- const orbital=depth>0&&s<stops.year.stop+.29&&frame.position.z<-RE
+ const orbital=!saturn&&depth>0&&s<stops.year.stop+.29&&frame.position.z<-RE
  if(orbital)syncOrbitPose(longitude)
  ecliptic.sync(!here&&layers.axis&&orbital,far,observer,frame,axis,longitude,layers.markers)
  if(orbital&&markersOn()&&(!here&&layers.axis||depth>15*D)){
@@ -76,7 +77,7 @@ function syncLayers(dt){
    axisLabels:!here&&layers.axis?ecliptic.tags:null,bottom:bottom-H/2,
    card:here&&!bodyMenu?null:avoid,hover})
  }else if(orbitCalendar)orbitCalendar.root.visible=false
- const rays=!closeCraft()&&layers.rays&&!here&&s<stops.year.stop+.29&&(surface||orbital||section===2&&camera.view!==0)
+ const rays=!saturn&&!closeCraft()&&layers.rays&&!here&&s<stops.year.stop+.29&&(surface||orbital||section===2&&camera.view!==0)
  magnetic.visible=localDetail&&layers.field;wind.visible=localDetail&&layers.wind
  orbit.visible=localDetail&&layers.satellites;locators.visible=orbit.visible&&layers.markers&&depth<60*RE
  if(orbit.visible&&depth<60*RE)updateSatellites(hover)

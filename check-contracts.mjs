@@ -41,7 +41,13 @@ for(const id of ['earth','moon','sun']){
  assert.deepEqual(tree.breadcrumb(id),id==='moon'?['galaxy','system','earth',id]:['galaxy','system',id])
  assert.deepEqual(tree.path(id),id==='sun'?['system','galaxy']:[id,'pair','year','system','galaxy'])
 }
-assert.deepEqual(tree.visibleChildren('system').map(n=>n.id),['sun','earth'])
+assert.deepEqual(tree.visibleChildren('system').map(n=>n.id),['sun','earth','saturn'])
+assert.deepEqual(tree.breadcrumb('saturn'),['galaxy','system','saturn'])
+assert.deepEqual(tree.breadcrumb('rings'),['galaxy','system','saturn','rings'])
+assert.deepEqual(tree.visibleChildren('saturn').map(n=>n.id),['rings'])
+assert.deepEqual(tree.path('rings'),['rings','saturn','system','galaxy'])
+assert.equal(tree.shared('rings','moon'),'system')
+assert.equal(tree.at('rings',0),'saturn')
 const satellites=tree.visibleChildren('earth')
 assert.equal(satellites.length,38)
 assert.deepEqual(tree.breadcrumb('rocket'),['galaxy','system','earth','rocket'])
@@ -84,7 +90,7 @@ for(const node of tree.entities){
   let z=1,previous=0,prevTurn=0,first,last
   for(let i=0;i<hz*6&&z!==end;i++){
    z=stepZoom(z,end,1/hz,node)
-   sampleApproach(out,z,node.stop,RE*4.14,profile)
+   sampleApproach(out,z,node.stop,profile.base??RE*4.14,profile)
    const size=profile.close/out.range
    assert(size>=previous&&size-previous<=1.15/hz,node.id+' discontinuous range')
    assert(out.turn>=prevTurn&&out.turn<=1,node.id+' invalid turn')

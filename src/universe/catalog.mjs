@@ -1,3 +1,4 @@
+import {saturnRange,iceRadius} from '../motion/saturn.mjs'
 import {fleet,craftStop} from '../features/orbit/fleet.mjs'
 // Navigation containment is independent of gravity, scene parenting and framing.
 export function catalog(yearStop){
@@ -9,6 +10,8 @@ export function catalog(yearStop){
   {id:'sun',kind:'entity',name:'太阳',parent:'system',icon:'solar',typeLabel:'恒星'},
   {id:'earth',kind:'entity',name:'地球',parent:'pair',icon:'globe',typeLabel:'行星',enter:-.68,stop:0,pivot:'earth',maxZoom:1.75},
   {id:'moon',kind:'entity',name:'月球',parent:'earth',icon:'moon',typeLabel:'天然卫星',stop:0,pivot:'moon',maxZoom:3.25},
+  {id:'saturn',kind:'entity',name:'土星',parent:'system',icon:'saturn',typeLabel:'行星',stop:0,enter:-.68,pivot:'saturn',maxZoom:3.9,system:'saturn'},
+  {id:'rings',kind:'entity',name:'星环',parent:'saturn',icon:'rings',typeLabel:'环系',stop:craftStop,pivot:'rings',maxZoom:76,system:'saturn',ringFocus:true},
   ...fleet,
   {id:'rocket',kind:'entity',name:'火箭',icon:'rocket',typeLabel:'运载火箭',parent:'earth',pivot:'rocket',stop:craftStop,maxZoom:82,launch:true}
  ]
@@ -21,7 +24,10 @@ export function compileUniverse(entries){
   // Compile local framing once. A new near-field stop cannot silently
   // inherit planetary zoom without a usable pose and physical range.
   let approach=null
-  if(item.stop<0||item.model||item.launch){
+  if(item.ringFocus){
+   if(kind!=='entity'||item.parent!=='saturn'||item.system!=='saturn'||item.stop!==craftStop||!Number.isFinite(item.maxZoom)||item.maxZoom<Math.exp(-craftStop))throw Error('Invalid ring camera')
+   approach=Object.freeze({kind:'rings',base:saturnRange,close:iceRadius*5.3,safe:80000})
+  }else if(item.stop<0||item.model||item.launch){
    if(kind!=='entity'||item.stop!==craftStop||!!item.model===!!item.launch||
       !Number.isFinite(item.maxZoom)||item.maxZoom<Math.exp(-craftStop))throw Error('Invalid local camera '+id)
    if(item.model&&(!Number.isFinite(item.range)||!Number.isFinite(item.altitude)||item.range<=0||item.altitude*.6<=item.range))throw Error('Invalid local range '+id)

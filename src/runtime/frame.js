@@ -1,4 +1,5 @@
 import {closeCraft} from '../camera/approach.js'
+import {drawSaturn} from '../layers/saturn.js'
 import {drawLaunch} from '../layers/launch.js'
 import {footprint} from '../rendering/footprint.mjs'
 import {applyCraftCamera,syncVehicle} from '../camera/vehicle.js'
@@ -56,7 +57,7 @@ function renderWorld(dt){
  if(!footprint.gate(globe,frame.position,RE*1.016,1,U.mag.value))haze.visible=false
  footprint.gate(moon,moon.position,RM,1,magnify.value)
  footprint.gate(sunBall,sunBall.position,RS,1,magnify.value)
- drawLaunch();bodyNames.finish();indicators()
+ drawLaunch();drawSaturn();bodyNames.finish();indicators()
  if(here&&focus===2&&!flight){
   const next=earthLitPercent()
   if(next!==lastEarthLit)invalidate()

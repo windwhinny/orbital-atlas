@@ -1,3 +1,4 @@
+import {stops} from '../camera/ranges.js'
 import {launchLocal} from '../camera/launch.js'
 import {bodies,eX,eZ,inertialSky,observer,scratchRotation} from '../camera/astronomy.js'
 import {flight} from '../camera/flight.js'
@@ -50,7 +51,7 @@ function positionBodies(looking){
  // Only the optical halo is a billboard. The photosphere is a depth-tested sphere.
  const clear=diskVisible(sunBall.position,RS)&&(!here||otherBodyVisible(sunBall.position,RS,moon.position,RM))
  const depth=orbitPose.depth
- if(ready&&!launchLocal()&&markersOn()&&!atLargeScale()&&!flight?.toEarth&&camera.section===2){
+ if(ready&&stops[camera.body].system!=='saturn'&&!launchLocal()&&markersOn()&&!atLargeScale()&&!flight?.toEarth&&camera.section===2){
   const worldView=!here||isOrbitCamera()&&depth>.26*D
   const visibleMoon=diskVisible(moon.position,RM)
   const separated=bodyNames.separate(moon.position,sunBall.position)
