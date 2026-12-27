@@ -1,3 +1,4 @@
+import {en,t} from '../i18n/locale.js'
 import {setLunarPhase} from '../runtime/motion.js'
 import {earthLitPercent} from '../camera/moon.js'
 import {stepLunarLens} from '../camera/zoom.js'
@@ -48,10 +49,10 @@ function moonMotion(){
  if(playing){for(const dx of [27,34])rect(x+dx,y+22,3,14,cyan,1)}
  else{ctx.fillStyle=cyan;ctx.beginPath();ctx.moveTo(x+28,y+21);ctx.lineTo(x+40,y+29);ctx.lineTo(x+28,y+37);ctx.fill()}
  zone('lunaRun',x+9,y+6,46,44,()=>{setLunarPhase(phase);if(!playing)motion.phasePlayback='continuous';motion.auto=!playing})
- label('月球公转',x+62,y+29,17,white,'left',570)
+ label(en?'Orbit':'月球公转',x+62,y+29,17,white,'left',570)
  label(angle+'°',x+145,y+29,16,cyan,'left')
  const fraction=earthLitPercent()
- const caption=motion.lunarKind!==4?lunarModes[motion.lunarKind]+'演示':camera.focus===2?'地球亮面  '+fraction+'%':'地球所见 · '+phases[Math.round(phase)%8]
+ const caption=motion.lunarKind!==4?lunarModes[motion.lunarKind]+'演示':camera.focus===2?(en?'Earth lit  ':'地球亮面  ')+fraction+'%':(en?'Phase · ':'地球所见 · ')+t(phases[Math.round(phase)%8])
  label(caption,x+212,y+29,15,muted,'left')
  ;['慢速','标准','快速'].forEach((name,i)=>tool('lunaRate'+i,x+431+i*75,y+11,71,36,name,()=>motion.lunarSpeed=i,motion.lunarSpeed===i,15))
  setSlider({x:x+30,y:y+47,w:612,lunar:true})

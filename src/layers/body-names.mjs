@@ -1,3 +1,4 @@
+import {en,t} from '../i18n/locale.js'
 import {inkMap,locatorStyle,mapText,paintLocator} from '../rendering/style.mjs'
 
 // One atlas for the reticle, subpixel locator and captions. All positions are
@@ -64,7 +65,8 @@ export function createBodyNames({T,scene}){
   o.x=W*.5+p.x*scale;o.y=H*.5-p.y*scale
   if(o.x<0||o.y<0||o.x>W||o.y>H)return
   o.visible=true;o.z=p.z;o.alpha=alpha;o.r=physicalRadius*scale
-  o.tile=tile(text);o.half=text.length*8+6
+  const captionText=t(text)
+  o.tile=tile(captionText);o.half=captionText.length*(en?5:8)+6
   active.push(o)
  }
  function quad(o,index,x,y,scale=1){

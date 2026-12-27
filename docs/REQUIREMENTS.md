@@ -62,6 +62,7 @@
 | UI-028 | VR 球面 | 生效 | 面板面向双眼中心，正前方留给天体 | 替代 UI-024 的平面定位，保留退出、双手交互和侧握召回。文字、玻璃、标注与命中共享球面 | ui/sphere、ui/glass、input/xr | check-xr、check-teaching、check-state |
 | UI-029 | 手机触摸反馈 | 生效 | 点按控件时整屏短暂泛蓝 | 延续 UI-027。关闭全屏交互画布的浏览器点击高亮，保留控件选中态、拖动与捏合 | assets/index.html | check-mobile |
 | UI-030 | 图层默认值 | 生效 | 首次进入时隐藏太阳光线 | 重置图层同样关闭辅助光线。保留手动开关及 UI-025 中的随光线箭头，太阳实体、受光和昼夜阴影不变 | runtime/state、layers/environment | check-celestial、check-mobile |
+| UI-031 | 双语界面 | 生效 | 右上角切换英文和中文 | 默认英文，保留用户选择。切换不动相机、播放、图层、讲解和已打开的控件 | i18n、ui、rendering | check-language |
 
 ## SCENE · 教学与天体拓展
 
@@ -98,6 +99,7 @@
 | TECH-007 | 0.13 | 生效 | 按尺寸、距离与视场过滤不可见的天体和局部细节 | 用包围球投影直径控制提交和延迟构建，保留物理计算及独立标记。继承 TECH-006 | rendering/footprint、runtime/frame、layers/launch | check-rocket 和性能规范 |
 | TECH-008 | 0.13.3 | 生效 | 不同机位重复出现先停后放大的问题，要求收敛到统一函数 | CORE-014、CORE-015 的体验要求保留。统一推进、转向与取景中心交接，新目标按目录自动纳入检查 | camera/travel.mjs、camera/approach.js、camera/zoom.js、universe/catalog.mjs | check-contracts 全目录四种步长、check-axis、check-zoom、check-moon、check-vehicles、check-rocket |
 | TECH-009 | 0.16 | 生效 | 统一太阳系的位置、遮挡与提交 | 延续 TECH-007。所有焦点共用一组物理位置，按投影过滤网格，光源和标记独立处理 | rendering/solar-system、runtime/frame | check-celestial、check-planets、check-saturn |
+| TECH-010 | 公开仓库 | 生效 | 英文首页与中文入口 | 两版 README 分别使用对应语言的五张应用实拍，保留使用说明和素材来源 | README、docs/screenshots | check-contracts |
 
 ## 追加方法
 

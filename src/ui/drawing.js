@@ -1,3 +1,4 @@
+import {t} from '../i18n/locale.js'
 import {hudSurface} from './sphere.mjs'
 import {inkMap} from '../rendering/style.mjs'
 import {$,T,mesh,scene} from '../runtime/setup.js'
@@ -40,8 +41,11 @@ function rect(x,y,w,h,c,r=12,stroke){
  ctx.fillStyle=c;ctx.fill()
  if(stroke){ctx.lineWidth=.6;ctx.strokeStyle=stroke;ctx.stroke()}
 }
-function label(str,x,y,size=18,color=white,align='center',weight=500){
- ctx.fillStyle=color;ctx.font=weight+' '+size+'px system-ui,sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(str,x,y)
+function label(str,x,y,size=18,color=white,align='center',weight=500,maxWidth=undefined){
+ rawLabel(t(str),x,y,size,color,align,weight,maxWidth)
+}
+export function rawLabel(str,x,y,size,color,align,weight,maxWidth){
+ ctx.fillStyle=color;ctx.font=weight+' '+size+'px system-ui,sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(str,x,y,maxWidth)
 }
 
 export {board,ctx,cyan,icon,label,lunarModes,muted,panel,rect,white}

@@ -84,6 +84,8 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
    function test(ok,msg){checks++;if(!ok)throw Error(msg)}
    const h=headset,vr=()=>actions.find(a=>a.id==='vr')
    test(r.xr.getCamera().cameras.length===2&&vr().fn===exitVR,'stereo exit')
+   h.click('language',1);test(document.documentElement.lang==='zh'&&r.xr.isPresenting,'language in VR')
+   h.click('language',0);test(document.documentElement.lang==='en'&&r.xr.isPresenting,'restore in VR')
    const vertices=panel.geometry.attributes.position,point=new V()
    for(let i=0;i<vertices.count;i+=31){
     if(Math.abs(point.fromBufferAttribute(vertices,i).length()-1.65)>1e-5)throw Error('HUD radius')

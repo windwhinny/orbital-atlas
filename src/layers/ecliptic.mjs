@@ -1,3 +1,4 @@
+import {t,textAtlas} from '../i18n/locale.js'
 import {inkMap,mapText,guideMaterial} from '../rendering/style.mjs'
 // The observer's geocentric basis maps +X to the Sun and +Z to ecliptic north.
 // All orbital positions are in km. Only the teaching glyphs use view-dependent lengths.
@@ -74,14 +75,18 @@ export function createEcliptic({T,scene,RE,AU,obliquity}){
   const c=document.createElement('canvas')
   c.width=width*3;c.height=84
   const g=c.getContext('2d')
-  g.scale(3,3);mapText(g,str,width/2,14,color)
+  g.scale(3,3)
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
+  textAtlas(map,()=>{
+   g.clearRect(0,0,width,28)
+   mapText(g,t(str),width/2,14,color)
+  })
   const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,depthWrite:false}))
   s.renderOrder=12;s.userData.width=width;scene.add(s)
   return s
  }
- const nameN=tag('黄道面垂线',mint,94),angle=tag('90°',mint,44)
- const nameP=tag('黄道面',blue,66),nameO=tag('公转轨道',blue,84)
+ const nameN=tag('黄道面垂线',mint,140),angle=tag('90°',mint,44)
+ const nameP=tag('黄道面',blue,78),nameO=tag('公转轨道',blue,84)
  const nameA=tag('地轴  '+obliquity+'°',inkMap.axis,108)
  const tags=[nameN,angle,nameP,nameO,nameA]
  const n=new V(),pole=new V(),u=new V(),w=new V(),p=new V(),inv=new T.Quaternion()

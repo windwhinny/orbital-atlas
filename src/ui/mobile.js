@@ -1,3 +1,4 @@
+import {en,t} from '../i18n/locale.js'
 import {ringInsetVisible} from '../layers/saturn.js'
 import {camera,layers,motion} from '../runtime/state.js'
 import {navigate} from '../runtime/commands.js'
@@ -6,7 +7,7 @@ import {stops,zoomTree} from '../camera/ranges.js'
 import {atLargeScale,currentScale} from '../camera/zoom.js'
 import {enterVR} from '../input/xr.js'
 import {layerRows,motionGroups,viewRows,detailText} from './mobile-controls.js'
-import {brand,menuFor} from './navigation.js'
+import {brand,menuFor,languageButton} from './navigation.js'
 import {adjacentCraft} from './orbit.js'
 import {zone,ink} from './controls.js'
 import {glass} from './glass.js'
@@ -24,6 +25,7 @@ export function mobileInsets(scale){
 }
 function toggle(key){setDrawer(drawer===key?'':key)}
 function button([id,text,fn,on,glyph],x,y,w,h,bar=false){
+ text=t(text)
  const c=on?ink:white,s=w<87?13:14
  if(fn&&(on||!bar))rect(x+3,y+3,w-6,h-6,on?'#c2dcf4ed':'#ffffff10',bar?22:13,on?'#eff9ff85':'#ffffff16')
  ctx.font='550 '+s+'px system-ui,sans-serif'
@@ -39,17 +41,21 @@ function row(items,x,y,w,h,bar=false){
 function heading(left,right){
  const compact=H-safe.bottom-safe.top<500&&right-left>585
  const y=safe.top+29
- ctx.save();ctx.shadowColor='#020610';ctx.shadowBlur=7;ctx.translate(left,y);ctx.scale(.78,.78);brand(0,0);ctx.restore()
+ const scaleLogo=Math.min(.78,(right-left-(viewport.vrAvailable?148:66))/(en?193:228))
+ ctx.save();ctx.shadowColor='#020610';ctx.shadowBlur=7;ctx.translate(left,y);ctx.scale(scaleLogo,scaleLogo);brand(0,0);ctx.restore()
  const showVR=viewport.vrAvailable
  if(showVR){
   glass(right-74,y-18,74,36,18)
   button(['vr','VR',enterVR,false,'vr'],right-74,y-22,74,44,true)
  }
+ const langRight=right-(showVR?82:0)
+ languageButton(langRight,y,56,36)
  const trail=zoomTree.breadcrumb(camera.body)
- let x=left+(compact?182:0),cy=compact?y:y+41
- const span=trail.map(id=>stops[id].name.length*14+20)
+ let x=left+(compact?(en?163:182):0),cy=compact?y:y+41
+ ctx.font='550 14px system-ui,sans-serif'
+ const span=trail.map(id=>Math.ceil(ctx.measureText(t(stops[id].name)).width)+16)
  const width=span.reduce((a,b)=>a+b)+trail.length*14+8
- const scale=Math.min(1,(right-x-(compact&&showVR?84:0))/width)
+ const scale=Math.min(1,((compact?langRight-65:right)-x)/width)
  ctx.save();ctx.shadowColor='#010616';ctx.shadowBlur=6
  trail.forEach((id,i)=>{
   const last=i===trail.length-1,w=(span[i]+(last?17:0))*scale
@@ -119,7 +125,7 @@ function dock(item,outer){
  if(item.portrait){
   const list=peers(),i=list.indexOf(item),n=list.length
   const prev=list[(i+n-1)%n],next=list[(i+1)%n]
-  return [['previousPlanet','‹ '+prev.name,()=>selectBody(prev.id)],timing,stack,['nextPlanet',next.name+' ›',()=>selectBody(next.id)]]
+  return [['previousPlanet','‹ '+t(prev.name),()=>selectBody(prev.id)],timing,stack,['nextPlanet',t(next.name)+' ›',()=>selectBody(next.id)]]
  }
  return [view,timing,stack]
 }
@@ -152,12 +158,13 @@ export function mobileHud(){
    label('母卫星 · 放大观察',x+w/2,y+h+8,12,cyan)
    zone('magnifyMoon',x,y,w,h+24,()=>selectBody('rings'))
   }
-  const tip=detailText(item)
+  const tip=t(detailText(item))
   if(tip){
    ctx.save();ctx.font='500 13px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='center'
    ctx.fillStyle=white;ctx.shadowColor='#010716';ctx.shadowBlur=7
    if(ctx.measureText(tip).width>width-6){
-    const mid=Math.ceil(tip.length/2)
+    const half=Math.ceil(tip.length/2)
+    const mid=en?tip.lastIndexOf(' ',half+4)+1||half:half
     ctx.fillText(tip.slice(0,mid),center,y-40,width-6)
     ctx.fillText(tip.slice(mid),center,y-20,width-6)
    }else ctx.fillText(tip,center,y-19,width-6)

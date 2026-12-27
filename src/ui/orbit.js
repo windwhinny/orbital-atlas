@@ -1,3 +1,4 @@
+import {en,t} from '../i18n/locale.js'
 import {fleet} from '../features/orbit/fleet.mjs'
 import {selectBody} from '../runtime/targets.js'
 import {flight} from '../camera/flight.js'
@@ -32,7 +33,7 @@ export function parentMotion(offset){
 export function craftMotion(){
  const item=stops[camera.body],sat=motion.satellites[item.index]
  parentMotion(176)
- strip(W/2-176,H-115,352,item.name+'绕地公转',3,
+ strip(W/2-176,H-115,352,en?t(item.name)+' orbit':item.name+'绕地公转',3,
   sat?sat.playing:motion.satelliteRunning,
   ()=>{if(sat)sat.playing=!sat.playing;else motion.satelliteRunning=!motion.satelliteRunning},
   sat?sat.speed:motion.satelliteSpeed,

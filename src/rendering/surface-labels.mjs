@@ -1,3 +1,4 @@
+import {en,t,textAtlas} from '../i18n/locale.js'
 import {inkMap,mapText,typography} from './style.mjs'
 
 // Input anchors are degrees, north and east positive. Orientations must be in eye space.
@@ -5,14 +6,12 @@ export function createSurfaceLabels({T,scene,radius:RE,entries}){
  // A single atlas and a single transparent pass. Geometry is reused on
  // every frame; text is never rasterized again while the Earth spins.
  const spacing=typography.spacing
- const w=12+Math.max(...entries.map(([name])=>Array.from(name).length))*spacing
+ const w=194
  const h=36,cols=4,rows=Math.ceil(entries.length/cols),atlas=document.createElement('canvas')
  atlas.width=w*cols*3;atlas.height=h*rows*3
  const g=atlas.getContext('2d')
  g.scale(3,3);g.textAlign='center';g.textBaseline='middle'
- const sites=entries.map(([name,lat,lon,role='text'],i)=>{
-  const x=(i%cols+.5)*w,y=(Math.floor(i/cols)+.5)*h
-  mapText(g,name,x,y,inkMap[role],typography.place,spacing)
+ const sites=entries.map(([name,lat,lon])=>{
   const dir=new T.Vector3().setFromSphericalCoords(1,(90-lat)*Math.PI/180,(90+lon)*Math.PI/180)
   return {name,dir,visible:false,x:0,y:0,width:Array.from(name).length*spacing}
  })
@@ -32,6 +31,16 @@ export function createSurfaceLabels({T,scene,radius:RE,entries}){
  root.frustumCulled=false;root.renderOrder=12;scene.add(root)
  const orientation=new T.Quaternion(),normal=new T.Vector3(),p=new T.Vector3()
  const cache={q:new T.Quaternion(),p:new T.Vector3(),valid:false}
+ textAtlas(map,()=>{
+  cache.valid=false
+  g.clearRect(0,0,w*cols,h*rows)
+  g.font=typography.place
+  entries.forEach(([name,,,role='text'],i)=>{
+   const label=t(name)
+   sites[i].width=en?Math.ceil(g.measureText(label).width):name.length*spacing
+   mapText(g,label,(i%cols+.5)*w,(Math.floor(i/cols)+.5)*h,inkMap[role],typography.place,en?0:spacing)
+  })
+ })
  function update(enabled,frame,W,H,fov,margin,card,opacity=1,axis=null,world=null){
   material.opacity=opacity
   if(!enabled||!opacity){

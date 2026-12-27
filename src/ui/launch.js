@@ -1,3 +1,4 @@
+import {t} from '../i18n/locale.js'
 import {camera,layers,motion} from '../runtime/state.js'
 import {launchPose,launchDuration} from '../motion/launch.mjs'
 import {flyToScale} from '../camera/zoom.js'
@@ -61,7 +62,7 @@ function layerKey(p){
   ;['#1037ac','#14deff','#ffd344','#ff3511'].forEach((c,i)=>g.addColorStop(i/3,c))
   rect(x+46,y+44,148,6,g,3)
   label('低',x+24,y+47,13);label('高',x+216,y+47,13)
-  label(p.h>95?'高空稀薄，气动加热减弱':p.heat>.07?'迎风面压缩空气，头部升温':p.engine?'发动机与尾焰温度较高':'气动加热随速度和密度变化',x+120,y+75,14,muted)
+  label(p.h>95?'高空稀薄，气动加热减弱':p.heat>.07?'迎风面压缩空气，头部升温':p.engine?'发动机与尾焰温度较高':'气动加热随速度和密度变化',x+120,y+75,14,muted,'center',500,220)
  }
 }
 export function launchPanels(){
@@ -100,7 +101,7 @@ export function launchPanels(){
  glass(ax,H-115,282,92,22)
  label('第二宇宙速度 · 参考',ax+16,H-94,14,cyan,'left',600)
  label('约 11.2 km/s',ax+16,H-69,17,white,'left',600)
- label('从地球表面逃逸所需的最低速度',ax+16,H-44,14,muted,'left')
+ label('从地球表面逃逸所需的最低速度',ax+16,H-44,14,muted,'left',500,251)
  const tip=camera.launchView===3&&p.h>.04?'火箭已离开发射台上空，切换「升空跟拍」或「轨迹总览」继续观察。':
   p.release>.9?'卫星以约 7.67 km/s 横向飞行，在 400 km 高度绕地球运行。':
   p.t<10?'向上飞能升高，向前加速才能入轨。拖动时间轴可回看分离。':
@@ -109,6 +110,6 @@ export function launchPanels(){
   p.t<510?'二级持续加速。真空里没有空气，发动机依靠自带的氧化剂工作。':
   '发动机关机，载荷舱打开。卫星与二级分离后展开太阳翼。'
  ctx.save();ctx.shadowColor='#061329';ctx.shadowBlur=6;ctx.lineWidth=3;ctx.strokeStyle='#0c192999'
- ctx.font='500 16px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.strokeText(tip,W/2,y-21)
+ ctx.font='500 16px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.strokeText(t(tip),W/2,y-21)
  label(tip,W/2,y-21,16,white);ctx.restore()
 }

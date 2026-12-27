@@ -1,3 +1,4 @@
+import {pageLanguage,t} from '../i18n/locale.js'
 import {createTextureSource} from './textures.js'
 import {createEarth} from '../entities/earth.mjs'
 import {createLunar} from '../entities/lunar.mjs'
@@ -34,11 +35,11 @@ Promise.all(['daymap','nightmap','clouds','sea','moon','sky','climate'].map(asyn
  if(navigator.xr)navigator.xr.isSessionSupported("immersive-vr").then(ok=>{
   viewport.vrAvailable=ok
   if(ok&&viewport.compact)invalidate()
-  document.title=ok?"星野 · 太阳系 | VR 就绪":"星野 · 太阳系 | 平面模式"
+  pageLanguage(ok)
  }).catch(()=>{})
 }).catch(error=>{
  console.error(error)
- $('status').textContent=error.message||'地球初始化失败'
+ $('status').textContent=t(error.message||'地球初始化失败')
 })
 
 let ready=false

@@ -1,3 +1,4 @@
+import {t,textAtlas} from '../i18n/locale.js'
 import {T,V,AU,scene} from '../runtime/setup.js'
 import {solarBodies} from '../rendering/solar-system.js'
 import {guideMaterial,inkMap,mapText} from '../rendering/style.mjs'
@@ -45,8 +46,12 @@ function createGuides(){
  const canvas=document.createElement('canvas')
  canvas.width=328;canvas.height=64
  const ctx=canvas.getContext('2d')
- ctx.scale(2,2);mapText(ctx,'黄道面 · 平行参考',82,16,inkMap.orbit)
+ ctx.scale(2,2)
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+ textAtlas(map,()=>{
+  ctx.clearRect(0,0,164,32)
+  mapText(ctx,t('黄道面 · 平行参考'),82,16,inkMap.orbit)
+ })
  const note=new T.Sprite(new T.SpriteMaterial({map,depthTest:false,depthWrite:false}))
  note.renderOrder=9;root.add(note)
  return {root,pole,band,direction,route,grid,wideGrid,note}

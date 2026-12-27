@@ -19,6 +19,7 @@ function choose(id){
  if(!preset)return false
  const note=preset.annotation?validateNote(preset.annotation):null
  transition(()=>commitPatch(state,preset.patch))
+ if(note)note.builtin=true
  director.show(note)
  lastScene.set(camera.body,id)
  if(preset.tab!==undefined)setTab(preset.tab)

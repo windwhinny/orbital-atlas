@@ -27,7 +27,7 @@ const {pathToFileURL}=require('url'),path=require('path')
     const before=snapshot(other);fn();check(before===snapshot(other),'Unexpected mutation outside '+group)
    }
    check(!actions.some(a=>/^(lesson|moonScene|range-)/.test(a.id)),'retired header controls')
-   check(actions.every(a=>a.y>=70||a.id==='vr'||a.id.startsWith('level')),'empty header hit area')
+   check(actions.every(a=>a.y>=70||a.id==='vr'||a.id==='language'||a.id.startsWith('level')),'empty header hit area')
    check(registry.list('earth').length===6,'preserve internal Earth presets')
    check(actions.filter(a=>a.id.startsWith('motion')).every(a=>a.y>H-90),'bottom controls')
    const layerKeys=['heat','satellites','axis','field','wind','rays','geography','ecliptic','solarOrbit']

@@ -25,6 +25,8 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
   await tap('mobileLayers');await check('!actions.some(a=>a.id==="camera2")')
   if(await state()!==initial)throw Error('drawer changed simulation')
   await check('!layers.rays&&!beam.node.visible')
+  await tap('language');await check('document.documentElement.lang==="zh"&&drawer==="layers"')
+  await tap('language');await check('document.documentElement.lang==="en"&&drawer==="layers"')
   await tap('layer6');await p.waitForFunction('layers.rays&&beam.node.visible')
   await tap('clear');await p.waitForFunction('!layers.rays&&!beam.node.visible')
   await tap('layer1');await check('layers.heat')

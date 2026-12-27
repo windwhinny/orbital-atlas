@@ -15,7 +15,7 @@ export function createBindings({T,U,lunar,sunBall,motion,calendar,obliquity}){
   values['beijing.hours']=(24*Math.acos(-Math.tan(40*rad)*Math.tan(dec))/Math.PI).toFixed(1)
   return true
  }
- function format(str){return str.replace(/\{\{([.\w]+)\}\}/g,(_,key)=>values[key]??'—')}
+ function format(str,display=value=>value){return str.replace(/\{\{([.\w]+)\}\}/g,(_,key)=>display(values[key]??'—'))}
  sync(false)
  return {sunlight,values,sync,format}
 }

@@ -17,6 +17,7 @@ git diff --check
 | 验收入口 | 覆盖范围 |
 |---|---|
 | check-contracts.mjs | 未声明引用、纯模块依赖、目录、时钟、注册表、需求编号与 UI 色值 |
+| check-language.cjs | 右上角切换、刷新记忆、讲解与参数保留、图集和界面文案 |
 | check-xr.cjs | 模拟 WebXR 双眼会话、扳机拖动、时间轴、丢失追踪、退出重进、平面恢复 |
 | check-saturn.cjs | 星环解体、投影、阴影与缩放 |
 | check-planets.cjs | 行星视图、纹理与绕日 |
@@ -32,7 +33,7 @@ git diff --check
 | check-moon.cjs | 月面光照、地名合批、月球讲解、返航 |
 | check-axis.cjs | 树形菜单层级与命中、月球返回父级、三条轴往返、非法焦点、滚轮、不同关注点的月相时钟 |
 
-`npm run check` 不启动浏览器。`npm test` 还会重新构建并运行十五组浏览器测试。无设备时不得将手柄模拟结果写成真机通过。
+`npm run check` 不启动浏览器。`npm test` 还会重新构建并运行十六组浏览器测试。无设备时不得将手柄模拟结果写成真机通过。
 
 Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipalign、apksigner 的工具目录。运行 `bash build.sh` 生成 `.build/Earth.apk`。可以设置 ANDROID_TOOLS 和 ANDROID_JAR，默认使用 W 下的 android-14 和 android-34/android.jar。W 默认指向 .local。本机开发签名位于 W/dev.jks，缺失会自动生成新开发签名。覆盖安装需要原签名。请勿提交开发密钥或将它用于生产发布。
 

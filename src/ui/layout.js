@@ -92,7 +92,7 @@ function seek(x){
 const monthTargets=midpoints.map((day,i)=>({id:'monthTag'+i,fn:()=>setDay(day)}))
 function target(x,y){
  if(bodyMenu){
-  const row=actions.find(a=>(a.id==='vr'||a.id.startsWith('select')||a.id.startsWith('level'))&&x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
+  const row=actions.find(a=>(a.id==='vr'||a.id==='language'||a.id.startsWith('select')||a.id.startsWith('level'))&&x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
   return row||{id:'closeMenu',fn:()=>setBodyMenu(false)}
  }
  const button=actions.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
@@ -110,7 +110,7 @@ function hit(x,y){
  const a=target(x,y)
  if(a){
   if(a.body)return 'body'
-  if(!['prev','next','pause','dismiss','resume','noteCard'].includes(a.id))director.pause()
+  if(!['language','prev','next','pause','dismiss','resume','noteCard'].includes(a.id))director.pause()
   a.fn();refresh();return 'button'
  }
  return ''

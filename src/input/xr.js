@@ -1,3 +1,4 @@
+import {t} from '../i18n/locale.js'
 import {arcX,hudCoordinates,hudDistance,hudRadius} from '../ui/sphere.mjs'
 import {held} from './desktop.js'
 import {dragOrbit} from './orbit-drag.js'
@@ -143,7 +144,7 @@ async function enterVR(){
   resetInput();panel.visible=true;layout()
  }catch(e){
   if(session)await session.end().catch(()=>{})
-  $('status').textContent='请在 PICO 浏览器中打开，并允许进入 VR'
+  $('status').textContent=t('请在 PICO 浏览器中打开，并允许进入 VR')
  }finally{starting=false}
 }
 async function exitVR(){

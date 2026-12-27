@@ -1,3 +1,4 @@
+import {en,t} from '../i18n/locale.js'
 // Responsive rows describe the same controls as the desktop panels. Commands
 // and clocks stay in their original domains. Only the open drawer is local.
 import {camera,layers,baseLayers,motion} from '../runtime/state.js'
@@ -31,7 +32,7 @@ export function layerRows(item){
   const rows=[modes.map(([name],i)=>['launchLayer'+i,name,()=>layers.launchMode=i,layers.launchMode===i]),[toggle('launchPath','飞行轨迹','sat','launchLayer3')]]
   if(layers.launchMode===2){
    const p=launchPose(m.launch.elapsed)
-   rows.push('燃料余量   一级 '+Math.round(100*p.fuel1)+'%   ·   二级 '+Math.round(100*p.fuel2)+'%')
+   rows.push((en?'Fuel   S1 ':'燃料余量   一级 ')+Math.round(100*p.fuel1)+(en?'%   ·   S2 ':'%   ·   二级 ')+Math.round(100*p.fuel2)+'%')
   }else if(layers.launchMode===1)rows.push('相对热度    蓝色低温   ·   红色高温')
   return rows
  }
@@ -64,14 +65,14 @@ function speed(obj,key,names,prefix='rate'){
  return names.map((name,i)=>[prefix+i,name,()=>obj[key]=i,obj[key]===i])
 }
 function play(id,obj,key,title,fn){
- return [id,(obj[key]?'暂停':'开启')+title,fn??(()=>obj[key]=!obj[key]),obj[key]]
+ return [id,en?(obj[key]?'Pause ':'Start ')+t(title):(obj[key]?'暂停':'开启')+title,fn??(()=>obj[key]=!obj[key]),obj[key]]
 }
 const track=(fraction,options)=>({fraction,options})
 const earthSpin=()=>[[play('run0',m,'spinning','地球自转')],speed(m,'spinSpeed',spinRates)]
 function orbit(item){
  const sat=item.model&&item.index>=0?m.satellites[item.index]:null
  const obj=sat||m
- return [[play('run3',obj,sat?'playing':'satelliteRunning',item.model?item.name+'公转':'天宫公转')],
+ return [[play('run3',obj,sat?'playing':'satelliteRunning',en?t(item.model?item.name:'天宫')+' orbit':item.model?item.name+'公转':'天宫公转')],
   speed(obj,sat?'speed':'satelliteSpeed',['慢速','标准','快速','实时'],'speed3-')]
 }
 function lunar(moon){
@@ -124,7 +125,7 @@ export function detailText(item){
   return p.phase+'   ·   '+p.h.toFixed(1)+' km   ·   '+p.v.toFixed(2)+' km/s   ·   T+'+Math.floor(p.t)+' s'
  }
  if(item.system==='saturn')return explanations[sampleRings(m.saturn).phaseIndex]
- if(item.portrait)return (item.id==='pluto'?'矮行星 · ':'')+item.portrait.feature+'   ·   直径 '+Math.round(item.portrait.radius*2).toLocaleString()+' km'
- if(item.model)return item.name+'   ·   轨道高度 '+item.altitude+' km'
+ if(item.portrait)return (item.id==='pluto'?t('矮行星')+' · ':'')+t(item.portrait.feature)+(en?'   ·   Ø ':'   ·   直径 ')+Math.round(item.portrait.radius*2).toLocaleString()+' km'
+ if(item.model)return t(item.name)+(en?'   ·   Altitude ':'   ·   轨道高度 ')+item.altitude+' km'
  return ''
 }

@@ -1,3 +1,4 @@
+import {t,textAtlas} from '../i18n/locale.js'
 import {inkMap,mapText,typography} from '../rendering/style.mjs'
 // Month locations belong to the Sun-centred orbit frame, never to the moving Earth.
 // The orbit and calendar use the same longitude function, including the year seam.
@@ -58,29 +59,32 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
  band.renderOrder=12;scale.add(band)
  const spoke=lines(scale,[new V(0,0,.055),new V(0,0,.96)],inkMap.orbit,.76,true)
 
- // One immutable glyph atlas and one quad batch for month labels.
+ // One shared glyph atlas and one quad batch for month labels.
  const tileW=72,tileH=38,cols=4,rows=12
  const atlas=document.createElement('canvas')
  atlas.width=tileW*cols*3;atlas.height=tileH*rows*3
  const g=atlas.getContext('2d')
  g.scale(3,3);g.textAlign='center';g.textBaseline='middle'
- for(let i=0;i<48;i++){
-  g.save();g.translate((i%cols+.5)*tileW,(Math.floor(i/cols)+.5)*tileH)
-  const active=i>=12&&i<24,hot=i>=24&&i<36
-  const str=i>=36?'往'+(i-35)+'月':((hot?i-24:i)%12+1)+'月'
-  g.font=i>=36?'500 15px system-ui,sans-serif':(active||i>=24?'650 ':'500 ')+'17px system-ui,sans-serif'
-  if(active||hot){
-   g.beginPath()
-   if(g.roundRect)g.roundRect(-27,-14,54,28,14)
-   else g.rect(-27,-14,54,28)
-   g.fillStyle=active?'#aad8f5':'#c2dcf4';g.fill()
-   g.fillStyle='#10293d'
-   g.fillText(str,0,0)
-  }else mapText(g,str,0,0,inkMap.accent,i>=36?typography.minor:typography.label)
-  g.restore()
- }
  const map=new T.CanvasTexture(atlas)
  map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter
+ textAtlas(map,()=>{
+  g.clearRect(0,0,tileW*cols,tileH*rows)
+  for(let i=0;i<48;i++){
+   g.save();g.translate((i%cols+.5)*tileW,(Math.floor(i/cols)+.5)*tileH)
+   const active=i>=12&&i<24,hot=i>=24&&i<36
+   const str=t(i>=36?'往'+(i-35)+'月':((hot?i-24:i)%12+1)+'月')
+   g.font=i>=36?'500 15px system-ui,sans-serif':(active||i>=24?'650 ':'500 ')+'17px system-ui,sans-serif'
+   if(active||hot){
+    g.beginPath()
+    if(g.roundRect)g.roundRect(-27,-14,54,28,14)
+    else g.rect(-27,-14,54,28)
+    g.fillStyle=active?'#aad8f5':'#c2dcf4';g.fill()
+    g.fillStyle='#10293d'
+    g.fillText(str,0,0)
+   }else mapText(g,str,0,0,inkMap.accent,i>=36?typography.minor:typography.label)
+   g.restore()
+  }
+ })
  const geo=new T.BufferGeometry(),indices=[]
  const xyz=new T.BufferAttribute(new Float32Array(12*12),3).setUsage(T.DynamicDrawUsage)
  const uv=new T.BufferAttribute(new Float32Array(12*8),2)

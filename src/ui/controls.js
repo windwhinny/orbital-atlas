@@ -1,3 +1,4 @@
+import {en} from '../i18n/locale.js'
 import {spinRates} from '../features/planets/controls.mjs'
 import {cams,earthLayerRows} from '../features/earth/controls.mjs'
 import {setDay} from '../runtime/motion.js'
@@ -34,7 +35,7 @@ function divider(x,y,w){
 }
 function tool(id,x,y,w,h,text,fn,on=false,size=16){
  pill(id,x+1,y+2,w-2,h-4,on)
- label(text,x+w/2,y+h/2,size,on?ink:white,'center',on?580:400)
+ label(text,x+w/2,y+h/2,size,on?ink:white,'center',on?580:400,w-10)
  zone(id,x,y,w,h,fn)
 }
 function sidebars(){
@@ -64,7 +65,7 @@ function sidebars(){
   const id='layer'+index,on=layers[key],y=top+43+i*35
   pill(id,left+9,y+2,width-18,31,on)
   icon(glyph,left+30,y+17.5,18,on?ink:muted)
-  label(name,left+49,y+17.5,16,on?ink:white,'left',on?580:400)
+  label(name,left+49,y+17.5,16,on?ink:white,'left',on?580:400,width-61)
   zone(id,left+5,y,width-10,35,()=>flipLayer(key))
  })
  divider(left+8,top+footer,width-16)
@@ -95,8 +96,13 @@ function motionBar(){
   if(run){for(const off of [19,26])rect(l+off,y+22,3,12,fg,1)}
   else {ctx.fillStyle=fg;ctx.beginPath();ctx.moveTo(l+20,y+22);ctx.lineTo(l+30,y+28);ctx.lineTo(l+20,y+34);ctx.fill()}
   zone('run'+i,l,y+4,46,48,()=>{if(key==='auto'&&!m.auto)m.phasePlayback='step';m[key]=!m[key]})
-  label(name,l+48,y+28,16,white,'left',550)
-  label(value,l+115,y+28,15,open?cyan:muted)
+  if(en){
+   label(name,l+49,y+19,15,white,'left',580)
+   label(value,l+49,y+37,13,open?cyan:muted,'left',450,94)
+  }else{
+   label(name,l+48,y+28,16,white,'left',550)
+   label(value,l+115,y+28,15,open?cyan:muted)
+  }
   ctx.beginPath();ctx.moveTo(l+148,y+(open?26:30));ctx.lineTo(l+152,y+(open?30:26));ctx.lineTo(l+156,y+(open?26:30));ctx.lineWidth=1.35;ctx.strokeStyle=muted;ctx.stroke()
   zone(id,l+46,y+4,122,48,()=>setTab(open?-1:i))
   if(j<2)rect(l+168.5,y+18,1,20,'#ffffff22',0)
@@ -113,7 +119,8 @@ function motionBar(){
  if(tab===1){
   const direct=Math.abs(deg)<.05?'赤道':(deg>0?'北纬 ':'南纬 ')+Math.abs(deg).toFixed(1)+'°'
   const hours=24*Math.acos(-Math.tan(40*rad)*Math.tan(dec))/pi
-  label('直射 '+direct+'　北纬 40° 昼长 '+hours.toFixed(1)+' h　正午 '+(50+deg).toFixed(1)+'°',x+20,start+25,16,white,'left')
+  const sun=Math.abs(deg)<.05?'Equator':Math.abs(deg).toFixed(1)+'°'+(deg>0?'N':'S')
+  label(en?'Overhead '+sun+'   ·   40°N daylight '+hours.toFixed(1)+' h   ·   Noon '+(50+deg).toFixed(1)+'°':'直射 '+direct+'　北纬 40° 昼长 '+hours.toFixed(1)+' h　正午 '+(50+deg).toFixed(1)+'°',x+20,start+25,16,white,'left')
   speeds(x+496,start+7,87)
   setSlider({x:x+26,w:802,y:start+47})
   rect(slide.x,start+54,802,5,'#ffffff35',3)
@@ -132,7 +139,7 @@ function motionBar(){
   speeds(x+532,start+9,102)
   if(m.lunarKind===4){
    setSlider({x:x+164,y:start+50,w:652,moon:true})
-   label('月球轨道角 '+Math.round(m.phase*45)+'°',x+82,start+68,16,cyan)
+   label((en?'Orbit ':'月球轨道角 ')+Math.round(m.phase*45)+'°',x+82,start+68,16,cyan)
    rect(slide.x,start+65,slide.w,6,'#ffffff35',3)
    rect(slide.x,start+65,Math.max(1,slide.w*m.phase/8),6,cyan,3)
    for(let i=0;i<=8;i++)rect(slide.x+i*slide.w/8-1,start+61,2,14,muted,1)
@@ -163,7 +170,7 @@ function outerPanels(){
  const text=galaxy?'旋臂结构示意  ·  太阳系距银心约 2.6 万光年':'八大行星与冥王星  ·  点击名称观察'
  label(title,W/2,45,21,white,'center',600)
  glass(W/2-221,H-80,442,54,27)
- label(text,W/2-(galaxy?0:52),H-53,16,white)
+ label(text,W/2-(galaxy?0:52),H-53,16,white,'center',500,galaxy?412:304)
  if(!galaxy)tool('orbitPlanets',W/2+108,H-74,104,42,motion.orbiting?'暂停公转':'播放公转',()=>motion.orbiting=!motion.orbiting,motion.orbiting,15)
 }
 

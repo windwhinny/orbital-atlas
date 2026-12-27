@@ -1,3 +1,4 @@
+import {t} from '../i18n/locale.js'
 import {createAnchors} from '../annotation/anchors.mjs'
 import {earthTilt} from '../camera/astronomy.js'
 import {createAxisGuide} from '../annotation/axis-guide.mjs'
@@ -15,7 +16,7 @@ import {RE,RM,RS,T,U,V,axis,cam,frame,magnify,obliquity,r,rad,world} from './set
 import {camera,layers,motion} from './state.js'
 import {onMoon} from './targets.js'
 import {tool,zone} from '../ui/controls.js'
-import {ctx,cyan,label,muted,panel,white} from '../ui/drawing.js'
+import {ctx,cyan,label,rawLabel,muted,panel,white} from '../ui/drawing.js'
 import {frosted,glass,glassCommon,glassQuad,paneVertex} from '../ui/glass.js'
 import {folded} from '../ui/session.js'
 import {H,W,compact,refresh} from '../ui/layout.js'
@@ -30,7 +31,7 @@ const makeLeader=()=>createLeader({T,parent:frosted,quad:glassQuad,vertex:paneVe
 const regionNormal=new V()
 const pointerLine=makeLeader(),secondaryMark=makeLeader()
 let side='left',hiddenTarget=false,previousNote,age=0
-const cards=createCards({ctx,glass,label,tool,zone,white,muted,cyan,format:bindings.format,getDirector:()=>director,camera})
+const cards=createCards({ctx,glass,label,rawLabel,tool,zone,white,muted,cyan,format:str=>bindings.format(str,t),getDirector:()=>director,camera})
 window.orbitalAtlas=Object.freeze({
  listAnchors:()=>anchors.keys.slice(),
  annotate:data=>director.show(validateNote(data)),clear:()=>director.close(),

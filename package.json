@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node check-contracts.mjs && node build.mjs && node check-state.cjs && node check-teaching.cjs && node check-celestial.cjs && node check-months.cjs && node check-zoom.cjs && node check-moon.cjs && node check-axis.cjs && node check-vehicles.cjs && node check-markers.cjs && node check-rocket.cjs && node check-saturn.cjs && node check-planets.cjs && node check-rotation.cjs && node check-xr.cjs && node check-mobile.cjs",
+    "test": "node check-contracts.mjs && node build.mjs && node check-state.cjs && node check-teaching.cjs && node check-celestial.cjs && node check-months.cjs && node check-zoom.cjs && node check-moon.cjs && node check-axis.cjs && node check-vehicles.cjs && node check-markers.cjs && node check-rocket.cjs && node check-saturn.cjs && node check-planets.cjs && node check-rotation.cjs && node check-xr.cjs && node check-mobile.cjs && node check-language.cjs",
     "apk": "bash build.sh",
     "check": "node check-contracts.mjs"
   },

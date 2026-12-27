@@ -148,7 +148,7 @@ for(const patch of [{camera:{body:'sun'}},{motion:{day:400}},{layers:{bad:true}}
 for(const file of readdirSync('.').filter(name=>/^check-.*[.]cjs$/.test(name))){
  assert(!/--allow-file-access-from-files|--disable-web-security/.test(read(file)),'Unsafe browser test settings in '+file)
 }
-const docs=['AGENTS.md','README.md','UI.md','DEVELOPMENT.md','docs/PRODUCT.md','docs/ARCHITECTURE.md','docs/REQUIREMENTS.md','docs/PERFORMANCE.md']
+const docs=['AGENTS.md','README.md','README.zh-CN.md','docs/GUIDE.zh-CN.md','UI.md','DEVELOPMENT.md','docs/PRODUCT.md','docs/ARCHITECTURE.md','docs/REQUIREMENTS.md','docs/PERFORMANCE.md']
 for(const file of docs){
  assert(existsSync(file),'Missing '+file)
  const content=read(file)
@@ -174,3 +174,11 @@ for(const file of all.filter(f=>f.includes('/scenes/'))){
 for(const value of Object.values(inkMap))if(typeof value==='string')assert(ui.toLowerCase().includes(value),'Missing style '+value)
 assert(ui.includes(typography.place),'Missing label font')
 console.log(all.length+' modules, '+ids.size+' requirements, universe, motion, scenes, styles and documentation passed')
+
+// TECH-010. Keep the gallery and its language in sync on both landing pages.
+for(const [file,suffix] of [['README.md',''],['README.zh-CN.md','-zh']]){
+ const images=Array.from(read(file).matchAll(/!\[[^\]]*\]\(([^)]+)\)/g),match=>match[1])
+ const expected=['heat','mars','moon','rocket','saturn'].map(name=>'docs/screenshots/'+name+suffix+'.jpg')
+ assert.deepEqual(images.sort(),expected,file+' must show all five localized screenshots')
+ for(const path of images)assert(readFileSync(path).length>0,path)
+}

@@ -1,3 +1,4 @@
+import {en,t} from '../i18n/locale.js'
 import {ringInsetVisible} from '../layers/saturn.js'
 import {frameSun} from '../camera/planet.js'
 import {closeCraft} from '../camera/approach.js'
@@ -39,14 +40,14 @@ export function saturnPanels(){
  icon('reset',x+145,y+31,18,cyan)
  zone('ringReset',x+126,y+10,38,42,()=>Object.assign(m,{elapsed:0,drift:0,playing:false}))
  label('星环形成',x+184,y+31,18,white,'left',600)
- label('潮汐解体假说',x+276,y+31,14,muted,'left')
+ label('潮汐解体假说',x+(en?330:276),y+31,14,muted,'left')
  ;[.5,1,2,4].forEach((v,i)=>tool('formationRate'+i,x+478+i*60,y+14,57,34,v+'×',()=>m.rate=v,m.rate===v,15))
  const l=x+47,span=638,u=m.elapsed/formationEnd
  rect(l,y+71,span,4,'#c6def144',2);if(u)rect(l,y+71,span*u,4,cyan,2)
  for(const [t,name] of stages){
   const px=l+span*t/formationEnd
   rect(px-1,y+68,3,10,white,2)
-  label(name,px,y+100,14,t<=m.elapsed?white:muted)
+  label(name,px-(en&&t===formationEnd?12:0),y+100,14,t<=m.elapsed?white:muted,'center',500,102)
   zone('ringJump'+t,px-42,y+85,84,32,()=>Object.assign(m,{elapsed:t,drift:0,playing:false}))
  }
  rect(l+span*u-7,y+66,14,14,white,7)
@@ -67,6 +68,6 @@ export function saturnPanels(){
  const tip=ring&&done&&closeCraft()?'正在跟随一块约 24 米宽的模拟冰块。拖动可环视，滚轮可拉远。':explanations[index]
  ctx.save();ctx.shadowColor='#030713';ctx.shadowBlur=8
  ctx.font='500 16px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
- ctx.lineWidth=3;ctx.strokeStyle='#030713af';ctx.strokeText(tip,W/2,y-24)
+ ctx.lineWidth=3;ctx.strokeStyle='#030713af';ctx.strokeText(t(tip),W/2,y-24)
  label(tip,W/2,y-24,16,white);ctx.restore()
 }

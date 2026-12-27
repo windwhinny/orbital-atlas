@@ -1,173 +1,60 @@
-# 星野 · 太阳系 0.18.0
+# Orbital Atlas
 
-本机优先。源码仓库首次使用运行 `npm ci` 和 `npm run build`，用 Chrome 打开 `assets/index.html`。目录版需完整解压并保留平级的 assets 和 offline 两个目录。单文件版 Orbital-Atlas.html 可以直接用浏览器打开，不需要本地服务。
+**English** · [简体中文](README.zh-CN.md)
 
-## 近看九颗天体
+Explore the Solar System in a browser or on a PICO 4. Watch the seasons change on Earth, follow a rocket into orbit, or zoom from Saturn’s rings down to a single piece of ice.
 
-点左上角当前天体名称，按距日顺序选取。也能从太阳系全景点击名称或标记。拖动可看背面，滚轮或双指缩放。底部可以启停自转、切换速度。七颗外观近景还能直接切换相邻天体。回到太阳系可按「播放公转」，与地球公转共用时钟。地球和土星仍保留已有教学操作。
+![Saturn casting a shadow across its rings, with the ring formation timeline open](docs/screenshots/saturn.jpg)
 
-| 入口参数 | 近景 | 建议观察 |
-|---|---|---|
-| `?body=mercury` | 水星 | 撞击坑和放射纹 |
-| `?body=venus` | 金星 | 亮黄色的厚云层 |
-| `?body=earth` | 地球 | 海陆、云层与城市夜光 |
-| `?body=mars` | 火星 | 水手谷和周围的高地 |
-| `?body=jupiter` | 木星 | 云带与大红斑 |
-| `?body=saturn` | 土星 | 星环与相互投影 |
-| `?body=uranus` | 天王星 | 浅青色大气与倾斜的条带 |
-| `?body=neptune` | 海王星 | 蓝色大气里的高空云 |
-| `?body=pluto` | 冥王星 | 浅色心形汤博区 |
+*Saturn and its rings. Select **Form rings** to follow an icy moon as it breaks apart in a 44-second simulation of one possible origin of the rings.*
 
-按[现行分类](https://science.nasa.gov/solar-system/planets/)，前八颗为行星，冥王星为矮行星。主尺度使用[行星尺寸资料](https://ssd.jpl.nasa.gov/planets/phys_par.html)，近景按半径安排不同拍摄距离。静态纹理来自 [Solar System Scope](https://www.solarsystemscope.com/textures/) 与[新视野号冥王星拼接图](https://science.nasa.gov/photojournal/pluto-color-map/)。冥王星南部缺测区域用低对比度霜色示意。海王星参考[牛津大学的颜色研究](https://www.physics.ox.ac.uk/news/true-colours-neptune-and-uranus)降低蓝色饱和度。云纹、明暗和色彩供教学观察，不能作为实时气象或测高数据。许可和处理说明见 assets/CREDITS.txt。
+## Run locally
 
-## 自转与参考线
+Use Node.js 22.12+ and a browser with WebGL 2.
 
-- 底部的 180 秒、60 秒、20 秒表示演示中转一圈所需的时间。地球点「自转」展开速度。实时档按 [JPL 恒星自转周期](https://ssd.jpl.nasa.gov/planets/phys_par.html)走时。金星、天王星、冥王星逆向旋转。气态行星用代表周期，云带没有分纬度模拟。
-- 右侧分别开「自转轴」「黄道面」「环日轨道」。在木星等近景中，赤道虚线上的点随球面转动。黄道面经过太阳，其他行星可能远离该平面。近景用经过行星中心的平行网格表示方向，拉远时淡入真实黄道面。轨道箭头表示公转方向。
-- 试试 `?body=uranus&axis=1`。先开自转，再拖动视角观察极轴和赤道。滚轮拉远可将天王星的轨道与其他轨道对照。各天体分别保留上次的播放、速度和图层设置，刷新页面恢复默认。
+```sh
+git clone https://github.com/windwhinny/orbital-atlas.git
+cd orbital-atlas
+npm ci
+npm run build
+```
 
-## 体验土星与星环
+Open `assets/index.html` in Chrome. Keep the generated `offline/` directory next to `assets/` so local files can load their textures. To take the app to a classroom, run `node build.mjs --standalone` and copy the resulting `offline/Orbital-Atlas.html` to the classroom computer.
 
-- 从土星点「看太阳」，镜头转到能看到太阳的方位。点「土星」回到正面。太阳光球半径始终为 695700 千米，光晕和四段弧便于辨认。转动到土星完全挡住太阳的位置时，光晕和标记也会消失。
-- 点「演示形成」，在前 19 秒内点右下放大窗，可贴近母卫星观看两端松动、逐层剥离。打开「焦点轨道」，在第 12 至 17 秒转动视角，观察大冰块和尘粒沿同一条轨道向前后延伸。拖到解体阶段再反向慢拖，可以检查同一碎块离开的先后顺序。
-- 成环后点「星环」并用滚轮拉近或拉远。整体呈连续的明暗环带，分辨率足够时才出现独立冰块。跟随的冰块约 24 米宽，周围环粒的厚度和大小参照 [NASA 卡西尼号环系说明](https://science.nasa.gov/mission/cassini/science/rings/)。云顶及径向纹理来自 [Solar System Scope](https://www.solarsystemscope.com/textures/)。
+The interface starts in English. Select **中文** in the upper right to switch to Chinese or **EN** to return. The browser remembers your choice when local storage is available.
 
-在左上角的天体菜单选「土星」，或在入口地址后加 `?body=saturn`。默认展示已形成的星环。点「演示形成」，用 44 秒观察一颗冰质卫星靠近土星、拉长、解体，碎片逐渐铺成环带。拖动时间轴或点阶段名可停下讲解。试着打开「焦点轨道」，比较内外侧碎片的绕行速度。
+## Four things to try
 
-点环带或选第四级「星环」跟随一块模拟冰块，也可用 `?body=rings` 直接进入。拖动环视，向后滚动看土星投在环带上的影子。再点「土星」可切回行星中心。
-
-这里演示的是[卫星潮汐解体这一类假说](https://news.mit.edu/2022/saturn-rings-tilt-missing-moon-0915)。[星环主要由水冰组成](https://science.nasa.gov/saturn/facts/)。行星和主要环带的尺寸参考 [NASA 环系资料](https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html)。形成历时、母卫星轨迹和局部冰块分布为教学示意。
-
-## 体验火箭发射
-
-从地球选择火箭可体验连续下降。切到「轨迹总览」后再选跟拍或侧视，镜头会沿途转向当前飞行阶段的主体。
-
-点击左上角「地球」下拉菜单里的「火箭」，也可以在地址后加 `?body=rocket`。点击「点火发射」即可开始「入轨释放」演示。默认从地面跟拍，想留在发射场看尾焰就选「地面定点」。滚轮缩放、拖动镜头或点「轨迹总览」看全程。点阶段名称可暂停在该节点，回拖可重新拼合箭体并恢复推进剂。
-
-建议先开「燃料透视」观察一级耗尽，再开「热力图」对比大气层内外，最后看卫星展开太阳翼。机位和图层都可以在播放时更换。点击复位可回到发射台。速度档调节的是分段压缩后的演示时间，顶部 T+ 显示模拟任务时间。
-
-演示中的卫星在 400 km 高度以约 7.67 km/s 沿圆轨道运行。右侧列出的第二宇宙速度约 11.2 km/s，是从地球表面逃逸的速度参考。参见[中国科学院力学研究所的科普说明](https://imech.cas.cn/science/lxyd/kp/202302/t20230228_6686036.html)。火箭、场地、受热、开舱及燃料均为教学示意，详细假设见[产品规范](docs/PRODUCT.md)。
-
-## 维护与文档
-
-| 入口 | 适合查阅的内容 |
-|---|---|
-| [AGENTS.md](AGENTS.md) | 开发前阅读顺序、修改边界、交付条件 |
-| [产品规范](docs/PRODUCT.md) | 实体和分组、独立控制与八个内部预设 |
-| [需求演化](docs/REQUIREMENTS.md) | 四类历史需求、替代关系、当前状态、未来计划 |
-| [界面规范](UI.md) | 面板、地名、经纬线、轴线和轨道的样式 |
-| [架构设计](docs/ARCHITECTURE.md) | 模块依赖、帧顺序、设计决策、并行扩展 |
-| [性能规范](docs/PERFORMANCE.md) | GPU 分工、懒加载、资源生命周期与测量 |
-| [开发说明](DEVELOPMENT.md) | 本机构建、回归、Android、标注 API |
-
-## 设备入口
-
-在 PICO 4 应用库中打开「星野 · 地球」，等待浏览器加载后点「进入 VR」。若浏览器保留旧标签页，请用新启动的页面。资源均已打包，支持离线。未访问约三分钟后本地服务自动停止，重新打开应用可恢复。
-
-手机端点底部的「视角」「运动」或「图层」展开，重复点击或点空白处收起。拖动画面转动视角，双指捏合缩放。点左上角当前天体可切换目标。
-
-VR 面板沿视野四周排开，转头看两侧，低头看运动控制。将任一手柄的光线指向地球，按住扳机移动，松开停下。左摇杆环绕，右摇杆缩放。扳机从时间轴起按只调时间。从按钮起按只触发按钮。侧握键可把面板召回到当前朝向。点右上角「退出 VR」返回平面页面，当前天体和设置保留。
-
-## 观察天宫与卫星
-
-进入天宫或任意编号卫星后，点击底部轨道高度旁的「‹」「›」，即可循环切换天宫及卫星 01 至 35。可以连续点击。镜头保留观察角度，自动采用目标的默认观察距离。点击面包屑中的地球或手动拉远，可以回到地球。
-
-从地球飞向天宫或编号卫星时，镜头跟随航天器的轨道位置，接近时逐步转向并减速。滚轮可以随时反向接管。
-
-从左上角的天体菜单选择「天宫」。要观察编号卫星，请在地球视角打开「卫星」和「标记」，点击轨道上的卫星光点。直达链接在网址后加 `?body=station` 或 `?body=sat-04`。
-
-拖拽围绕选中的航天器转动，滚轮或双指捏合控制距离。滚轮拉远到地球时仍保留航天器关注点，点左上面包屑「地球」切回地球控制。下方中央控制当前对象，左边控制地球自转。关注地球时，左侧改为绕日公转。
-
-## 观察月球
-
-在左上角「地球」下拉菜单里选「月球」，或直接点击画面中可见的月球和它的名称。月球较小时也可以点击四段弧标记。切到「月球望地」后，点击地球或名称可飞回原来的地球机位。也可从左上角菜单返回。预览地址加 `?body=moon` 可直接进入月球。当前版本以本机网页为验证环境。
-
-- 月球居中时，拖动旋转、滚轮缩放。点「正面」观察朝向地球的一侧，点「背面」看另一侧。正面和背面都经历昼夜。月球阴影和地形起伏始终开启。
-- 晨昏交界由自然明暗变化呈现。月面起伏采用 NASA 高程数据，右侧「标记」控制月海位置或地球名称。
-- 「月球望地」模拟在月面上方 82 千米看向地球，画面下缘是月球地平线。默认 1×，可用滚轮或望远镜按钮放大到 8×。亮面百分比按观察方向与太阳方向估算，不计食相遮挡。
-- 在月球默认视角观察晨昏线移动，切换到「月球望地」观察地球受光面的变化。底部的相位刻度始终指地球上所见的月相，拖动滑轨可对照观察。公转速度是演示速度，月球保持同步自转。太阳、地球和月球的尺寸与距离沿用同一教学模型。
-- 月球与地球共用月相和时间，独立保存图层。月球页面不显示地球卫星、气温、地磁场等控件。地球课程暂停，切回后可继续。
-
-## 大洲大洋
-
-地球右侧「大洲大洋」默认开启。转动地球即可查看七大洲和五大洋，含南大洋。陆地名称为近白色，海洋名称为浅蓝色。名称随地表转动，远离地球时自动淡出。关闭这个图层不影响日月名称和轨道标记。
-
-## 默认视角中的太阳和月球
-
-启动时采用能同时看到太阳、地球和蛾眉月的观察角度。拖动地球或使用左摇杆环绕。绕到向阳面时，太阳可能在观察者身后。日月移出视野或被地球挡住都符合这个观察位置的几何关系。切换底部「地月」里的月相和食相可以改变三者的位置。
-
-「标记」控制日月名称与定位框。小目标用近白色四段弧标出，名称默认在下方。日食时日月靠得很近，会合用一组弧线。指向卫星光点可查看名称。「太阳光线」默认关闭，可在「图层」中开启。开启后，近看时金线只显示太阳表面到地球向阳面的光路。拉远时，光线逐渐向四面八方展开，并保留一条照向地球的光线。移动亮点用来表示传播方向，速度为教学示意。关闭这两个图层仍可看到实体和真实比例的遮挡。初始月牙很小，可切到地球望月视角使用望远镜。
-
-## 关注点与缩放轴
-
-左上角面包屑的末项是关注点。点末项展开树形菜单。月球、天宫和 35 颗教学卫星都是「银河系 › 太阳系 › 地球」下的第四级。点地球返回父级。编号卫星保留在轨道图层中，菜单省略这些条目。也可以点击画面中的实体或名称。直接预览可在网址后加 ?body=moon 或 ?body=sun。
-
-缩放轴是内部取景路径。滚轮和双指捏合沿下表中的路径移动。点面包屑的太阳系、银河系也能拉远，原关注点会保留。
-
-| 关注点 | 由近至远 |
+| Earth · June solstice | Moon · Waxing gibbous |
 | --- | --- |
-| 天宫或教学卫星 | 航天器 → 地球 → 地月 → 地日 → 太阳系 → 银河系 |
-| 地球 | 地球 → 地月 → 地日 → 太阳系 → 银河系 |
-| 月球 | 月球 → 地月 → 地日 → 太阳系 → 银河系 |
-| 水星、金星、火星、木星、天王星、海王星、冥王星 | 所选天体 → 太阳系 → 银河系 |
-| 土星 | 土星 → 太阳系 → 银河系 |
-| 星环 | 星环 → 土星 → 太阳系 → 银河系 |
-| 太阳 | 太阳系 → 银河系 |
+| [![Earth with the June temperature map and subsolar latitude](docs/screenshots/heat.jpg)](docs/screenshots/heat.jpg) | [![Lunar terrain with labeled maria and a phase slider](docs/screenshots/moon.jpg)](docs/screenshots/moon.jpg) |
+| Turn on **Heat map**, then open **Orbit**. Compare the June and December solstices. Watch the gold line move between the tropics. | Drag the **Orbit** slider. Compare the lit terrain at first quarter and full Moon, then choose **View Earth** to reverse the perspective. |
+| **Rocket · First stage** | **Mars · Surface** |
+| [![First-stage engine firing above the coast with live simulated telemetry](docs/screenshots/rocket.jpg)](docs/screenshots/rocket.jpg) | [![Mars with Valles Marineris stretching across its surface](docs/screenshots/mars.jpg)](docs/screenshots/mars.jpg) |
+| Select **Launch**, enable **Fuel tanks** and scrub through stage separation. Follow the payload until its solar panels open. | Find Valles Marineris, start the planet spinning and turn on **Spin axis**. Drag to inspect the opposite hemisphere. |
 
-在地球望月或月球望地机位中拉远，望远镜会先退到 1×，镜头回到所选天体后继续拉远。月球路线先从月心过渡到地心，随后与地球路线共用地月和地日取景。地日尺度会自动移向太阳。反向缩放时，镜头回到原关注点。全程保留日期、运动和图层设置。
+## Controls
 
-## 大尺度教学示意
+Select the last name in the upper-left path to choose a target. The eight planets, Pluto, the Moon, Tiangong, a rocket and Saturn’s rings have close-up views. Select a satellite marker to follow it. Zooming out changes the framing while keeping the target selected.
 
-太阳系展示八大行星和冥王星的轨道。亮点和文字用于定位，亮点大小不表示行星直径。地球沿用课程的圆轨道和季节日期，其余对象用近似椭圆轨道，行星采用 [JPL 的近似算法](https://ssd.jpl.nasa.gov/planets/approx_pos.html)，冥王星使用旧版 J2000 根数。连续播放可以跨年，不能用于查询实时星历。银河系是程序生成的三维结构示意，参考 [NASA 对银河系尺度的说明](https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/)和[太阳系距银心的位置](https://science.nasa.gov/svs/milky-way-center-in-multiple-wavelengths/)。星点与旋臂没有逐星对应实测星表。
+| Device | Look around and zoom | Controls |
+| --- | --- | --- |
+| Desktop | Drag and scroll | Choose a view on the left, layers on the right and motion below. |
+| Phone or tablet | Drag and pinch | Tap a bottom control to open it. Tap again or touch empty space to close it. |
+| PICO 4 | Hold either trigger and drag, or use the left stick to orbit and the right to zoom | Open a secure WebXR page in the headset browser, select **Enter VR**, squeeze the grip to recenter and select **Exit VR** to leave. |
 
-## 公转轨道上的月份
+The camera, layers and motion controls work independently. Try pausing Earth’s spin while its orbit continues. To start at a specific target, append `?body=moon`, `?body=rocket`, `?body=saturn` or `?body=mars` to the page URL. Add `&axis=1` to show a planet’s reference lines.
 
-默认视角下，打开右侧「环日轨道」和「标记」。浅蓝标签标出当前月份。近看时，相邻月份的实际位置在视野外，「往 2 月」等提示沿轨道指向对应方向。滚轮向后滚或双指捏合，观察中心随距离从地球逐渐移到太阳。反向缩放会回到地球。拉远后，轨道刻度表示每月第一天，月名对应月中。月界沿用平年日历与太阳黄经模型。
+## What the model represents
 
-点击月份可跳到该月中旬，保留公转播放状态。拖动底部「绕日」时间轴可以逐日查看。预览地址加上 `?axis=1&play=1` 会从默认视角开启三项参考图层和公转播放。
+- Earth, the Moon and the Sun share a physical scale. The model uses a mean Earth–Moon distance of 384,400 km and an Earth–Sun distance of 1 AU. Close-up views frame each body separately. Markers stay legible even for very distant objects.
+- The heat map interpolates 1991–2020 monthly averages of air temperature at 2 m from NOAA PSL’s NCEP/NCAR Reanalysis 1. **Light** shows solar elevation at local noon. These layers let you compare climate with illumination.
+- Eclipse alignments, spacecraft trajectories and ring evolution are teaching models. Dates and orbital positions are approximate. The simulation cannot predict an eclipse or track a live mission.
 
-## 地轴与黄道面
+## Development and credits
 
-想看清四季，可以先暂停「自转」，打开「黄道面」和「自转轴」，然后拖动「绕日」日期轴。镜头跟着地心平移，地轴和背景星空保持朝向，太阳与昼夜交界随日期移动。打开热力图也能看到夜面。重新开启自转，就能同时看到地表转过昼夜交界。
+Run `npm run check` for the project contracts and `npm test` for the browser suite. Set `CHROME_BIN` to your Chrome executable if it is outside the default macOS location.
 
-右侧同时打开「自转轴」「黄道面」「环日轨道」，查看地球公转轨道、黄道面网格和垂线。蓝色公转轨道穿过地心。地心处的三维直角标记连接公转轨道切线与黄道面垂线，标注的 90° 是真实空间夹角。金色弧线标的是地轴和垂线之间的 23.44°。换观察方向时，屏幕上的投影角度会改变。
+The [user guide](docs/GUIDE.zh-CN.md), [architecture](docs/ARCHITECTURE.md), [UI conventions](UI.md), [requirements](docs/REQUIREMENTS.md) and [development notes](DEVELOPMENT.md) are in Chinese.
 
-地球近景下公转轨道接近直线。滚轮缩小即可看完整轨道，拖动可旋转。远处的地轴和直角标记放大显示，天体比例保持不变。打开带 `?axis=1` 的本机预览链接时默认开启三项参考图层。
-
-## 观察提示
-
-当前页面暂时撤下场景选择，保留教学标注与讲解接口。拖动地球时标记跟随目标。鼠标滚轮和双指捏合可缩放，地球望月视角下调整望远镜倍率。开发与 Agent 接口见 [开发约定](DEVELOPMENT.md)。
-
-## 页面导航
-
-[界面与状态规范](UI.md) 说明操作和每个场景的增量设置。左侧选视角，右侧选图层，底部调运动。点击底部某项名称向上展开参数，圆形按钮独立控制启停。地球的昼夜和云层常开。右侧可选图层直接点整行切换，低饱和浅蓝色表示开启。按住扳机拖动滑轨，侧握键可以召回面板。
-
-- 自转与公转分别计时。拖动日期不会改变公转开关。点「绕日」展开日期轴，可以直接选择春分、夏至、秋分和冬至。
-- 热力图包括气温和正午太阳高度两种显示。历史月均气温反映真实地轴倾角下的气候。太阳直射纬度用金线表示，地轴图层用低对比蓝灰线标示赤道。
-- 地月运动可用月球轨道角、八种月相、五步日食或月食来控制。角度以朝向太阳的方向为零度，在轨道平面内计量。点地球望月视角，再选望远镜可切换 1×、10×、50×。切勿直视真实太阳。
-- 天宫采用 400 km 高度、41.5° 倾角的近圆轨道。其他 35 颗为示意卫星，地磁场和太阳风也仅表示形状和运动方向。天宫按[国家航天局公布的构型和尺寸](https://www.cnsa.gov.cn/n6758823/n6758838/c10087703/content.html)近似搭建，神舟、天舟停靠组合用于教学。地球上的定位标记与近景跟踪共用同一条模拟轨道。
-
-## 验证
-
-安装 Node 22.12+ 与 Chrome 后，先运行 `npm ci`，再运行 `npm test`。可用 CHROME_BIN 指定浏览器。脚本检查三组状态互不覆盖、课程增量、各时钟独立性、模拟手柄射线操作，以及左右来光时玻璃和边框的亮度变化。
-
-## 比例和边界
-地球、月球和太阳半径分别取 6371、1737.4、695700 km。日地距离取 1 AU，地月平均距离取 384400 km，日全食示例取近地点附近 363000 km。比例用于几何投影，镜头放大对日月同步生效。月相与月食采用距地表 650 km 的近地视角，日食从太阳直射点附近向天顶观测。日月相对位置由教学日期、月相与食相控制，使用简化圆轨道，不对应实时星历。三维天体和局部航天器采用不同单位以保持渲染精度。星空为银河全景和装饰星点，不用于辨星。空间站舱体按公开尺寸近似，太阳翼、结构细节、云、日冕、地影颜色均为示意。轨道、气象、日月食不用于实况或预报。
-
-## 四季模型与数据
-采用平年的 365 天。以 3 月 20 日、6 月 21 日、9 月 23 日和 12 月 22 日为典型节气日期，分段插值太阳黄经，计算太阳赤纬、几何昼长和正午太阳高度。采用近圆轨道，忽略大气折射和太阳视半径。黄线表示太阳直射纬度，同一时刻只有该纬线上的一个点直射。
-
-气温图来自 NOAA PSL 提供的 NCEP/NCAR Reanalysis 1，1991–2020 年距地面 2 米空气温度的多年逐月平均。各月中点之间线性插值以获得平滑动画，非逐日实测。高斯网格原始分辨率为 192 × 94，南北极点取最近一圈纬度的均值。显示色标在 −30 到 30°C 之外饱和。海陆轮廓以底图补充。用 climate.py 可由原始 netCDF 文件重新生成离线数据。
-
-## 参考
-- https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis.derived/surface_gauss/air.2m.mon.ltm.1991-2020.nc
-- https://science.nasa.gov/earth/earth-observatory/climate-and-earths-energy-budget/
-- https://science.nasa.gov/moon/facts/
-- https://science.nasa.gov/moon/moon-phases/
-- https://science.nasa.gov/eclipses/types/
-- https://spaceplace.nasa.gov/seasons/en/
-- https://www.cnsa.gov.cn/n6758823/n6758838/c10087703/content.html
-- https://www.cmse.gov.cn/gfgg/201904/P020200225328481496691.pdf
-
-## 构建
-Mac 可在 assets 运行 python3 -m http.server 8000 --bind 127.0.0.1 后打开 http://127.0.0.1:8000 。使用 JDK 17 和 Android SDK 34。W 指向含 android-14（Build Tools 34.0.0）和 android-34/android.jar 的工作目录，执行 bash build.sh。保留本地开发密钥以便升级。资源授权见 assets/CREDITS.txt 和 assets/LICENSE。
+The globe and sky textures include work by [Solar System Scope](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lunar maps come from NASA’s Scientific Visualization Studio. See [asset credits](assets/CREDITS.txt) for datasets, modifications and attribution, and the [Three.js license](assets/LICENSE) for the bundled renderer.
