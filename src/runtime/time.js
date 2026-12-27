@@ -1,0 +1,17 @@
+import {scrubbing} from '../input/xr.js'
+import {advanceMotion} from '../motion/clock.mjs'
+import {r} from './setup.js'
+import {lunarSteps,motion,periods,satPeriods,years} from './state.js'
+import {onMoon} from './targets.js'
+import {displayDay,invalidate,lastHud,slide} from '../ui/session.js'
+
+const rates={periods,years,lunarSteps,satPeriods}
+function tickMotion(dt){
+ const before=Math.floor(motion.phase*45),stage=motion.stage
+ const heldChannel=scrubbing()&&slide?(slide.moon||slide.lunar?'phase':'date'):null
+ advanceMotion(motion,dt,rates,heldChannel)
+ if(before!==Math.floor(motion.phase*45)||stage!==motion.stage)invalidate()
+ if(!onMoon()&&Math.floor(motion.day)!==displayDay&&(!motion.orbiting||!r.xr.isPresenting||performance.now()-lastHud>=110))invalidate()
+}
+
+export {tickMotion}

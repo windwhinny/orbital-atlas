@@ -1,18 +1,12 @@
+import {inkMap} from '../rendering/style.mjs'
+import {$,T,mesh,scene} from '../runtime/setup.js'
+
 const board=$('board'),ctx=board.getContext('2d')
-let texture,W=1440,H=900,actions=[],slide=null,hover=''
 const panel=mesh(scene,new T.PlaneGeometry(2.32,1.45),0xffffff)
 panel.material.transparent=true;panel.material.depthTest=false;panel.material.depthWrite=false;panel.renderOrder=100
 panel.visible=false;panel.position.set(0,0,-1.45)
-const cyan='#bad9f6',white='#f1f5fa',muted='#bdc9d7'
-let flight=null,clock=0
-const levels=['银河系','太阳系','地球']
-const cams=['默认视角','空间站视角','地球望月']
-const earthLayerRows=[
- ['heat','热力图','temp'],['satellites','卫星','sat'],['axis','地轴','axis'],
- ['field','地磁场','field'],['wind','太阳风','wind'],['rays','太阳光线','rays'],
- ['geography','大洲大洋','globe']
-]
-const lessons=[0,1,2,4,5,6]
+const {accent:cyan,text:white,secondary:muted}=inkMap
+const lunarModes={4:'月相',5:'日食',6:'月食'}
 const icons={
  globe:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M2 12h20M12 2c-7 6-7 14 0 20c7-6 7-14 0-20',
  station:'M1 7h6v10H1zM17 7h6v10h-6zM7 12h10M10 5h4v14h-4zM1 12h6M17 12h6',
@@ -42,3 +36,5 @@ function rect(x,y,w,h,c,r=12,stroke){
 function label(str,x,y,size=18,color=white,align='center',weight=500){
  ctx.fillStyle=color;ctx.font=weight+' '+size+'px system-ui,sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(str,x,y)
 }
+
+export {board,ctx,cyan,icon,label,lunarModes,muted,panel,rect,white}

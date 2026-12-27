@@ -1,3 +1,4 @@
+import {inkMap,mapText,typography} from '../rendering/style.mjs'
 // Month locations belong to the Sun-centred orbit frame, never to the moving Earth.
 // The orbit and calendar use the same longitude function, including the year seam.
 export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}){
@@ -22,18 +23,18 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
  const anchors=midpoints.map(day=>point(day))
  const ticks=[]
  for(const v of boundaries)ticks.push(v.clone().multiplyScalar(.975),v.clone().multiplyScalar(1.036))
- const tickMarks=lines(scale,ticks,0xbadaff,.93)
+ const tickMarks=lines(scale,ticks,inkMap.orbit,.93)
  // A thin guide with arrows makes the direction legible even when time is paused.
  // With the axis layer on, its existing grid already supplies this guide.
  const guide=new T.Group();scale.add(guide)
- const ink=new T.MeshBasicMaterial({color:0x8ebfeb,transparent:true,opacity:.72,depthWrite:false})
+ const ink=new T.MeshBasicMaterial({color:inkMap.orbit,transparent:true,opacity:.72,depthWrite:false})
  const points=[]
  for(let i=0;i<512;i++){
   const a=i*Math.PI/256
   points.push(new V(Math.sin(a),0,Math.cos(a)))
  }
  const outline=new T.LineLoop(new T.BufferGeometry().setFromPoints(points),
-  new T.LineBasicMaterial({color:0x98cfff,transparent:true,depthWrite:false}))
+  new T.LineBasicMaterial({color:inkMap.orbit,transparent:true,depthWrite:false}))
  outline.renderOrder=9;guide.add(outline)
  const cone=new T.ConeGeometry(.014,.047,10),up=new V(0,1,0)
  for(const i of [2,6,10]){
@@ -53,9 +54,9 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
  }
  const geom=new T.BufferGeometry()
  geom.setAttribute('position',new T.Float32BufferAttribute(strip,3))
- const band=new T.Mesh(geom,new T.MeshBasicMaterial({color:0x90cff5,transparent:true,opacity:.97,side:T.DoubleSide,depthTest:false,depthWrite:false}))
+ const band=new T.Mesh(geom,new T.MeshBasicMaterial({color:inkMap.orbit,transparent:true,opacity:.97,side:T.DoubleSide,depthTest:false,depthWrite:false}))
  band.renderOrder=12;scale.add(band)
- const spoke=lines(scale,[new V(0,0,.055),new V(0,0,.96)],0xa7deff,.76,true)
+ const spoke=lines(scale,[new V(0,0,.055),new V(0,0,.96)],inkMap.orbit,.76,true)
 
  // One immutable glyph atlas and one quad batch for all labels and the Earth locator.
  const tileW=72,tileH=38,cols=4,rows=13
@@ -81,12 +82,8 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
     else g.rect(-27,-14,54,28)
     g.fillStyle=active?'#aad8f5':'#c2dcf4';g.fill()
     g.fillStyle='#10293d'
-   }else{
-    g.strokeStyle='#051020ee';g.lineWidth=3;g.lineJoin='round'
-    g.strokeText(str,0,0)
-    g.fillStyle=i===24?'#dfedfc':i===25?'#98e3ff':'#d6e5f6'
-   }
-   g.fillText(str,0,0)
+    g.fillText(str,0,0)
+   }else mapText(g,str,0,0,i>=24&&i<=25?inkMap.text:inkMap.accent,i>=40?typography.minor:typography.label)
   }
   g.restore()
  }

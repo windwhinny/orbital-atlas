@@ -1,3 +1,25 @@
+import {observer} from '../camera/astronomy.js'
+import {flight} from '../camera/flight.js'
+import {orbitPose,syncOrbitPose,updateSatellites} from '../camera/orbit.js'
+import {stops} from '../camera/ranges.js'
+import {atLargeScale,markersOn,zoomTravel} from '../camera/zoom.js'
+import {earthPlaces} from '../features/earth/places.mjs'
+import {moonPlaces} from '../features/moon/places.mjs'
+import {beam,directRing,ecliptic,latBand,lines,locators,polar} from './guides.js'
+import {createOrbitCalendar} from './orbit-calendar.mjs'
+import {createOuterSpace} from './outer-space.mjs'
+import {createWind} from './wind.mjs'
+import {calendar,longitudeAt,midpoints,starts} from '../motion/calendar.js'
+import {inkMap} from '../rendering/style.mjs'
+import {createSurfaceLabels} from '../rendering/surface-labels.mjs'
+import {lunar,moon,orbit,ready,sunBall} from '../runtime/entities.js'
+import {AU,D,RE,RM,T,U,V,axis,cam,frame,group,scene,sky,starfield,tau,world} from '../runtime/setup.js'
+import {camera,layers,motion} from '../runtime/state.js'
+import {onMoon} from '../runtime/targets.js'
+import {cards} from '../runtime/teaching.js'
+import {H,W} from '../ui/layout.js'
+import {hover,tab} from '../ui/session.js'
+
 // A centred, tilted dipole in the rotating terrestrial frame.
 const magnetic=group(world)
 magnetic.rotation.x=.16
@@ -23,13 +45,15 @@ function prepareOuterSpace(){
 function syncLayers(dt){
  const {focus,section}=camera
  const here=onMoon(),s=zoomTravel()
- if(here&&!lunarSites)lunarSites=createLunarSites({T,scene,RM})
- if(lunarSites)lunarSites.update(here&&s<.25&&layers.moonMarkers&&!focus&&!flight,moon,W,H,cam.fov)
+ const showMaria=here&&s<.25&&layers.moonMarkers&&!focus&&!flight
+ if(showMaria&&!lunarSites)lunarSites=createSurfaceLabels({T,scene,radius:RM,entries:moonPlaces})
+ if(lunarSites)lunarSites.update(showMaria,moon,W,H,cam.fov,145,cards.box)
  const outer=atLargeScale()
  const surface=!outer&&!here&&frame.visible&&section===2&&!camera.view
  const showPlaces=surface&&layers.geography&&ready&&(!flight||flight.toEarth)
- if(showPlaces&&!geography)geography=createGeography({T,scene,RE})
- if(geography)geography.update(showPlaces,frame,axis,world,W,H,cam.fov,tab,cards.box,flight?.toEarth?T.MathUtils.smoothstep(flight.time/flight.duration,.75,.98):1)
+ if(showPlaces&&!geography)geography=createSurfaceLabels({T,scene,radius:RE,entries:earthPlaces})
+ if(geography)geography.update(showPlaces,frame,W,H,cam.fov,tab<0?94:tab===0||tab===3?170:248,cards.box,
+  flight?.toEarth?T.MathUtils.smoothstep(flight.time/flight.duration,.75,.98):1,axis,world)
  const {dec,climateMonth,month,longitude}=calendar(motion.day)
  U.heat.value=!here&&layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
  lines.visible=surface&&layers.axis
@@ -73,8 +97,8 @@ function syncLayers(dt){
 }
 // Direction cues remain readable when an entire axis or incoming ray is outside a low orbit camera.
 const cueGroup=group(scene)
-const poleCue=new T.ArrowHelper(new V(0,1,0),new V(-.31,.105,-1),.085,0x7eeeff,.022,.014)
-const sunCue=new T.ArrowHelper(new V(1,0,0),new V(.31,.105,-1),.085,0xffd578,.022,.014)
+const poleCue=new T.ArrowHelper(new V(0,1,0),new V(-.31,.105,-1),.085,inkMap.axis,.022,.014)
+const sunCue=new T.ArrowHelper(new V(1,0,0),new V(.31,.105,-1),.085,inkMap.angle,.022,.014)
 cueGroup.add(poleCue,sunCue)
 function cue(ar,v,enabled){
  ar.visible=enabled
@@ -82,10 +106,13 @@ function cue(ar,v,enabled){
  if(v.lengthSq()<.0001)v.x=1
  ar.setDirection(v.normalize())
 }
+const hintDirection=new V()
 function indicators(){
  cueGroup.visible=!onMoon()&&frame.visible&&camera.section===2&&!camera.view&&(camera.nearby||camera.focus!==0)
  if(!cueGroup.visible)return
- const n=new V(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion)
+ const n=hintDirection.set(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion)
  cue(poleCue,n,layers.axis)
- cue(sunCue,U.sun.value.clone().negate(),layers.rays)
+ cue(sunCue,hintDirection.copy(U.sun.value).negate(),layers.rays)
 }
+
+export {indicators,orbitCalendar,outerSpace,syncLayers}

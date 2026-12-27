@@ -1,3 +1,14 @@
+import {bodies,eX,eY,eZ,normalEcl,observer,orbitBasis,orbitObserver,scratchRotation} from './astronomy.js'
+import {baseDistance,stops,zoomDistance} from './ranges.js'
+import {moonDistance,solarEnd,solarStart} from './zoom.js'
+import {coords,locators,mark,northArrow,sp} from '../layers/guides.js'
+import {calendar} from '../motion/calendar.js'
+import {haze,rail,sats,station,sunBall,track} from '../runtime/entities.js'
+import {AU,D,R0,RE,T,V,axis,frame,pi,world} from '../runtime/setup.js'
+import {camera,layers,motion} from '../runtime/state.js'
+import {onMoon} from '../runtime/targets.js'
+
+const stationTilt=new T.Quaternion(),stationAxis=new V(1,0,0),satPosition=new V()
 function space(){
  const {pitch,focus,nearby,yaw}=camera
  const {dec}=calendar(motion.day)
@@ -14,7 +25,7 @@ function space(){
   const down=(nearby?1.55:1.12)+pitch*.46
   frame.position.set(0,-Math.sin(down),-Math.cos(down)).multiplyScalar(R0)
   frame.rotation.set(-down,q-pi/2,0,'XYZ')
-  frame.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new V(1,0,0),-track.rotation.x))
+  frame.quaternion.multiply(stationTilt.setFromAxisAngle(stationAxis,-track.rotation.x))
   axis.rotation.z=0
 
  }
@@ -28,8 +39,8 @@ function updateSatellites(){
  rail.visible=layers.markers
  if(!layers.markers)return
  frame.updateMatrixWorld(true)
- if(camera.focus===0&&!camera.nearby)mark(sp,station.getWorldPosition(new V()))
- const p=new V()
+ if(camera.focus===0&&!camera.nearby)mark(sp,station.getWorldPosition(satPosition))
+ const p=satPosition
  for(let i=0;i<sats.length;i++)sats[i].a.getWorldPosition(p).toArray(coords,i*3)
  locators.geometry.attributes.position.needsUpdate=true
 }
@@ -47,7 +58,7 @@ function placeOrbitCamera(fromMoon=false){
  if(!fromMoon||-Math.log(zoom)>=.76)lunarTwist=null
  const depth=orbitPose.depth=fromMoon?moonDistance(zoom):zoomDistance(zoom)
  const k=T.MathUtils.smootherstep(Math.log(depth/RE),Math.log(16),Math.log(.14*AU/RE))
- const center=orbitPose.center=T.MathUtils.smootherstep(depth,solarStart,solarEnd)
+ const center=orbitPose.center=stops.year.pivot==='sun'?T.MathUtils.smootherstep(depth,solarStart,solarEnd):0
  orbitPose.far=T.MathUtils.smootherstep(depth/AU,.19,1.12)
  // Carry only the change in longitude while pulling back. A paused
  // calendar never rotates the camera in azimuth, whatever the date.
@@ -70,8 +81,8 @@ function placeOrbitCamera(fromMoon=false){
  // Keep the Sun, Earth and orbit in one rigid frame. Only the observer's
  // target moves along the Earth–Sun segment. No scene switch or camera cut.
  frame.position.set(0,depth*.075,-depth)
- orbitPole.set(1,0,0).applyQuaternion(observer)
- frame.position.addScaledVector(orbitPole,-AU*center)
+ orbitPole.copy(bodies.sun).applyQuaternion(observer)
+ frame.position.addScaledVector(orbitPole,-center)
  if(fromMoon&&-Math.log(zoom)<stops.pair.stop){
   // Turn while the observer is still close to the Moon, then shift
   // the pivot when both bodies fit. Keep their separation unchanged.
@@ -109,3 +120,8 @@ function syncOrbitPose(longitude){
   northArrow.setLength(length,length*.15,length*.08)
  }
 }
+
+function resetLunarTwist(){lunarTwist=null}
+function keepHeading(){camera.yaw+=heading;heading=0}
+
+export {heading,keepHeading,orbitPose,placeOrbitCamera,resetLunarTwist,space,syncOrbitPose,updateSatellites}

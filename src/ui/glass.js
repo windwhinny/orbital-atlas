@@ -1,3 +1,10 @@
+import {flight} from '../camera/flight.js'
+import {globe,haze,moon,sunBall} from '../runtime/entities.js'
+import {T,V,cam,group,r,scene,sky,starfield} from '../runtime/setup.js'
+import {bindings} from '../runtime/teaching.js'
+import {panel} from './drawing.js'
+import {H,W} from './layout.js'
+
 // The backdrop contains only world objects. It never samples the interface itself.
 // Share a small cyclopean capture between the two eyes and reproject each eye's rays.
 const frosted=group(scene),panes=[],glassQuad=new T.PlaneGeometry(1,1)
@@ -140,3 +147,8 @@ function illuminate(t,xr){
   r.setRenderTarget(old);r.xr.enabled=wasXR
  }
 }
+
+function resetPanes(){paneCount=0;panes.forEach(o=>o.visible=false)}
+function invalidateGlass(){dirtyGlass=true}
+
+export {frosted,glass,glassCommon,glassQuad,illuminate,invalidateGlass,paneVertex,resetPanes}

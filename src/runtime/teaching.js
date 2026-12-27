@@ -1,3 +1,24 @@
+import {createAnchors} from '../annotation/anchors.mjs'
+import {createAxisGuide} from '../annotation/axis-guide.mjs'
+import {createCards} from '../annotation/cards.mjs'
+import {createLeader} from '../annotation/leader.mjs'
+import {createProjection} from '../annotation/projection.mjs'
+import {createValidator} from '../annotation/schema.mjs'
+import {flight,remote} from '../camera/flight.js'
+import {atLargeScale} from '../camera/zoom.js'
+import {createBindings} from '../motion/bindings.mjs'
+import {calendar} from '../motion/calendar.js'
+import {director} from './directors.js'
+import {corona,lunar,moon,orbit,path,ready,station,sunBall,visitor} from './entities.js'
+import {RE,RM,RS,T,U,V,axis,cam,frame,magnify,obliquity,r,rad,world} from './setup.js'
+import {camera,layers,motion} from './state.js'
+import {onMoon} from './targets.js'
+import {tool,zone} from '../ui/controls.js'
+import {ctx,cyan,label,muted,panel,white} from '../ui/drawing.js'
+import {frosted,glass,glassCommon,glassQuad,paneVertex} from '../ui/glass.js'
+import {H,W,refresh} from '../ui/layout.js'
+import {hudDirty,invalidate,tab} from '../ui/session.js'
+
 const bindings=createBindings({T,U,lunar,sunBall,motion,calendar,obliquity})
 const anchors=createAnchors({T,world,frame,axis,moon,sunBall,lunar,station,orbit,path,corona,U,RE,RM,RS,visitor})
 const projectAnchor=createProjection({T,cam,panel,anchors,magnify})
@@ -6,18 +27,16 @@ const guideAxis=createAxisGuide({T,axis,frame,rad,obliquity})
 const makeLeader=()=>createLeader({T,parent:frosted,quad:glassQuad,vertex:paneVertex,common:glassCommon})
 const regionNormal=new V()
 const pointerLine=makeLeader(),secondaryMark=makeLeader()
-let lastHud=0,hudDirty=false,side='left',hiddenTarget=false,previousNote,age=0
-function invalidate(){hudDirty=true}
-const director=createDirector({invalidate})
-const cards=createCards({ctx,glass,label,tool,zone,white,muted,cyan,format:bindings.format,director,camera})
+let side='left',hiddenTarget=false,previousNote,age=0
+const cards=createCards({ctx,glass,label,tool,zone,white,muted,cyan,format:bindings.format,getDirector:()=>director,camera})
 window.orbitalAtlas=Object.freeze({
  listAnchors:()=>anchors.keys.slice(),
- annotate:data=>director.show(validateNote(data)),clear:director.close,
+ annotate:data=>director.show(validateNote(data)),clear:()=>director.close(),
  play:steps=>{
   if(!Array.isArray(steps)||!steps.length)throw TypeError('请提供讲解步骤')
   director.start(steps.map(validateNote))
  },
- next:director.next,previous:director.prev,pause:director.pause,
+ next:()=>director.next(),previous:()=>director.prev(),pause:()=>director.pause(),
  interrupt:data=>director.interrupt(validateNote(data)),
  resume:()=>{if(director.question)director.resume();else if(!director.playing)director.toggle()},
  status:()=>({step:director.index+1,playing:director.playing&&!director.question,anchor:director.note?.anchor,hidden:hiddenTarget})
@@ -29,8 +48,8 @@ function updateTeaching(t,xr,dt){
  }
  age+=dt
  pointerLine.hide();secondaryMark.hide()
- const active=note&&!atLargeScale()&&!onMoon()&&camera.section===2&&ready
- const showAxis=!!active&&note.anchor.startsWith('earth.axis')&&camera.focus===0&&!remote()&&!camera.nearby&&!flight
+ const active=note&&!atLargeScale()&&camera.section===2&&ready
+ const showAxis=!!active&&!onMoon()&&note.anchor.startsWith('earth.axis')&&camera.focus===0&&!remote()&&!camera.nearby&&!flight
  guideAxis(showAxis&&!layers.axis,showAxis?calendar(motion.day).longitude:0,layers.axis)
  U.region.value.w=2
  if(!active){if(hudDirty)refresh();return}
@@ -65,3 +84,5 @@ function updateTeaching(t,xr,dt){
   if(visible(q))secondaryMark.move(q.x,q.y,q.x,q.y,W,H,t*.001,1,true)
  }
 }
+
+export {bindings,cards,hiddenTarget,side,updateTeaching,validateNote}

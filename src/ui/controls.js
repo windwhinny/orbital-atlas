@@ -1,3 +1,19 @@
+import {cams,earthLayerRows} from '../features/earth/controls.mjs'
+import {setDay} from '../runtime/motion.js'
+import {stops,zoomTree} from '../camera/ranges.js'
+import {currentScale,flyToScale} from '../camera/zoom.js'
+import {enterVR} from '../input/xr.js'
+import {calendar,phases,seasons,starts,terms} from '../motion/calendar.js'
+import {cameraChoice,choose,flipLayer,navigate,setCamera} from '../runtime/commands.js'
+import {registry} from '../runtime/registry.js'
+import {pi,r,rad,tau} from '../runtime/setup.js'
+import {baseLayers,camera,lastScene,layers,motion} from '../runtime/state.js'
+import {ctx,cyan,icon,label,lunarModes,muted,rect,white} from './drawing.js'
+import {glass} from './glass.js'
+import {H,W} from './layout.js'
+import {bodySelector} from './moon.js'
+import {actions,hover,setSlider,setTab,slide,tab} from './session.js'
+
 function zone(id,x,y,w,h,fn){actions.push({id,x,y,w,h,fn})}
 function row(items,y,h=44,width=842){
  const w=width/items.length,x=(W-width)/2
@@ -9,7 +25,7 @@ function row(items,y,h=44,width=842){
  })
 }
 function breadcrumb(){
- const {section}=camera
+ const trail=zoomTree.breadcrumb(camera.body),section=trail.length-1
  const x=38
  ctx.save();ctx.translate(x+20,45);ctx.strokeStyle=cyan;ctx.lineWidth=1.6
  for(const [a,b,t] of [[13,13,0],[21,6,-.56]]){ctx.beginPath();ctx.ellipse(0,0,a,b,t,0,tau);ctx.stroke()}
@@ -18,8 +34,9 @@ function breadcrumb(){
  ctx.save();ctx.font='13px monospace';ctx.fillStyle=muted;ctx.textBaseline='middle'
  Array.from('ORBITAL ATLAS').forEach((ch,i)=>ctx.fillText(ch,x+111+9*i,45));ctx.restore()
  let cursor=x
- levels.slice(0,section+1).forEach((name,i)=>{
-  if(i===2){bodySelector(cursor);return}
+ trail.forEach((node,i)=>{
+  const name=stops[node].name
+  if(node===camera.body){bodySelector(cursor);return}
   const id='level'+i,w=name.length*18
   label(name,cursor,90,18,i===section||hover===id?cyan:muted,'left')
   zone(id,cursor-6,70,w+14,40,()=>navigate(i))
@@ -105,11 +122,11 @@ function motionBar(){
   rect(l+9,y+13,30,30,run?'#bcdafe2b':'#ffffff12',15,hover==='run'+i?'#ffffffcc':run?'#b8daff4a':'#ffffff36')
   if(run){for(const off of [19,26])rect(l+off,y+22,3,12,fg,1)}
   else {ctx.fillStyle=fg;ctx.beginPath();ctx.moveTo(l+20,y+22);ctx.lineTo(l+30,y+28);ctx.lineTo(l+20,y+34);ctx.fill()}
-  zone('run'+i,l,y+4,46,48,()=>m[key]=!m[key])
+  zone('run'+i,l,y+4,46,48,()=>{if(key==='auto'&&!m.auto)m.phasePlayback='step';m[key]=!m[key]})
   label(name,l+48,y+28,16,white,'left',550)
   label(value,l+115,y+28,15,open?cyan:muted)
   ctx.beginPath();ctx.moveTo(l+148,y+(open?26:30));ctx.lineTo(l+152,y+(open?30:26));ctx.lineTo(l+156,y+(open?26:30));ctx.lineWidth=1.35;ctx.strokeStyle=muted;ctx.stroke()
-  zone(id,l+46,y+4,122,48,()=>tab=open?-1:i)
+  zone(id,l+46,y+4,122,48,()=>setTab(open?-1:i))
   if(i<3)rect(l+168.5,y+18,1,20,'#ffffff22',0)
  })
  if(tab<0)return
@@ -126,7 +143,7 @@ function motionBar(){
   const hours=24*Math.acos(-Math.tan(40*rad)*Math.tan(dec))/pi
   label('直射 '+direct+'　北纬 40° 昼长 '+hours.toFixed(1)+' h　正午 '+(50+deg).toFixed(1)+'°',x+20,start+25,16,white,'left')
   speeds(x+496,start+7,87)
-  slide={x:x+26,w:802,y:start+47}
+  setSlider({x:x+26,w:802,y:start+47})
   rect(slide.x,start+54,802,5,'#ffffff35',3)
   rect(slide.x,start+54,Math.max(1,802*m.day/365),5,cyan,3)
   starts.forEach((d,i)=>{
@@ -138,11 +155,11 @@ function motionBar(){
   rect(slide.x+802*m.day/365-9,start+47,18,18,cyan,9)
   seasons.forEach((n,i)=>tool('term'+i,x+16+i*207,start+89,201,38,n,()=>setDay(terms[i]),Math.floor(m.day)===terms[i]))
  }else if(tab===2){
-  ;[4,5,6].forEach((v,i)=>tool('kind'+v,x+15+i*107,start+9,100,36,names[v],()=>{m.lunarKind=v;m.timer=0},m.lunarKind===v))
+  ;[4,5,6].forEach((v,i)=>tool('kind'+v,x+15+i*107,start+9,100,36,lunarModes[v],()=>{m.lunarKind=v;m.timer=0;m.phasePlayback='step'},m.lunarKind===v))
   label('每步',x+486,start+27,16,muted)
   speeds(x+532,start+9,102)
   if(m.lunarKind===4){
-   slide={x:x+164,y:start+50,w:652,moon:true}
+   setSlider({x:x+164,y:start+50,w:652,moon:true})
    label('月球轨道角 '+Math.round(m.phase*45)+'°',x+82,start+68,16,cyan)
    rect(slide.x,start+65,slide.w,6,'#ffffff35',3)
    rect(slide.x,start+65,Math.max(1,slide.w*m.phase/8),6,cyan,3)
@@ -160,16 +177,18 @@ function motionBar(){
  }
 }
 function lessonBar(){
- const widths=[86,86,116,86,86,86]
+ const items=registry.list(camera.body)
+ if(!items.length)return
+ const widths=items.map(item=>item.title.length*15+56)
  const w=widths.reduce((sum,n)=>sum+n,0)+14,x=(W-w)/2,y=20
  glass(x,y,w,48,24)
  let l=x+7
- lessons.forEach((i,j)=>{
-  const id='lesson'+i,left=l,width=widths[j],active=i===mode
-  pill(id,left+1,y+6,width-2,36,active)
-  icon(['day','seasons','sat','moon','solar','lunar'][j],left+21,y+24,18,active?ink:muted)
-  label(names[i],left+width/2+11,y+24,16,active?ink:white,'center',active?580:430)
-  zone(id,left,y-1,width,50,()=>choose(i))
+ items.forEach(({id,button,title,icon:glyph},j)=>{
+  const width=widths[j],active=lastScene.get(camera.body)===id
+  pill(button,l+1,y+6,width-2,36,active)
+  icon(glyph,l+21,y+24,18,active?ink:muted)
+  label(title,l+width/2+11,y+24,16,active?ink:white,'center',active?580:430)
+  zone(button,l,y-1,width,50,()=>choose(id))
   l+=width
  })
 }
@@ -206,3 +225,5 @@ function outerPanels(){
  glass(W/2-221,H-80,442,54,27)
  label(text,W/2,H-53,16,white)
 }
+
+export {breadcrumb,divider,ink,legend,lessonBar,motionBar,outerPanels,pill,sidebars,tool,zone}

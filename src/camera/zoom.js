@@ -1,25 +1,20 @@
-// One logarithmic travel coordinate. Leave room for fine adjustments near
-// Earth, at lunar distance and at the annual orbit, crossing empty space faster.
-const baseDistance=4.14*RE,zoomExtra=7.1
-const yearZoom=baseDistance*Math.exp(zoomExtra)/(4.35*AU)
-const zoomTree=createZoomTree(-Math.log(yearZoom))
-const stops=zoomTree.nodes
-const systemZoom=zoomTree.zoom('system'),outerZoom=zoomTree.zoom('galaxy')
-function zoomDistance(zoom){
- const s=-Math.log(zoom)
- if(s>stops.year.stop){
-  const t=s-stops.year.stop,width=stops.system.stop-stops.year.stop
-  const k=t+(Math.log(90/4.35)-width)*T.MathUtils.smootherstep(t,0,width)
-  return 4.35*AU*Math.exp(k)
- }
- const extra=3*T.MathUtils.smootherstep(s,0,stops.pair.stop)+(zoomExtra-3)*T.MathUtils.smootherstep(s,1.37,2.45)
- return baseDistance*Math.exp(s+extra)
-}
+import {flight,transition} from './flight.js'
+import {advanceMoonZoom,cancelLunarZoom,zoomMoon} from './moon.js'
+import {heading,keepHeading} from './orbit.js'
+import {baseDistance,outerZoom,stops,yearZoom,zoomDistance,zoomTree} from './ranges.js'
+import {earthView} from './views.mjs'
+import {stopInertia} from '../input/inertia.js'
+import {director} from '../runtime/directors.js'
+import {D,RM,T} from '../runtime/setup.js'
+import {camera,layers} from '../runtime/state.js'
+import {lunarViewpoint,onMoon} from '../runtime/targets.js'
+import {invalidate,setBodyMenu} from '../ui/session.js'
+
 function isOrbitCamera(){
  return !camera.focus&&!camera.nearby&&!camera.view
 }
 function zoomTravel(){return isOrbitCamera()?-Math.log(camera.zoom):camera.view===1?stops.pair.stop:camera.view===2?stops.year.stop:0}
-function atLargeScale(){return zoomTravel()>=stops.system.enter||camera.body==='sun'}
+function atLargeScale(){return zoomTravel()>=stops.system.enter||stops[camera.body].stop===undefined}
 function markersOn(){return onMoon()?layers.moonMarkers:layers.markers}
 function currentScale(){return zoomTree.at(camera.body,zoomTravel())}
 function moonDistance(zoom){
@@ -43,13 +38,13 @@ function updateScaleLabel(){
 const enterSolar=Math.exp(-stops.year.enter),leaveSolar=Math.exp(-2.85)
 const solarStart=zoomDistance(enterSolar),solarEnd=zoomDistance(leaveSolar)
 let zoomGoal=null,opticalGoal=null,outward=0
-function cancelZoom(){lunarZoomGoal=null;zoomGoal=opticalGoal=null;outward=0}
+function cancelZoom(){cancelLunarZoom();zoomGoal=opticalGoal=null;outward=0}
 function queueZoom(factor){
  if(zoomGoal!==null&&(factor-1)*(zoomGoal-camera.zoom)<0)cancelZoom()
  const start=zoomGoal??camera.zoom
- const limit=camera.body==='sun'?systemZoom:onMoon()?3.25:1.75
+ const limit=stops[camera.body].maxZoom??zoomTree.zoom(zoomTree.path(camera.body)[0])
  let goal=T.MathUtils.clamp(start*factor,outerZoom,limit)
- if(camera.body!=='sun'){
+ if(stops[camera.body].stop!==undefined){
   if(factor<1&&start>=enterSolar&&goal<=enterSolar&&goal>yearZoom*.78)goal=yearZoom
   if(factor>1&&start<leaveSolar&&goal>=leaveSolar)goal=Math.max(goal,enterSolar)
  }
@@ -104,7 +99,7 @@ function advanceZoom(dt){
  if(!isOrbitCamera()){cancelZoom();return}
  const gap=Math.log(zoomGoal/camera.zoom)
  // Keep the bearing acquired during orbital playback when returning.
- if(gap>0&&heading){camera.yaw+=heading;heading=0}
+ if(gap>0&&heading){keepHeading()}
  const s=-Math.log(camera.zoom)
  const pair=T.MathUtils.smoothstep(s,.58,.96)*(1-T.MathUtils.smoothstep(s,1.36,1.7))
  const speed=1.68-.86*pair-.94*T.MathUtils.smoothstep(s,2,2.32)*(1-T.MathUtils.smoothstep(s,2.95,3.5))
@@ -114,8 +109,8 @@ function advanceZoom(dt){
 }
 
 function flyToScale(id){
- if(!zoomTree.path(camera.body).includes(id))return
- stopInertia();cancelZoom();director.pause();bodyMenu=false
+ if(!zoomTree.allows(camera.body,id))return
+ stopInertia();cancelZoom();director.pause();setBodyMenu(false)
  if(!isOrbitCamera()){
   if(onMoon())lunarViewpoint(0)
   else pullBack(Math.exp(-.076))
@@ -123,3 +118,5 @@ function flyToScale(id){
  zoomGoal=zoomTree.zoom(id)
  invalidate()
 }
+
+export {advanceZoom,atLargeScale,cancelZoom,currentScale,flyToScale,isOrbitCamera,markersOn,moonDistance,moonOrbitOpacity,queueZoom,solarEnd,solarStart,updateScaleLabel,zoomBy,zoomTravel}

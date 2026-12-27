@@ -1,12 +1,17 @@
+import {otherBodyVisible} from '../rendering/visibility.js'
+import {flight} from '../camera/flight.js'
+import {orbitPose} from '../camera/orbit.js'
+import {atLargeScale,currentScale,zoomTravel} from '../camera/zoom.js'
+import {orbitCalendar,outerSpace} from '../layers/environment.js'
+import {bodyNames} from '../layers/guides.js'
+import {moon,ready,sunBall} from '../runtime/entities.js'
+import {D,RE,RM,RS,U,cam,frame,magnify,r,rad} from '../runtime/setup.js'
+import {camera} from '../runtime/state.js'
+import {selectBody} from '../runtime/targets.js'
+import {H,W} from '../ui/layout.js'
+
 // Project the same sphere as the shader (including the optical zoom).
 // The enlarged pointer target is in HUD pixels and never changes body scale.
-const pickRay=new V(),pickMiss=new V()
-function otherBodyVisible(p,radius,blocker,blockRadius){
- const range=p.length()
- pickRay.copy(p).divideScalar(range)
- const d=blocker.dot(pickRay)
- return d<=0||d>=range||pickMiss.copy(blocker).addScaledVector(pickRay,-d).length()+radius*d/range>blockRadius
-}
 function pickBody(name){return {id:'go-'+name,body:name,fn:()=>selectBody(name)}}
 const moonTarget=pickBody('moon'),earthTarget=pickBody('earth'),sunTarget=pickBody('sun')
 function bodyTarget(x,y){
@@ -45,3 +50,5 @@ function bodyTarget(x,y){
  }
  return best
 }
+
+export {bodyTarget}

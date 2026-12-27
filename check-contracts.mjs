@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict'
+import {readFileSync,readdirSync,existsSync} from 'node:fs'
+import {parse} from 'acorn'
+import {analyze} from 'eslint-scope'
+import {catalog,compileUniverse,createZoomTree} from './src/universe/catalog.mjs'
+import {advanceMotion} from './src/motion/clock.mjs'
+import {createSceneRegistry,commitPatch} from './src/lessons/registry.mjs'
+import {inkMap,typography} from './src/rendering/style.mjs'
+
+const read=file=>readFileSync(file,'utf8')
+const all=readdirSync('src',{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>/\.m?js$/.test(f))
+const globals=new Set(('Array Boolean Error Float32Array Float64Array Infinity JSON Map Math NaN Number Object Promise Set String Symbol TypeError Uint16Array Uint32Array Uint8Array undefined').split(' '))
+const browser=new Set('Path2D THREE URLSearchParams devicePixelRatio document fetch innerHeight innerWidth location navigator performance requestIdleCallback setInterval window'.split(' '))
+for(const file of all){
+ const code=read('src/'+file)
+ const pure=/^(universe|motion)\//.test(file)||file.includes('/scenes/')
+ const ast=parse(code,{sourceType:'module',ecmaVersion:2022,ranges:true,locations:true})
+ const scope=analyze(ast,{sourceType:'module',ecmaVersion:2022}).globalScope
+ for(const ref of scope.through){
+  const id=ref.identifier
+  assert(!ref.isWrite()&&(globals.has(id.name)||!pure&&browser.has(id.name)),file+':'+id.loc.start.line+' undeclared '+id.name)
+ }
+ if(pure)for(const stmt of ast.body)if(stmt.type==='ImportDeclaration'){
+  assert(!/(runtime|ui|input|rendering|layers)\//.test(stmt.source.value),file+' imports '+stmt.source.value)
+ }
+ if(file.startsWith('features/')&&file.endsWith('/places.mjs'))assert(!/CanvasTexture|\.font\s*=|SpriteMaterial|#[0-9a-f]{6}/i.test(code),file+' must contain data only')
+}
+const tree=createZoomTree(3)
+for(const id of ['system','year','pair','galaxy','__proto__','constructor','missing',null,['earth']]){
+ assert.equal(tree.isEntity(id),false)
+ assert.equal(tree.path(id),undefined)
+}
+for(const id of ['earth','moon','sun']){
+ assert.deepEqual(tree.breadcrumb(id),['galaxy','system',id])
+ assert.deepEqual(tree.path(id),id==='sun'?['system','galaxy']:[id,'pair','year','system','galaxy'])
+}
+assert.equal(tree.shared('moon','earth'),'pair')
+assert.equal(tree.shared('moon','sun'),'system')
+assert.equal(tree.allows('sun','year'),false)
+assert.equal(tree.nodes.year.pivot,'sun')
+for(const mutate of [
+ a=>a.push(a[0]),a=>a[2].parent='pair',a=>a[1].parent='earth',
+ a=>a[2].subjects=['missing'],a=>a[3].parent='missing',a=>a[3].stop=4,
+ a=>a[1].parent=null,a=>a[1].pivot='system'
+]){
+ const items=catalog(3);mutate(items);assert.throws(()=>compileUniverse(items))
+}
+const rates={periods:[60],years:[48],lunarSteps:[3],satPeriods:[60]}
+for(const phasePlayback of ['continuous','step']){
+ const m={orbiting:true,day:0,orbitSpeed:0,phase:1,timer:0,lunarKind:4,auto:true,lunarSpeed:0,phasePlayback}
+ advanceMotion(m,1,rates,'date')
+ assert.equal(m.day,0)
+ assert.equal(m.phase,phasePlayback==='continuous'?4/3:1)
+ const {phase,timer}=m
+ advanceMotion(m,2,rates,'phase')
+ assert(m.day>0);assert.equal(m.phase,phase);assert.equal(m.timer,timer)
+ advanceMotion(m,5.25,rates,null)
+ assert.equal(Math.floor(m.phase),3)
+}
+const obj={camera:{focus:0,body:'earth'},layers:{axis:false},motion:{day:232,orbiting:false}}
+const sample={body:'earth',id:'earth.mock',title:'示例',icon:'day',order:20,button:'example',patch:{motion:{orbiting:true}}}
+const reg=createSceneRegistry([sample],tree,obj)
+assert(!reg.get('moon','earth.mock'))
+const same=obj.motion
+commitPatch(obj,reg.get('earth',sample.id).patch)
+assert.equal(obj.motion,same);assert.equal(obj.motion.day,232);assert(obj.motion.orbiting)
+assert.throws(()=>createSceneRegistry([sample,sample],tree,obj))
+for(const patch of [{camera:{body:'sun'}},{motion:{day:400}},{layers:{bad:true}},{layers:{moonMarkers:true}},{motion:{orbiting:'yes'}}])
+ assert.throws(()=>createSceneRegistry([{...sample,patch}],tree,obj))
+
+const docs=['AGENTS.md','README.md','UI.md','DEVELOPMENT.md','docs/PRODUCT.md','docs/ARCHITECTURE.md','docs/REQUIREMENTS.md','docs/PERFORMANCE.md']
+for(const file of docs){
+ assert(existsSync(file),'Missing '+file)
+ const content=read(file)
+ for(const [,link] of content.matchAll(/\]\(([^)#]+\.md)\)/g))assert(existsSync(new URL(link,new URL(file,import.meta.url))),file+' links to '+link)
+}
+const product=read('docs/PRODUCT.md'),ui=read('UI.md')
+const ledger=read('docs/REQUIREMENTS.md'),ids=new Set()
+for(const row of ledger.split('\n').filter(l=>/^\| [A-Z]+-/.test(l))){
+ const cols=row.split('|').slice(1,-1).map(c=>c.trim())
+ const [id,,status]=cols
+ assert.equal(cols.length,7,row);assert(cols.every(Boolean),row)
+ assert(/^(CORE|UI|SCENE|TECH)-\d{3}$/.test(id)&&!ids.has(id),id)
+ assert(['生效','已取代','部分生效','计划'].includes(status),id)
+ ids.add(id)
+}
+for(const type of ['CORE','UI','SCENE','TECH'])assert([...ids].some(id=>id.startsWith(type+'-')))
+for(const id of ledger.match(/\b(?:CORE|UI|SCENE|TECH)-\d{3}\b/g))assert(ids.has(id),'Unknown requirement '+id)
+for(const file of all.filter(f=>f.includes('/scenes/'))){
+ const {default:scene}=await import('./src/'+file)
+ assert(product.includes('`'+scene.id+'`'),'Document scene '+scene.id)
+ assert(ids.has(scene.requirement),file+' needs a requirement ID')
+}
+for(const value of Object.values(inkMap))if(typeof value==='string')assert(ui.toLowerCase().includes(value),'Missing style '+value)
+assert(ui.includes(typography.place),'Missing label font')
+console.log(all.length+' modules, '+ids.size+' requirements, universe, motion, scenes, styles and documentation passed')

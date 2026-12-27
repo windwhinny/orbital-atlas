@@ -1,13 +1,14 @@
+import {inkMap,mapText,guideMaterial} from '../rendering/style.mjs'
 // The observer's geocentric basis maps +X to the Sun and +Z to ecliptic north.
 // All orbital positions are in km. Only the teaching glyphs use view-dependent lengths.
 export function createEcliptic({T,scene,RE,AU,obliquity}){
  const V=T.Vector3,root=new T.Group(),diagram=new T.Group()
  root.add(diagram);scene.add(root);root.visible=false
- const blue=0x88c8ff,mint=0x95f4d8,gold=0xffd68e
+ const {orbit:blue,normal:mint,angle:gold}=inkMap
  const up=new V(0,1,0),normal=new V(0,0,1)
  function stroke(parent,points,color,opacity=1,depthTest=false,dash=false){
   const options={color,transparent:true,opacity,depthWrite:false,depthTest}
-  const material=dash?new T.LineDashedMaterial({...options,dashSize:.043,gapSize:.024}):new T.LineBasicMaterial(options)
+  const material=dash?guideMaterial(T,'normal',{opacity,depthTest}):new T.LineBasicMaterial(options)
   const mesh=new T.Line(new T.BufferGeometry().setFromPoints(points),material)
   if(dash)mesh.computeLineDistances()
   mesh.renderOrder=depthTest?2:7
@@ -69,7 +70,7 @@ export function createEcliptic({T,scene,RE,AU,obliquity}){
  // orbital YZ plane, with its origin at Earth. No screen-facing transform.
  const tangent=new V(0,-1,0),elbow=tangent.clone().add(normal)
  const corner=new T.Group();diagram.add(corner)
- const cornerInk=new T.MeshBasicMaterial({color:0xc3ffed,transparent:true,depthTest:false,depthWrite:false})
+ const cornerInk=new T.MeshBasicMaterial({color:inkMap.normal,transparent:true,depthTest:false,depthWrite:false})
  const legGeometry=new T.CylinderGeometry(.032,.032,1,10)
  function leg(start,end){
   const segment=new T.Mesh(legGeometry,cornerInk)
@@ -100,19 +101,15 @@ export function createEcliptic({T,scene,RE,AU,obliquity}){
   const c=document.createElement('canvas')
   c.width=width*3;c.height=84
   const g=c.getContext('2d')
-  g.scale(3,3);g.shadowColor='#020913';g.shadowBlur=9
-  g.font='550 16px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle'
-  g.fillStyle=color
-  g.strokeStyle='#061428ac';g.lineWidth=3;g.lineJoin='round'
-  g.strokeText(str,width/2,14);g.fillText(str,width/2,14)
+  g.scale(3,3);mapText(g,str,width/2,14,color)
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
   const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,depthWrite:false}))
   s.renderOrder=12;s.userData.width=width;scene.add(s)
   return s
  }
- const nameN=tag('黄道面垂线','#a4ffe0',94),angle=tag('90°','#aeffea',44)
- const nameP=tag('黄道面','#b8dcff',66),nameO=tag('公转轨道','#b8dcff',84)
- const nameA=tag('地轴  '+obliquity+'°','#b5f4ff',108)
+ const nameN=tag('黄道面垂线',mint,94),angle=tag('90°',mint,44)
+ const nameP=tag('黄道面',blue,66),nameO=tag('公转轨道',blue,84)
+ const nameA=tag('地轴  '+obliquity+'°',inkMap.axis,108)
  const tags=[nameN,angle,nameP,nameO,nameA]
  const n=new V(),pole=new V(),u=new V(),w=new V(),p=new V(),inv=new T.Quaternion()
  const direction=new V(),z=new V(0,0,1),previous=new V()

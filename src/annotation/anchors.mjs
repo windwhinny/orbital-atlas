@@ -50,6 +50,12 @@ export function createAnchors({T,world,frame,axis,moon,sunBall,lunar,station,orb
    const t=Math.min(1,Math.max(0,a.dot(ray)/ray.lengthSq()))
    if(a.addScaledVector(ray,-t).lengthSq()<(RE-.003)**2)return null
   }
+  if(key.startsWith('earth.')&&moon.visible&&lunar.visible){
+   ray.subVectors(v,eye)
+   a.subVectors(moon.position,eye)
+   const t=Math.min(1,Math.max(0,a.dot(ray)/ray.lengthSq()))
+   if(a.addScaledVector(ray,-t).lengthSq()<(RM-.003)**2)return null
+  }
   return v
  }
  return {keys:[...table.keys()],locate}

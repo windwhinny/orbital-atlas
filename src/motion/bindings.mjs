@@ -8,7 +8,7 @@ export function createBindings({T,U,lunar,sunBall,motion,calendar,obliquity}){
   const day=Math.floor(motion.day)
   if(day===lastDay)return false
   lastDay=day
-  const {dec,month,date}=calendar(day)
+  const {dec,month,date}=calendar(motion.day)
   values['earth.axialTilt']=String(obliquity)
   values['earth.date']=(month+1)+'月'+date+'日'
   values['beijing.noon']=(50+dec/rad).toFixed(1)

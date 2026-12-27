@@ -1,8 +1,29 @@
+import {astronomy,bodies,earthBasis,orbitObserver} from '../camera/astronomy.js'
+import {animateCamera,flight} from '../camera/flight.js'
+import {glow} from '../camera/horizon.js'
+import {earthLitPercent,lunarBasis,lunarCamera,lunarFov,resetLunarFov} from '../camera/moon.js'
+import {orbitPose,placeOrbitCamera,resetLunarTwist,space} from '../camera/orbit.js'
+import {advanceZoom,atLargeScale,isOrbitCamera,updateScaleLabel,zoomBy,zoomTravel} from '../camera/zoom.js'
+import {glide} from '../input/desktop.js'
+import {dead,pointers} from '../input/xr.js'
+import {indicators,syncLayers} from '../layers/environment.js'
+import {northArrow,targets} from '../layers/guides.js'
+import {positionBodies} from '../rendering/bodies.js'
+import {director} from './directors.js'
+import {corona,lunar,ready,visitor} from './entities.js'
+import {T,U,cam,frame,magnify,r,scene} from './setup.js'
+import {camera,motion} from './state.js'
+import {departingBody,onMoon} from './targets.js'
+import {bindings,updateTeaching} from './teaching.js'
+import {tickMotion} from './time.js'
+import {panel} from '../ui/drawing.js'
+import {illuminate} from '../ui/glass.js'
+import {invalidate} from '../ui/session.js'
+
 function renderWorld(dt){
  const {focus,view,nearby,lens,section}=camera
- if(camera.body!=='sun'||zoomTravel()>=stops.pair.stop)leavingMoon=false
- const here=onMoon()||leavingMoon,looking=!here&&section===2&&focus===2
- if((!here||isOrbitCamera()&&zoomTravel()>.24)&&lunarFov&&!flight?.toEarth){setFov(48);lunarFov=false}
+ const here=onMoon()||departingBody(zoomTravel())==='moon',looking=!here&&section===2&&focus===2
+ if((!here||isOrbitCamera()&&zoomTravel()>.24)&&lunarFov&&!flight?.toEarth){resetLunarFov()}
  U.mag.value=magnify.value=1;targets.forEach(x=>x.visible=false)
  visitor.visible=nearby&&section===2
  if(visitor.visible)visitor.scale.setScalar(1)
@@ -15,7 +36,7 @@ function renderWorld(dt){
  earthBasis();lunarBasis()
  space()
  orbitPose.reset()
- if(!here||zoomTravel()<=.24||!isOrbitCamera())lunarTwist=null
+ if(!here||zoomTravel()<=.24||!isOrbitCamera())resetLunarTwist()
  if(here&&(!isOrbitCamera()||zoomTravel()<=.24||flight?.lunar))lunarCamera()
  else if(here)placeOrbitCamera(true)
  else if(isOrbitCamera())placeOrbitCamera()
@@ -33,29 +54,33 @@ function renderWorld(dt){
  if(bindings.sync()&&!here&&director.note&&!motion.orbiting)invalidate()
 }
 let last=0,lastEarthLit=-1
-r.setAnimationLoop(t=>{
- const dt=last?Math.min(.25,Math.max(0,(t-last)/1000)):0;last=t
- const xr=r.xr.isPresenting
- panel.visible=xr
- if(xr){
-  for(const f of pointers)f()
-  for(const input of r.xr.getSession().inputSources){
-   const a=input.gamepad?.axes;if(!a||a.length<2)continue
-   const x=dead(a[a.length-2]),y=dead(a[a.length-1])
-   if(x||y)director.pause()
-   if(input.handedness==='right'){if(y)zoomBy(Math.exp(-y*dt))}
-   else{camera.yaw+=x*dt*1.4;camera.pitch+=y*dt}
+function startFrames(){
+ r.setAnimationLoop(t=>{
+  const dt=last?Math.min(.25,Math.max(0,(t-last)/1000)):0;last=t
+  const xr=r.xr.isPresenting
+  panel.visible=xr
+  if(xr){
+   for(const f of pointers)f()
+   for(const input of r.xr.getSession().inputSources){
+    const a=input.gamepad?.axes;if(!a||a.length<2)continue
+    const x=dead(a[a.length-2]),y=dead(a[a.length-1])
+    if(x||y)director.pause()
+    if(input.handedness==='right'){if(y)zoomBy(Math.exp(-y*dt))}
+    else{camera.yaw+=x*dt*1.4;camera.pitch+=y*dt}
+   }
   }
- }
- if(!xr)glide(dt)
- if(ready&&!flight&&!onMoon()&&camera.section===2)director.tick(dt)
- advanceZoom(dt)
- camera.pitch=T.MathUtils.clamp(camera.pitch,-1.35,1.35)
- if(onMoon()&&camera.focus===2){camera.pitch=T.MathUtils.clamp(camera.pitch,-.33,.33);camera.yaw=T.MathUtils.clamp(camera.yaw,-.6,.6)}
- if(ready)tickMotion(dt)
- renderWorld(dt)
- updateTeaching(t,xr,dt)
- illuminate(t,xr)
- r.render(scene,cam)
-})
-if(location.protocol==='http:')setInterval(()=>{if(!document.hidden||r.xr.isPresenting)fetch('ping').catch(()=>{})},45000)
+  if(!xr)glide(dt)
+  if(ready&&!flight&&!atLargeScale()&&camera.section===2)director.tick(dt)
+  advanceZoom(dt)
+  camera.pitch=T.MathUtils.clamp(camera.pitch,-1.35,1.35)
+  if(onMoon()&&camera.focus===2){camera.pitch=T.MathUtils.clamp(camera.pitch,-.33,.33);camera.yaw=T.MathUtils.clamp(camera.yaw,-.6,.6)}
+  if(ready)tickMotion(dt)
+  renderWorld(dt)
+  updateTeaching(t,xr,dt)
+  illuminate(t,xr)
+  r.render(scene,cam)
+ })
+ if(location.protocol==='http:')setInterval(()=>{if(!document.hidden||r.xr.isPresenting)fetch('ping').catch(()=>{})},45000)
+}
+
+export {startFrames}

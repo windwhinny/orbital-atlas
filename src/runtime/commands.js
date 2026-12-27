@@ -1,14 +1,28 @@
+import {transition} from '../camera/flight.js'
+import {zoomTree} from '../camera/ranges.js'
+import {earthView} from '../camera/views.mjs'
+import {flyToScale} from '../camera/zoom.js'
+import {commitPatch} from '../lessons/registry.mjs'
+import {director} from './directors.js'
+import {registry} from './registry.js'
+import {camera,lastScene,layers,state} from './state.js'
+import {validateNote} from './teaching.js'
+import {refresh} from '../ui/layout.js'
+import {setTab} from '../ui/session.js'
+
 function flipLayer(key){
  layers[key]=!layers[key]
 }
-function choose(i){
- const patch=scenes[i]
- if(!patch)return
- transition(()=>applyPatch(patch))
- director.show(patch.annotation)
- mode=i
- tab=i===0?0:i===1?1:i===2?3:2
+function choose(id){
+ const preset=registry.get(camera.body,id)
+ if(!preset)return false
+ const note=preset.annotation?validateNote(preset.annotation):null
+ transition(()=>commitPatch(state,preset.patch))
+ director.show(note)
+ lastScene.set(camera.body,id)
+ if(preset.tab!==undefined)setTab(preset.tab)
  refresh()
+ return true
 }
 function setCamera(changes){
  director.pause()
@@ -16,5 +30,8 @@ function setCamera(changes){
 }
 function cameraChoice(i){setCamera({...earthView,focus:i})}
 function navigate(i){
- flyToScale(i===0?'galaxy':i===1?'system':zoomTree.path(camera.body)[0])
+ const id=zoomTree.breadcrumb(camera.body)[i]
+ if(id)flyToScale(id===camera.body?zoomTree.path(id)[0]:id)
 }
+
+export {cameraChoice,choose,flipLayer,navigate,setCamera}

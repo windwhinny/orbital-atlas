@@ -1,3 +1,11 @@
+import {basisMatrix,bodies,eY,eZ,observer,orbitBasis,scratchRotation} from './astronomy.js'
+import {flight} from './flight.js'
+import {moonDistance,queueZoom} from './zoom.js'
+import {RM,T,U,V,axis,cam,frame,pi,rad,world} from '../runtime/setup.js'
+import {camera,motion} from '../runtime/state.js'
+import {lunarViewpoint} from '../runtime/targets.js'
+import {invalidate} from '../ui/session.js'
+
 // The centre of the map (+X) faces Earth. +Y is lunar orbital north.
 // This same body frame is used from Earth, from lunar orbit and at the limb.
 const moonFrame=new T.Quaternion(),moonPose=new T.Quaternion()
@@ -79,3 +87,9 @@ function advanceMoonZoom(dt){
  }
  if(Math.round(10*current)!==Math.round(10*camera.lens))invalidate()
 }
+
+function resetLunarFov(){setFov(48);lunarFov=false}
+function cancelLunarZoom(){lunarZoomGoal=null}
+function stepLunarLens(){lunarZoomGoal=camera.lens<1.9?2:camera.lens<3.9?4:camera.lens<7.9?8:1}
+
+export {advanceMoonZoom,cancelLunarZoom,earthLitPercent,lunarBasis,lunarCamera,lunarFov,moonFrame,resetLunarFov,setFov,stepLunarLens,zoomMoon}

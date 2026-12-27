@@ -90,7 +90,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    mU.relief.value=relief
    motion.phase=6
    check(diff(shade,pixels())>80000,'shadow did not track phase')
-   moonScene(false);draw()
+   check(choose('moon.day'),'moon day preset');draw()
    check(!layers.moonMarkers&&mU.terrain.value===1,'preset changed lunar layers')
    motion.auto=false;layers.moonMarkers=true
    const sun=new V(),dir=new V()
@@ -108,10 +108,22 @@ const {pathToFileURL}=require('url'),path=require('path')
       check(Math.abs(moon.position.length()-RM-82)<1e-6,'eye altitude')
      }else{
       check(Math.abs(moon.position.x)<1e-6&&moon.position.z<0,'focus')
-      check(lunarSites.sites.some(o=>o.tag.visible),'lunar geography')
+      check(lunarSites.sites.some(o=>o.visible),'lunar geography')
      }
     }
    }
+   lunarViewpoint(0,0);draw()
+   check(lunarSites.root.isMesh&&geography.root.isMesh,'surface glyphs must be batched')
+   const atlas=lunarSites.root.material.map,version=atlas.version
+   const withNames=r.info.render.calls
+   layers.moonMarkers=false;draw()
+   const withoutNames=r.info.render.calls
+   layers.moonMarkers=true;draw()
+   check(withNames===withoutNames+1,'moon names should cost one draw call')
+   check(atlas===lunarSites.root.material.map&&atlas.version===version,'atlas uploaded twice')
+   check(choose('moon.earth')&&orbitalAtlas.status().anchor==='earth.center','lunar annotation')
+   orbitalAtlas.clear();check(!director.note,'moon API target')
+   motion.auto=false
    // A return from the limb, from deep optical zoom, or from behind the
    // Moon should use the same continuous path and keep both radii intact.
    for(const [focus,yaw,lens] of [[2,0,1],[2,0,8],[0,Math.PI,1],[0,0,1]]){

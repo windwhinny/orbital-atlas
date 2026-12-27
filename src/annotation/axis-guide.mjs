@@ -1,16 +1,18 @@
+import {guideMaterial} from '../rendering/style.mjs'
 export function createAxisGuide({T,axis,frame,rad,obliquity}){
  const root=new T.Group()
  frame.add(root)
- function stroke(points,color,alpha){
-  const mat=new T.LineBasicMaterial({color,transparent:true,opacity:alpha,depthTest:false,depthWrite:false})
+ function stroke(points,role,alpha){
+  const mat=guideMaterial(T,role,{opacity:alpha,depthTest:false})
   const line=new T.Line(new T.BufferGeometry().setFromPoints(points),mat)
+  if(role==='normal')line.computeLineDistances()
   line.renderOrder=8;root.add(line)
   return line
  }
  const V=T.Vector3
- const pole=stroke([new V(0,-1.12,0),new V(0,1.14,0)],0xbce3ff,.9)
- const normal=stroke([new V(0,0,0),new V(0,1.13,0)],0xc3d4ec,.62)
- const arc=stroke(Array.from({length:41},()=>new V()),0xffde9e,1)
+ const pole=stroke([new V(0,-1.12,0),new V(0,1.14,0)],'axis',.9)
+ const normal=stroke([new V(0,0,0),new V(0,1.13,0)],'normal',.84)
+ const arc=stroke(Array.from({length:41},()=>new V()),'angle',1)
  arc.frustumCulled=false
  const n=new V(),a=new V(),p=new V()
  let saved=null

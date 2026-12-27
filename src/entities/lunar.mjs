@@ -1,3 +1,4 @@
+import {inkMap} from '../rendering/style.mjs'
 export function createLunar({T,V,scene,group,mesh,ring,ball,sky,starfield,optical,magnify,vertexShader,pi,RS}) {
 const lunar=group(scene),sunBall=mesh(lunar,ball,0xffdd89)
 const mU={terrain:{value:0},relief:{value:null},mag:magnify,earth:{value:new V()},map:{value:null},light:{value:new V()}}
@@ -44,7 +45,7 @@ void main(){
 }`}))
 moon.userData.high=moon.geometry
 lunar.add(moon)
-const path=ring(lunar,1,0x70dcff);path.rotation.x=pi/2
+const path=ring(lunar,1,inkMap.orbit);path.rotation.x=pi/2
 optical(sunBall.material);optical(sky.material);optical(starfield.material)
 // Faint radial solar corona outside the photospheric limb.
 const corona=mesh(lunar,new T.PlaneGeometry(4,4),0xfff7d9)

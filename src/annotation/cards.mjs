@@ -1,4 +1,4 @@
-export function createCards({ctx,glass,label,tool,zone,white,muted,cyan,format,director:d,camera}){
+export function createCards({ctx,glass,label,tool,zone,white,muted,cyan,format,getDirector,camera}){
  const box={x:0,y:0,w:306,h:0}
  const cache=new Map()
  function linesOf(text){
@@ -14,7 +14,7 @@ export function createCards({ctx,glass,label,tool,zone,white,muted,cyan,format,d
   return lines
  }
  function draw(W,H,side,hidden,hover){
-  const note=d.note,step=d.index,tour=step>=0,question=d.question
+  const d=getDirector(),note=d.note,step=d.index,tour=step>=0,question=d.question
   if(!note||!note.content.title){box.h=0;return}
   const {title,value,description}=note.content
   const lines=description?linesOf(format(description)):[]

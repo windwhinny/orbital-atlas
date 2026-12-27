@@ -1,25 +1,14 @@
-// Heliocentric distances in AU. Rounded JPL J2000 elements (a,e,I,L,varpi,node).
-// The lesson clock is a repeating model year, not a real-time ephemeris.
+import {planets,eccentricAnomaly} from '../motion/planets.mjs'
+import {inkMap,typography,mapText} from '../rendering/style.mjs'
 export function createOuterSpace({T,scene,AU}){
  const rad=Math.PI/180,V=T.Vector3
- const planets=[
-  ['太阳','#ffe3a6',0],['地球','#9cdeff',1,0,0,0,0,0],
-  ['木星','#efc399',5.20289,.04839,1.3044,34.3964,14.728,100.474],
-  ['土星','#ffe5b0',9.53668,.05386,2.486,49.954,92.599,113.662],
-  ['天王星','#95e5f4',19.18916,.04726,.773,313.238,170.954,74.017],
-  ['海王星','#86b5ff',30.06992,.00859,1.77,-55.12,44.965,131.784],
-  ['火星','#ffa68e',1.52371,.09339,1.85,-4.553,-23.944,49.560],
-  ['金星','#f8ddbd',.72334,.00678,3.395,181.979,131.602,76.680],
-  ['水星','#c9cdd8',.38710,.20564,7.005,252.25,77.458,48.331]
- ]
  function sprite(text,color){
   const c=document.createElement('canvas')
   c.width=256;c.height=96
   const g=c.getContext('2d')
   g.scale(3,3);g.shadowColor='#030716';g.shadowBlur=8
   if(text){
-   g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.font='500 15px system-ui,sans-serif'
-   g.fillText(text,42.67,16)
+   mapText(g,text,42.67,16,inkMap.text,typography.minor)
   }else{
    const grad=g.createRadialGradient(42.67,16,0,42.67,16,15)
    grad.addColorStop(0,'#ffffff');grad.addColorStop(.17,color);grad.addColorStop(.22,color+'70');grad.addColorStop(1,color+'00')
@@ -39,12 +28,10 @@ export function createOuterSpace({T,scene,AU}){
    .multiply(rot.setFromAxisAngle(x,inc*rad)).multiply(rot.setFromAxisAngle(z,(peri-node)*rad))
   const point=(p,E)=>p.set(a*(Math.cos(E)-e),a*Math.sqrt(1-e*e)*Math.sin(E),0).applyQuaternion(q)
   const geo=new T.BufferGeometry().setFromPoints(Array.from({length:256},(_,i)=>point(new V(),Math.PI*i/128)))
-  body.ring=new T.LineLoop(geo,new T.LineBasicMaterial({color:name==='地球'?0x9ad9ff:0x90aacf,transparent:true,depthWrite:false}))
+  body.ring=new T.LineLoop(geo,new T.LineBasicMaterial({color:inkMap.orbit,transparent:true,depthWrite:false}))
   system.add(body.ring)
   body.move=day=>{
-   const m=(L-peri)*rad+day*Math.PI*2/(365.25*a**1.5)
-   let E=m
-   for(let i=0;i<5;i++)E-=(E-e*Math.sin(E)-m)/(1-e*Math.cos(E))
+   const E=eccentricAnomaly(a,e,L,peri,day)
    point(body.pos,E).applyQuaternion(system.quaternion).multiplyScalar(AU).add(system.position)
   }
   return body
@@ -56,7 +43,7 @@ export function createOuterSpace({T,scene,AU}){
  for(const r of [56,84,112])for(let i=0;i<12;i++)paths.push([r*Math.cos(i*Math.PI/6),r*Math.sin(i*Math.PI/6)])
  const leaders=new T.BufferGeometry(),ends=new T.BufferAttribute(new Float32Array(11*6),3)
  leaders.setAttribute('position',ends)
- const lines=new T.LineSegments(leaders,new T.LineBasicMaterial({color:0xb2d2e9,transparent:true,opacity:.45,depthWrite:false,depthTest:false}))
+ const lines=new T.LineSegments(leaders,new T.LineBasicMaterial({color:inkMap.grid,transparent:true,opacity:.45,depthWrite:false,depthTest:false}))
  lines.visible=false;lines.frustumCulled=false;lines.renderOrder=9;scene.add(lines)
  let links=0
  let focal=1

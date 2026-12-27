@@ -1,13 +1,17 @@
 {
   "name": "orbital-atlas",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs && node check-state.cjs && node check-teaching.cjs && node check-celestial.cjs && node check-months.cjs && node check-zoom.cjs && node check-moon.cjs && node check-axis.cjs",
-    "apk": "bash build.sh"
+    "test": "node check-contracts.mjs && node build.mjs && node check-state.cjs && node check-teaching.cjs && node check-celestial.cjs && node check-months.cjs && node check-zoom.cjs && node check-moon.cjs && node check-axis.cjs",
+    "apk": "bash build.sh",
+    "check": "node check-contracts.mjs"
   },
   "devDependencies": {
+    "acorn": "8.17.0",
+    "esbuild": "0.28.2",
+    "eslint-scope": "8.4.0",
     "puppeteer-core": "24.43.1"
   }
 }

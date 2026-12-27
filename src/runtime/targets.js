@@ -1,45 +1,57 @@
-let leavingMoon=false,bodyMenu=false,earthBookmark=null,moonBookmark=null
+import {stops,zoomTree} from '../camera/ranges.js'
+import {earthView,localMoonView} from '../camera/views.mjs'
+import {flyToScale,isOrbitCamera,zoomTravel} from '../camera/zoom.js'
+import {setCamera} from './commands.js'
+import {selectDirector} from './directors.js'
+import {requestRelief} from './entities.js'
+import {pi} from './setup.js'
+import {camera,motion} from './state.js'
+import {invalidateGlass} from '../ui/glass.js'
+import {invalidate,setBodyMenu,setHover} from '../ui/session.js'
+
+const bookmarks=new Map()
+let departure=null
 function onMoon(){return camera.section===2&&camera.body==='moon'}
 function portraitYaw(){
  const angle=motion.lunarKind===4?motion.phase*pi/4:motion.lunarKind===5?0:pi
  return (angle-pi)*.58
 }
 function lunarViewpoint(focus,yaw=focus?0:portraitYaw()){
- setCamera({focus,yaw,pitch:0,zoom:1,lens:1,view:0,nearby:false})
+ setCamera(localMoonView(focus,yaw))
 }
 function selectBody(name){
- bodyMenu=false
+ if(!zoomTree.isEntity(name))return false
+ setBodyMenu(false)
  const previous=camera.body
  if(previous===name){
   flyToScale(zoomTree.path(name)[0])
-  return
+  return true
  }
  if(name==='moon')requestRelief()
- const shared=isOrbitCamera()&&zoomTravel()>=stops.pair.stop
- if(!shared&&previous==='earth')earthBookmark={...camera}
- if(!shared&&previous==='moon'&&!camera.focus)moonBookmark={...camera}
- if(shared||name==='sun'){
-  // All branches have identical camera geometry above their common node.
-  // Keep the outbound branch until its pivot has joined the shared path.
-  if(!isOrbitCamera())flyToScale('system')
-  leavingMoon=name==='sun'&&previous==='moon'&&!shared
+ // Join the previous branch at its first common range. An outbound trip to
+ // the Sun can reuse the Earth/Moon camera as soon as both fit in frame.
+ const join=zoomTree.shared(previous,name)
+ const onSharedPath=isOrbitCamera()&&zoomTravel()>=stops[join].stop
+ const shared=onSharedPath||isOrbitCamera()&&zoomTravel()>=stops.pair.stop
+ if(!shared&&stops[previous].stop!==undefined&&(!onMoon()||!camera.focus))bookmarks.set(previous,{...camera})
+ const start=zoomTree.path(name)[0],saved=bookmarks.get(name)
+ departure=null
+ if(shared||start!==name){
+  if(!isOrbitCamera())flyToScale(start)
+  if(!shared)departure={body:previous,until:stops.pair.stop}
   camera.body=name
-  flyToScale(zoomTree.path(name)[0])
- }else if(name==='moon'){
-  const initial={...earthView,section:2,body:'moon',pitch:.06,yaw:portraitYaw(),zoom:1}
-  setCamera(moonBookmark?{...moonBookmark,...earthView,zoom:1}:initial)
+  flyToScale(start)
  }else{
-  setCamera(earthBookmark??{...earthView,section:2,body:'earth',yaw:-2,pitch:-.12,zoom:1})
+  const base={...earthView,section:2,body:name,zoom:1}
+  if(name==='moon')setCamera(saved?{...saved,...base}:{...base,pitch:.06,yaw:portraitYaw()})
+  else setCamera(saved??{...base,yaw:-2,pitch:-.12})
  }
- hover='';dirtyGlass=true;invalidate()
+ selectDirector(name)
+ setHover('');invalidateGlass();invalidate();return true
 }
-function setLunarPhase(value){
- motion.lunarKind=4
- motion.phase=T.MathUtils.clamp(value,0,7.99999)
- motion.timer=0
- invalidate()
+function departingBody(travel){
+ if(departure&&travel>=departure.until)departure=null
+ return departure?.body
 }
-function moonScene(horizon){
- lunarViewpoint(horizon?2:0,0)
- Object.assign(motion,{lunarKind:4,auto:true,timer:0})
-}
+
+export {departingBody,lunarViewpoint,onMoon,selectBody}

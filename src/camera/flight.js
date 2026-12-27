@@ -1,3 +1,14 @@
+import {observer,orbitBasis,scratchRotation} from './astronomy.js'
+import {setFov} from './moon.js'
+import {cancelZoom,isOrbitCamera} from './zoom.js'
+import {stopInertia} from '../input/inertia.js'
+import {otherBodyVisible} from '../rendering/visibility.js'
+import {sp} from '../layers/guides.js'
+import {lunar,moon,ready,visitor} from '../runtime/entities.js'
+import {RE,RM,T,U,axis,ball,cam,frame,magnify,mesh,rad,scene,world} from '../runtime/setup.js'
+import {camera,layers} from '../runtime/state.js'
+import {onMoon} from '../runtime/targets.js'
+
 function pose(){
  return {moon:moon.position.clone(),fov:2*Math.atan(Math.tan(cam.fov*rad/2)/magnify.value)/rad,p:frame.position.clone(),f:frame.quaternion.clone(),a:axis.quaternion.clone(),g:world.quaternion.clone(),basis:observer.clone(),light:U.horizonLight.value,close:U.closeView.value,station:visitor.visible}
 }
@@ -84,3 +95,7 @@ function animateCamera(dt){
  if(focus===1&&u<.7)visitor.visible=false
  if(layers.satellites&&focus===0)sp.visible=false
 }
+
+let flight=null
+
+export {animateCamera,flight,remote,transition}

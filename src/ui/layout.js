@@ -1,21 +1,36 @@
+import {setDay,setLunarPhase} from '../runtime/motion.js'
+import {atLargeScale,markersOn} from '../camera/zoom.js'
+import {stopInertia} from '../input/inertia.js'
+import {bodyTarget} from '../input/picking.js'
+import {orbitCalendar} from '../layers/environment.js'
+import {midpoints} from '../motion/calendar.js'
+import {director} from '../runtime/directors.js'
+import {T,r} from '../runtime/setup.js'
+import {layers,motion} from '../runtime/state.js'
+import {onMoon} from '../runtime/targets.js'
+import {cards,hiddenTarget,side} from '../runtime/teaching.js'
+import {breadcrumb,legend,lessonBar,motionBar,outerPanels,sidebars} from './controls.js'
+import {board,ctx,panel} from './drawing.js'
+import {invalidateGlass,resetPanes} from './glass.js'
+import {drawBodyMenu,moonPanels} from './moon.js'
+import {actions,beginHud,bodyMenu,displayDay,hover,hudDirty,invalidate,setBodyMenu,slide} from './session.js'
+
 function refresh(){
- lastHud=performance.now();hudDirty=false
- paneCount=0;panes.forEach(o=>o.visible=false)
- actions=[];slide=null;displayDay=Math.floor(motion.day)
+ beginHud();resetPanes()
  ctx.clearRect(0,0,W,H)
  breadcrumb()
  if(atLargeScale())outerPanels()
  else if(onMoon())moonPanels()
  else{
   sidebars();motionBar();lessonBar()
-  cards.draw(W,H,side,hiddenTarget,hover)
   if(layers.heat&&layers.heatKind===1)legend()
  }
+ if(!atLargeScale())cards.draw(W,H,side,hiddenTarget,hover)
  if(bodyMenu)drawBodyMenu()
  texture.needsUpdate=true
 }
 function layout(){
- dirtyGlass=true
+ invalidateGlass()
  const xr=r.xr.isPresenting
  W=xr?1440:Math.max(1440,Math.round(900*innerWidth/innerHeight))
  H=xr?900:Math.round(W*innerHeight/innerWidth)
@@ -43,7 +58,7 @@ const monthTargets=midpoints.map((day,i)=>({id:'monthTag'+i,fn:()=>setDay(day)})
 function target(x,y){
  if(bodyMenu){
   const row=actions.find(a=>a.id.startsWith('select')&&x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
-  return row||{id:'closeMenu',fn:()=>bodyMenu=false}
+  return row||{id:'closeMenu',fn:()=>setBodyMenu(false)}
  }
  const button=actions.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
  if(button)return button
@@ -64,3 +79,7 @@ function hit(x,y){
  return ''
 }
 function pixel(e){return [e.clientX*W/innerWidth,e.clientY*H/innerHeight]}
+
+let texture,W=1440,H=900
+
+export {H,W,hit,layout,pixel,refresh,seek,target}

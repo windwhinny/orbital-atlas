@@ -50,6 +50,24 @@ const {pathToFileURL}=require('url'),path=require('path')
     check(i<720,'settle');refresh();r.render(scene,cam)
     check(!r.getContext().getError(),'render')
    }
+   // Invalid focus and cross-axis navigation are no-ops even mid-flight.
+   lunarViewpoint(2)
+   const oldFlight=flight,snapshot=JSON.stringify(state)
+   for(const id of ['pair','year','system','galaxy','unknown','__proto__']){
+    check(selectBody(id)===false&&JSON.stringify(state)===snapshot&&flight===oldFlight,'invalid focus '+id)
+   }
+   settle()
+   const original={...motion}
+   for(const phasePlayback of ['step','continuous']){
+    for(const body of ['earth','moon','sun']){
+     selectBody(body);settle()
+     Object.assign(motion,{phasePlayback,auto:true,lunarKind:4,phase:1,timer:0,lunarSpeed:1})
+     for(let j=0;j<60;j++)tickMotion(1/60)
+     check(Math.abs(motion.phase-(phasePlayback==='step'?1:4/3))<1e-8,'clock coupled to '+body)
+     if(body==='sun'){flyToScale('pair');check(zoomGoal===null,'cross-axis range')}
+    }
+   }
+   Object.assign(motion,original)
    const saved=JSON.stringify([layers,motion])
    for(const leaf of ['moon','earth','sun']){
     selectBody(leaf);settle()
@@ -66,7 +84,7 @@ const {pathToFileURL}=require('url'),path=require('path')
      if(id==='galaxy')check(!outerSpace.system.visible&&outerSpace.home.mark.visible,'galaxy')
     }
    }
-   zoomBy(6);settle();check(camera.zoom===systemZoom,'Sun went below its leaf')
+   zoomBy(6);settle();check(camera.zoom===zoomTree.zoom('system'),'Sun went below its leaf')
    selectBody('moon');settle()
    lunarViewpoint(2);settle();camera.lens=4;renderWorld(0)
    zoomBy(Math.exp(-1.04)/4);settle()

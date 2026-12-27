@@ -1,3 +1,4 @@
+import {inkMap,mapText} from '../rendering/style.mjs'
 // Angular-size labels are optional. The textured lunar sphere and solar disk
 // retain their physical sizes and remain visible when labels are switched off.
 export function createBodyNames({T,scene}){
@@ -17,17 +18,15 @@ export function createBodyNames({T,scene}){
    light.addColorStop(0,tint);light.addColorStop(1,tint+'00')
    g.fillStyle=light;g.fillRect(52,36,24,24)
   }
-  g.textAlign='center';g.textBaseline='middle'
-  g.font='500 16px system-ui,sans-serif';g.fillStyle=tint
-  g.fillText(text,64,text==='地球'&&!locate?48:81)
+  mapText(g,text,64,text==='地球'&&!locate?48:81,tint)
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
   const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}))
   sprite.renderOrder=5;scene.add(sprite)
   return sprite
  }
- const moonTag=label('月球','#d3e5ff'),sunTag=label('太阳','#fff0c6')
- const earthTag=label('地球','#c3e6ff'),earthMark=label('地球','#96d7ff',true),moonMark=label('月球','#e0ebfc',true)
+ const moonTag=label('月球',inkMap.text),sunTag=label('太阳',inkMap.text)
+ const earthTag=label('地球',inkMap.text),earthMark=label('地球',inkMap.text,true),moonMark=label('月球',inkMap.text,true)
  function update(tag,position,visible){
   tag.visible=visible
   if(!visible)return

@@ -1,21 +1,31 @@
-# 星野 0.10 开发约定
+# 星野 0.11 开发约定
 
 ## 本地运行
 
-在仓库根目录运行 `node build.mjs`，然后打开 `assets/index.html`。桌面预览只需 Node 20+ 和浏览器。源码包已附带编译后的脚本。Git 忽略生成文件 `assets/app.js`，每个工作树单独生成，避免多个开发者修改同一个产物。
-
-安装 `puppeteer-core` 后运行以下测试。Mac 默认使用 Google Chrome，其他环境通过 CHROME_BIN 指定路径。
+先读 [协作约定](AGENTS.md)、[产品规范](docs/PRODUCT.md)、[架构](docs/ARCHITECTURE.md) 与 [性能规范](docs/PERFORMANCE.md)。建议使用 Node 22.12+ 或 24，项目固定 esbuild、acorn、eslint-scope 和 puppeteer-core 的版本。浏览器使用本机 Chrome，非 macOS 用 CHROME_BIN 指定可执行文件路径。
 
 ```sh
-node build.mjs
-node check-state.cjs
-node check-teaching.cjs
-node check-months.cjs
-node check-celestial.cjs
-node check-zoom.cjs
-node check-moon.cjs
-node check-axis.cjs
+npm ci
+npm run build
+npm run check
+npm test
+git diff --check
 ```
+
+打开 assets/index.html。源码包附带可运行脚本，Git 忽略 assets/app.js。开发时每个工作树独立构建。修改依赖时通过 npm 更新 package-lock.json。离线分发不得要求浏览器在线加载 CDN。
+
+| 验收入口 | 覆盖范围 |
+|---|---|
+| check-contracts.mjs | 未声明引用、纯模块依赖、目录、时钟、注册表、需求编号与 UI 色值 |
+| check-state.cjs | 视角、图层、运动独立和洲洋避让、玻璃方向、模拟手柄 |
+| check-teaching.cjs | 讲解、插入问题、锚点与手势 |
+| check-celestial.cjs | 尺寸、投影、受光、三维直角 |
+| check-months.cjs | 公转刻度与日期联动 |
+| check-zoom.cjs | 特殊机位退出、倍率和过渡 |
+| check-moon.cjs | 月面光照、地名合批、月球讲解、返航 |
+| check-axis.cjs | 三条轴往返、非法焦点、滚轮、不同关注点的月相时钟 |
+
+`npm run check` 不启动浏览器。`npm test` 还会重新构建并运行七组浏览器测试。无设备时不得将手柄模拟结果写成真机通过。
 
 Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipalign、apksigner 的工具目录。运行 `bash build.sh` 生成 `.build/Earth.apk`。可以设置 ANDROID_TOOLS 和 ANDROID_JAR，默认使用 W 下的 android-14 和 android-34/android.jar。W 默认指向 .local。本机开发签名位于 W/dev.jks，缺失会自动生成新开发签名。覆盖安装需要原签名。请勿提交开发密钥或将它用于生产发布。
 
@@ -23,19 +33,7 @@ Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipali
 
 每人使用一个分支和工作树。比如在仓库根目录运行 `git worktree add ../atlas-moon -b feature/moon`。每个工作树有独立的 .build 目录，Android 工具和密钥可通过 W 复用。
 
-| 目录 | 负责内容 | 约定 |
-| --- | --- | --- |
-| src/scenes | 六个场景各一个文件 | 每个工厂返回按编号索引的增量配置。只写需要改的字段，annotation 可省略 |
-| src/lessons | 分步课程、插入问题、恢复 | 播放器接收经过校验的标注数组，只推进讲解进度 |
-| src/annotation | 锚点、投影、指引线、卡片、校验 | 不改动运动、图层、相机。锚点读取渲染后的世界变换 |
-| src/entities | 地球、日月、卫星与空间站 | 每个实体工厂显式接收 Three.js 与父节点等依赖 |
-| src/camera | 观察位置、望远镜、飞行插值 | 不通过课程名推断视角 |
-| src/motion | 独立计时、日期和帧数据 | 通过 bindings 提供太阳方向和文案读数 |
-| src/layers | 图层与辅助几何 | 复用实体坐标系，太阳风在顶点着色器计算 |
-| src/ui 和 src/input | 面板、命中区、鼠标、触摸和手柄 | 同一套逻辑坐标，玻璃渐变和高光共享光向量 |
-| src/runtime | 持久状态、命令、组装和主循环 | 只在这里接线。常规场景对三组对象分别执行 Object.assign |
-
-`.mjs` 文件导出自包含的命名函数，由构建器自动发现。使用参数传依赖，避免依赖文件级闭包或外部导入。函数名全局唯一。新增场景还需在 ui/drawing、ui/controls 和名称表注册入口。原有渲染流程中的 `.js` 片段仍共享同一脚本作用域，顺序在 build.mjs 里声明。
+每次迭代按 [需求台账](docs/REQUIREMENTS.md) 记录编号。功能落点和扩展步骤见 [模块关系](docs/ARCHITECTURE.md)。新增场景由构建器自动发现，模板可参考 `src/features/earth/scenes/seasons.mjs`。新增可选图层时同步可见性和各自偏好，避免修改另一个天体的控制。
 
 ## 日地月的统一位置
 
@@ -47,21 +45,21 @@ Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipali
 
 ## 月球观察
 
-`runtime/targets.js` 负责天体导航和返回时的相机恢复。天体由 camera.body 指定。相机、图层和运动仍是三组状态。月球页面复用 motion.phase、auto 和 lunarSpeed，按相位连续播放。地球页面保留原有的分步播放。月球专用图层只读写 layers.moonMarkers。月面阴影和高程光照始终启用。旧的地球场景和讲解不会在月球上绘制。
+`runtime/targets.js` 负责天体导航和返回时的相机恢复。天体由 camera.body 指定。相机、图层和运动仍是三组状态。月球与地球复用 motion.phase、auto 和 lunarSpeed。motion.phasePlayback 记录显式选择的连续或分步播放，转场不修改。月球专用图层只读写 layers.moonMarkers。月面阴影和高程光照始终启用。旧的地球场景和讲解不会在月球上绘制。
 
 `camera/moon.js` 建立月球固连基底。+X 指向地球，+Y 指向月球轨道北极，+Z 指向月球西经 90 度。月表相机在月心位置加上观察偏移量，再反算地球位置。地球望月和月球望地共用同一套天体坐标。月面姿态为同步自转近似，不含天平动。昼夜明暗取决于太阳方向，地形光照基于坡度，不计算局部山峰的远距离投影。
 
-`input/picking.js` 使用投影大小、光学倍率和前景遮挡作命中判断。桌面端在松开指针时确认点击，拖动和捏合会取消待定的选择。`ui/moon.js` 负责月球页面控件。`layers/lunar-sites.mjs` 投影经纬度、裁掉背面标签并避让。首次进入月球才加载地形纹理。`check-moon.cjs` 支持 ATLAS_URL。
+`input/picking.js` 使用投影大小、光学倍率和前景遮挡作命中判断。桌面端在松开指针时确认点击，拖动和捏合会取消待定的选择。`ui/moon.js` 负责月球页面控件。`rendering/surface-labels.mjs` 投影经纬度、裁掉背面标签并避让。月球和地球采用相同的标注组件。首次进入月球才加载地形纹理。`check-moon.cjs` 支持 ATLAS_URL。
 
 从月球点选地球或通过菜单返回，camera/flight.js 读取起始视场角、天体位置和观察基底。起飞时沿视线的垂直方向留出月面净空，然后按对数距离和焦距插值，恢复地球机位。整个过程复用同一组地月坐标。
 
 ## 地球地理名称
 
-layers/geography.mjs 按经纬度建立标签，姿态依次来自地心参考系、地轴和地表自转。所有名称共用一张文字纹理和一次绘制。根据观察方向判断地平线遮挡，留出面板和讲解卡片的位置，处理名称碰撞。相机、姿态和界面布局不变时复用上一帧结果。layers.geography 独立于天体标记 layers.markers。
+rendering/surface-labels.mjs 按经纬度建立标签，姿态依次来自地心参考系、地轴和地表自转。所有名称共用一张文字纹理和一次绘制。根据观察方向判断地平线遮挡，留出面板和讲解卡片的位置，处理名称碰撞。相机、姿态和界面布局不变时复用上一帧结果。layers.geography 独立于天体标记 layers.markers。
 
 ## 缩放轴与关注点
 
-camera/zoom-tree.mjs 由各节点的父节点生成关注点路径，缓存路径供交互和取景使用。camera.body 记录关注点，camera.focus 只表达局部机位。缩放位置取 camera.zoom 的负自然对数，当前节点由路径与进入阈值推导。右上角缩放轴、面包屑上级和手势共用相同的缩放目标。太阳以太阳系为路径起点。
+universe/catalog.mjs 由各节点的父节点生成关注点路径，缓存路径供交互和取景使用。camera.body 记录关注点，camera.focus 只表达局部机位。缩放位置取 camera.zoom 的负自然对数，当前节点由路径与进入阈值推导。右上角缩放轴、面包屑上级和手势共用相同的缩放目标。太阳以太阳系为路径起点。
 
 月球近景沿月心方向后退。camera/orbit.js 先将月球固连姿态转向共用轨道基底，再将观察中心从月球移到地球。混合期间对相位角解包，绕地播放越过半周时镜头保持连续。地月全景以上，地球和月球共用相机。check-axis.cjs 覆盖真实滚轮、天体点选、倍率余量、三条路径往返、相位和插值连续性。
 

@@ -1,3 +1,6 @@
+import {lunar,vertexShader} from '../runtime/entities.js'
+import {RE,T,U,frame,mesh} from '../runtime/setup.js'
+
 const glow=mesh(lunar,new T.PlaneGeometry(1,1),0xffffff)
 glow.material=new T.ShaderMaterial({uniforms:{mag:{value:1}},vertexShader,depthWrite:false,transparent:true,blending:T.AdditiveBlending,fragmentShader:`
 #include <logdepthbuf_pars_fragment>
@@ -15,3 +18,5 @@ function horizon(){
  frame.position.set(0,-Math.sin(down),-Math.cos(down)).multiplyScalar(RE+650)
  U.horizonLight.value=1
 }
+
+export {glow,horizon}

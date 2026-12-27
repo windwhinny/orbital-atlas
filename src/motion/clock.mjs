@@ -1,0 +1,19 @@
+// Owns elapsed time only. Input may hold one channel while the others keep running.
+export function advanceMotion(m,dt,rates,heldChannel){
+ const {periods,years,lunarSteps,satPeriods}=rates
+ if(m.spinning)m.angle+=2*Math.PI*dt/periods[m.spinSpeed]
+ if(m.orbiting&&heldChannel!=='date')m.day=(m.day+dt*365/years[m.orbitSpeed])%365
+ if(m.satelliteRunning)m.orbitTime=(m.orbitTime-2*Math.PI*dt/satPeriods[m.satelliteSpeed])%(2*Math.PI)
+ if(!m.auto||heldChannel==='phase')return
+ const seconds=lunarSteps[m.lunarSpeed]
+ if(m.lunarKind===4&&m.phasePlayback==='continuous'){
+  m.phase=(m.phase+dt/seconds)%8
+  return
+ }
+ m.timer+=dt
+ const steps=Math.floor(m.timer/seconds)
+ if(!steps)return
+ m.timer-=steps*seconds
+ if(m.lunarKind===4)m.phase=(Math.floor(m.phase)+steps)%8
+ else m.stage=(m.stage+steps)%5
+}

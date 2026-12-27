@@ -53,7 +53,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    press('dismiss');draw();check(JSON.stringify(state)===before,'restore previous state')
    for(const id of [0,1,2,4,5,6]){
     press('lesson'+id);draw()
-    check(api.status().anchor===scenes[id].annotation.anchor,'scene '+id)
+    check(api.status().anchor===['earth.axis','earth.axis.tilt','station.center',null,'moon.center','sun.center','moon.center'][id],'scene '+id)
     press('dismiss');draw()
     check(!pointerLine.mesh.visible,'clear')
    }
