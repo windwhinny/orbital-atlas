@@ -15,7 +15,6 @@ const marks=new T.BufferGeometry(),coords=new Float32Array((fleet.length-1)*3)
 marks.setAttribute('position',new T.BufferAttribute(coords,3))
 const locators=new T.Points(marks,new T.PointsMaterial({color:inkMap.text,size:4,sizeAttenuation:false}))
 locators.frustumCulled=false;scene.add(locators)
-// The close view keeps sunlight horizontal. The axial projection changes in this frame only.
 const beam=createSolarRays({T,frame,scene,RE,RS,AU})
 const ecliptic=createEcliptic({T,scene,RE,AU,obliquity})
 const bodyNames=createBodyNames({T,scene})

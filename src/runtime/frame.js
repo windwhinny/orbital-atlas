@@ -14,7 +14,7 @@ import {orbitPose,placeOrbitCamera,resetLunarTwist,space} from '../camera/orbit.
 import {advanceZoom,atLargeScale,isOrbitCamera,updateOverview,zoomBy,zoomTravel} from '../camera/zoom.js'
 import {glide} from '../input/desktop.js'
 import {dead,pointers} from '../input/xr.js'
-import {indicators,syncLayers} from '../layers/environment.js'
+import {syncLayers} from '../layers/environment.js'
 import {H,W,layout} from '../ui/layout.js'
 import {northArrow,bodyNames} from '../layers/guides.js'
 import {positionBodies} from '../rendering/bodies.js'
@@ -64,7 +64,7 @@ function renderWorld(dt){
   else obj.layers.disable(0)
  }
  if(!solarBodies.get('earth').visible)haze.visible=false
- drawLaunch();drawSaturn();drawPortrait();bodyNames.finish();indicators()
+ drawLaunch();drawSaturn();drawPortrait();bodyNames.finish()
  if(here&&focus===2&&!flight){
   const next=earthLitPercent()
   if(next!==lastEarthLit)invalidate()

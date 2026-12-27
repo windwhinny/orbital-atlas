@@ -52,6 +52,38 @@ const {pathToFileURL}=require('url'),path=require('path')
    }
    draw();invariant();beams()
    check(beam.node.visible&&!beam.halo.visible&&!beam.link.visible,'near rays must hit Earth only')
+   // CORE-018. Holding the camera and spin still must also hold the map,
+   // ecliptic and stars still. Date scrubs and zoom must be path independent.
+   {
+    const saved={...camera},day=motion.day,angle=motion.angle
+    const axes={axis:layers.axis,ecliptic:layers.ecliptic}
+    layers.axis=layers.ecliptic=true
+    for(const zoom of [1,zoomTree.zoom('pair'),.18,yearZoom]){
+     Object.assign(camera,{zoom,yaw:.87,pitch:-.24})
+     motion.day=78;renderWorld(0)
+     const basis=frame.quaternion.clone().multiply(axis.quaternion)
+     const normal=new V(0,0,1).applyQuaternion(observer),stars=sky.quaternion.clone()
+     const grid=ecliptic.root.quaternion.clone().multiply(ecliptic.plane.quaternion)
+     const sun=U.sun.value.clone(),origin=frame.position.clone()
+     check(Math.abs(normal.x)<1e-9&&normal.y>0,'ecliptic roll')
+     for(const date of [171,265,355,364.99,0,120,78]){
+      motion.day=date;renderWorld(0)
+      const north=new V(0,0,1).applyQuaternion(observer)
+      check(north.distanceTo(normal)<1e-9,'ecliptic wobble')
+      check(grid.angleTo(ecliptic.root.quaternion.clone().multiply(ecliptic.plane.quaternion))<1e-6,'grid drift')
+      check(basis.angleTo(frame.quaternion.clone().multiply(axis.quaternion))<1e-6,'axis or meridian drift')
+      check(stars.angleTo(sky.quaternion)<1e-6&&stars.angleTo(starfield.quaternion)<1e-6,'star drift')
+      if(orbitPose.center===0)check(origin.distanceTo(frame.position)<1e-6,'moving geocentre')
+      const expected=sun.clone().applyAxisAngle(normal,calendar(date).longitude)
+      check(expected.distanceTo(U.sun.value)<1e-8,'sun azimuth')
+     }
+    }
+    // UI-025. The physical rays and pole are the only direction cues.
+    Object.assign(camera,{zoom:1,focus:2});renderWorld(0)
+    check(!scene.children.some(o=>o.visible&&o.children.some(c=>c.visible&&c instanceof T.ArrowHelper)),'floating horizon arrows')
+    Object.assign(camera,saved);Object.assign(layers,axes)
+    motion.angle=angle;motion.day=day;draw()
+   }
    const angles=[]
    for(const obj of [moon,sunBall]){
     const point=obj.position.clone().project(cam)
@@ -69,6 +101,25 @@ const {pathToFileURL}=require('url'),path=require('path')
     const off=pixelBlock(obj.position)
     check(on.some((x,i)=>x>off[i]+20),'sphere has no visible pixels')
     obj.visible=true;r.render(scene,cam)
+   }
+   // Probe the same two surface patches six months apart in the
+   // actual framebuffer. The rays layer is off and the map is stationary.
+   {
+    const yaw=camera.yaw,pitch=camera.pitch,day=motion.day,geo=layers.geography
+    camera.yaw=-1.35;camera.pitch=-.06;layers.geography=false
+    function brightness(offset){
+     const pixel=pixelBlock(frame.position.clone().add(new V(offset*RE,0,0)))
+     return pixel.reduce((sum,x,i)=>sum+(i%4===3?0:x),0)/(16*16*3)
+    }
+    for(const kind of [0,1,2]){
+     layers.heat=!!kind;layers.heatKind=kind||1
+     motion.day=78;draw()
+     const left=brightness(-.63),right=brightness(.63)
+     motion.day=265;draw()
+     check(left>brightness(-.63)+15&&brightness(.63)>right+15,'seasonal shadow '+kind)
+    }
+    Object.assign(layers,{geography:geo,heat:false,heatKind:1})
+    Object.assign(camera,{yaw,pitch});motion.day=day;draw()
    }
    const s=sunBall.position.clone(),m=moon.position.clone()
    motion.angle+=1.54;renderWorld(0)
@@ -189,7 +240,10 @@ const {pathToFileURL}=require('url'),path=require('path')
     return Math.acos(ab.dot(ac))/rad
    }
    for(const year of [false,true]){
-    const acute=projectedAngle(year,-1,.53),obtuse=projectedAngle(year,-2.44,.52)
+    // Preserve the two test bearings relative to the June orbit tangent.
+    // The default camera no longer follows the Sun from Jan 1 to June.
+    const delta=longitudeAt(171)-longitudeAt(0)
+    const acute=projectedAngle(year,-1-delta,.53),obtuse=projectedAngle(year,-2.44-delta,.52)
     check(acute<75&&obtuse>110,'marker projection '+year+' '+acute+' '+obtuse)
     console.log(year?'overview':'close-up',acute.toFixed(1),obtuse.toFixed(1))
    }

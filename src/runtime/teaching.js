@@ -1,4 +1,5 @@
 import {createAnchors} from '../annotation/anchors.mjs'
+import {earthTilt} from '../camera/astronomy.js'
 import {createAxisGuide} from '../annotation/axis-guide.mjs'
 import {createCards} from '../annotation/cards.mjs'
 import {createLeader} from '../annotation/leader.mjs'
@@ -23,7 +24,7 @@ const bindings=createBindings({T,U,lunar,sunBall,motion,calendar,obliquity})
 const anchors=createAnchors({T,world,frame,axis,moon,sunBall,lunar,station,vehicles,orbit,path,corona,U,RE,RM,RS})
 const projectAnchor=createProjection({T,cam,panel,anchors,magnify})
 const validateNote=createValidator(anchors.keys,bindings.values)
-const guideAxis=createAxisGuide({T,axis,frame,rad,obliquity})
+const guideAxis=createAxisGuide({T,frame,earthTilt})
 const makeLeader=()=>createLeader({T,parent:frosted,quad:glassQuad,vertex:paneVertex,common:glassCommon})
 const regionNormal=new V()
 const pointerLine=makeLeader(),secondaryMark=makeLeader()
@@ -50,7 +51,7 @@ function updateTeaching(t,xr,dt){
  pointerLine.hide();secondaryMark.hide()
  const active=note&&!bodyMenu&&!atLargeScale()&&camera.section===2&&ready
  const showAxis=!!active&&!onMoon()&&note.anchor.startsWith('earth.axis')&&camera.focus===0&&!remote()&&!flight
- guideAxis(showAxis&&!layers.axis,showAxis?calendar(motion.day).longitude:0,layers.axis)
+ guideAxis(showAxis&&!layers.axis)
  U.region.value.w=2
  if(!active){if(hudDirty)refresh();return}
  const eye=xr?r.xr.getCamera().position:cam.position

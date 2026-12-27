@@ -14,10 +14,9 @@ import {createOrbitCalendar} from './orbit-calendar.mjs'
 import {createOuterSpace} from './outer-space.mjs'
 import {createWind} from './wind.mjs'
 import {calendar,longitudeAt,midpoints,starts} from '../motion/calendar.js'
-import {inkMap} from '../rendering/style.mjs'
 import {createSurfaceLabels} from '../rendering/surface-labels.mjs'
 import {lunar,moon,orbit,ready,sunBall} from '../runtime/entities.js'
-import {AU,D,RE,RM,T,U,V,axis,cam,frame,group,scene,sky,starfield,tau,world} from '../runtime/setup.js'
+import {AU,D,RE,RM,T,U,axis,cam,frame,group,scene,sky,starfield,tau,world} from '../runtime/setup.js'
 import {camera,layers,motion} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 import {cards} from '../runtime/teaching.js'
@@ -105,24 +104,4 @@ function syncLayers(dt){
   if(fade>=1)frame.visible=lunar.visible=false
  }
 }
-// Direction cues remain readable when an entire axis or incoming ray is outside a low orbit camera.
-const cueGroup=group(scene)
-const poleCue=new T.ArrowHelper(new V(0,1,0),new V(-.31,.105,-1),.085,inkMap.axis,.022,.014)
-const sunCue=new T.ArrowHelper(new V(1,0,0),new V(.31,.105,-1),.085,inkMap.angle,.022,.014)
-cueGroup.add(poleCue,sunCue)
-function cue(ar,v,enabled){
- ar.visible=enabled
- v.z=0
- if(v.lengthSq()<.0001)v.x=1
- ar.setDirection(v.normalize())
-}
-const hintDirection=new V()
-function indicators(){
- cueGroup.visible=!onMoon()&&frame.visible&&camera.section===2&&!camera.view&&camera.focus!==0
- if(!cueGroup.visible)return
- const n=hintDirection.set(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion)
- cue(poleCue,n,layers.axis)
- cue(sunCue,hintDirection.copy(U.sun.value).negate(),layers.rays)
-}
-
-export {indicators,orbitCalendar,outerSpace,syncLayers}
+export {orbitCalendar,outerSpace,syncLayers}

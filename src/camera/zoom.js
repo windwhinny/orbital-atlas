@@ -1,6 +1,5 @@
 import {flight,transition} from './flight.js'
 import {stepZoom,opticalZoom} from './travel.mjs'
-import {heading,keepHeading} from './orbit.js'
 import {baseDistance,outerZoom,stops,yearZoom,zoomDistance,zoomTree} from './ranges.js'
 import {earthView} from './views.mjs'
 import {stopInertia} from '../input/inertia.js'
@@ -104,7 +103,6 @@ function advanceZoom(dt){
  }
  if(zoomGoal===null||flight)return
  if(!isOrbitCamera()){cancelZoom();return}
- if(zoomGoal>camera.zoom&&heading)keepHeading()
  const item=stops[camera.body]
  camera.zoom=stepZoom(camera.zoom,zoomGoal,dt,item)
  if(camera.zoom===zoomGoal){const done=arrival;cancelZoom();done?.()}

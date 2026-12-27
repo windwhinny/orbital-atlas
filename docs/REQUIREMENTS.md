@@ -25,6 +25,7 @@
 | CORE-015 | 0.13.2 | 生效 | 火箭也有镜头先停、模型突然放大的问题 | 继承 CORE-014，缩放入口合并见 TECH-008。飞向发射台、从总览返回箭体与载荷时同步推进和转向。天空不能遮住发射台，沿用 UI-017 标记渐隐 | camera/approach、camera/launch、layers/launch | check-rocket 逐帧与像素检查、check-vehicles |
 | CORE-016 | 0.17.0 | 生效 | 九颗天体都可以单独控制自转 | 扩展 SCENE-015。各自保存播放、速度和相位。逆行有符号，独立于公转、相机和星环形成 | motion/rotation、clock、layers/portrait | check-rotation 四档速度、方向与暂停 |
 | CORE-017 | 0.18.0 | 生效 | PICO 4 实机验收，扳机可以拖动地球，松开停止 | 承接 CORE-001。左右手复用桌面环绕灵敏度，按钮、时间轴与相机独占手势。追踪中断或退出释放输入。支持休眠时零尺寸启动 | input/xr、orbit-drag、runtime/setup | check-xr、check-state、PICO 4 |
+| CORE-018 | 地球参考系 | 生效 | 地球默认视角跟随地心，黄道面水平，地轴和星空不随日期摇摆 | 补充 SCENE-002 和 UI-023。公转改变太阳方位和明暗，自转只动地表。缩放不能累积方位偏移 | camera/astronomy、orbit、zoom | check-celestial 四季、跨年和多尺度 |
 
 ## UI · 布局、视觉与图形语言
 
@@ -54,13 +55,14 @@
 | UI-022 | 0.16.1 | 生效 | 天体选择面板移除整组编号卫星 | 细化 UI-014、UI-020。保留月球、天宫、火箭和全部卫星轨道，编号卫星继续支持画面点选与直达 | features/orbit/fleet、ui/navigation | check-axis、check-planets、check-vehicles |
 | UI-023 | 0.17.0 | 生效 | 九颗天体底部调自转，右侧独立开关自转轴、黄道面、环日轨道 | 扩展 UI-020，配合 CORE-016。保留 UI-005 三维直角和月份。倾斜轨道的近景标明平行参考 | features/planets/controls、ui/planet、layers/planet-guides | check-rotation、check-celestial、check-months |
 | UI-024 | 0.18.0 | 生效 | 进入 VR 后能看到并操作退出按钮 | 配合 CORE-017。右上角入口切换为退出，天体菜单展开时仍可用。面板退出与系统退出共用清理 | ui/navigation、layout、input/xr | check-xr、PICO 4 重复进出 |
+| UI-025 | 方向提示 | 生效 | 移除地球望月中独立悬空的黄、蓝箭头 | 保留光线上的箭头、地轴几何和带锚点的教学标注，桌面和 VR 共用 | layers/environment、runtime/frame | check-celestial、地平线复核 |
 
 ## SCENE · 教学与天体拓展
 
 | ID | 来源 | 状态 | 当时的诉求 | 演变原因及去向 | 当前落点 | 验收 |
 |---|---|---|---|---|---|---|
 | SCENE-001 | 0.8 基线 | 生效 | 解释昼夜 | 自转启动，阴影常驻 | earth.day | check-state |
-| SCENE-002 | 0.8 基线 | 生效 | 解释四季，修正北极过热，全年拖动且有昼夜 | 分离气温与太阳高度，说明地轴投影 | earth.seasons | check-state、check-celestial |
+| SCENE-002 | 0.8 基线 | 生效 | 解释四季，修正北极过热，全年拖动且有昼夜 | 分离气温与太阳高度，原先固定太阳的示意由 CORE-018 取代 | earth.seasons | check-state、check-celestial |
 | SCENE-003 | 0.8 基线 | 部分生效 | 天宫俯瞰，卫星围绕地球 | 保留轨道，机位由 SCENE-010 替代 | earth.satellites | check-zoom |
 | SCENE-004 | a9652b8 至 0.11 | 生效 | 真实月面，月球望地，观察双方盈亏 | 统一注册并加入月面专属讲解 | moon.day、moon.earth | check-moon |
 | SCENE-005 | 0.8 基线及 f46b236 | 生效 | 从地球解释月牙、日食、月食 | 普通月相由观察几何形成，进入地影另讲 | earth.phases、earth.solar、earth.lunar | check-celestial |

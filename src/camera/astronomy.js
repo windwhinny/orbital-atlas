@@ -1,7 +1,7 @@
 import {horizon} from './horizon.js'
-import {calendar} from '../motion/calendar.js'
+import {calendar,longitudeAt} from '../motion/calendar.js'
 import {createCelestialModel} from '../motion/celestial.mjs'
-import {AU,D,RE,T,V,axis,frame,magnify,obliquity,rad,world} from '../runtime/setup.js'
+import {AU,D,RE,T,V,axis,frame,magnify,obliquity,pi,rad,world} from '../runtime/setup.js'
 import {camera,motion} from '../runtime/state.js'
 
 // One observer transform is applied to BOTH geocentric offsets. The same transform
@@ -9,16 +9,22 @@ import {camera,motion} from '../runtime/state.js'
 const bodies=createCelestialModel({T,AU,D})
 const observer=new T.Quaternion(),orbitBasis=new T.Quaternion(),scratchRotation=new T.Quaternion()
 const eX=new V(1,0,0),eY=new V(0,1,0),eZ=new V(0,0,1)
-const basisMatrix=new T.Matrix4(),normalEcl=new V(),alongOrbit=new V(),antiX=new V(-1,0,0)
+const basisMatrix=new T.Matrix4()
 const inertialSky=new T.Quaternion().setFromAxisAngle(eZ,.55)
+// In the Earth orbit camera, frame +Y is ecliptic north. Preserve the
+// Jan 1 starting azimuth and the map's original central meridian.
+const orbitOrigin=pi-longitudeAt(0)
+const earthTilt=new T.Quaternion().setFromAxisAngle(eX,-obliquity*rad)
+ .multiply(new T.Quaternion().setFromAxisAngle(eY,-orbitOrigin))
+// The simulation uses Sun-relative +X. Convert it to equatorial space
+// once per date. The inverse annual rotation in the sky then cancels.
+const equatorial=earthTilt.clone().invert().multiply(new T.Quaternion().setFromAxisAngle(eX,-pi/2))
+let lastLongitude
 function earthBasis(){
- const {dec,longitude}=calendar(motion.day)
- const eps=obliquity*rad
- normalEcl.set(0,Math.cos(eps),Math.sin(eps)*Math.cos(longitude)).normalize()
- alongOrbit.crossVectors(normalEcl,antiX)
- orbitBasis.setFromRotationMatrix(basisMatrix.makeBasis(antiX,alongOrbit,normalEcl))
- // Transfer from the sun-fixed season diagram into the equatorial frame.
- orbitBasis.premultiply(scratchRotation.setFromAxisAngle(eZ,-dec))
+ const {longitude}=calendar(motion.day)
+ if(longitude===lastLongitude)return
+ lastLongitude=longitude
+ orbitBasis.copy(equatorial).multiply(scratchRotation.setFromAxisAngle(eZ,longitude))
 }
 function orbitObserver(){
  observer.copy(frame.quaternion).multiply(axis.quaternion).multiply(orbitBasis)
@@ -55,4 +61,4 @@ function astronomy(){
  world.rotation.set(0,motion.angle+camera.yaw,0)
 }
 
-export {astronomy,basisMatrix,bodies,eX,eY,eZ,earthBasis,inertialSky,normalEcl,observer,orbitBasis,orbitObserver,scratchRotation}
+export {astronomy,basisMatrix,bodies,eX,eY,eZ,earthBasis,earthTilt,inertialSky,observer,orbitOrigin,orbitBasis,orbitObserver,scratchRotation}

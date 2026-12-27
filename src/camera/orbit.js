@@ -1,4 +1,4 @@
-import {bodies,eX,eY,eZ,normalEcl,observer,orbitBasis,orbitObserver,scratchRotation} from './astronomy.js'
+import {bodies,eX,eY,eZ,earthTilt,observer,orbitBasis,orbitObserver,orbitOrigin,scratchRotation} from './astronomy.js'
 import {baseDistance,stops,zoomDistance} from './ranges.js'
 import {moonDistance,solarEnd,solarStart} from './zoom.js'
 import {otherBodyVisible} from '../rendering/visibility.js'
@@ -12,11 +12,10 @@ import {onMoon} from '../runtime/targets.js'
 const satPosition=new V()
 function space(){
  const {pitch,focus,yaw}=camera
- const {dec}=calendar(motion.day)
  frame.scale.setScalar(RE)
  frame.position.set(0,baseDistance*.075,-baseDistance)
- // Manual orbit changes the observer's bearing. Spin alone never rotates the light.
- frame.rotation.set(.39+pitch,focus===0?yaw:0,0);axis.rotation.set(0,0,dec)
+ frame.rotation.set(.39+pitch,focus===0?yaw+orbitOrigin:0,0)
+ axis.quaternion.copy(earthTilt)
  world.rotation.set(0,motion.angle,0)
  haze.visible=true
  const q=motion.orbitTime+4.54
@@ -51,36 +50,20 @@ const orbitPose={
  path:new T.Object3D(),depth:0,far:0,center:0,
  reset(){this.depth=this.far=this.center=0}
 }
-let heading=0,priorLongitude=0,priorBlend=0
 const oblique=new T.Quaternion(),orbitPole=new V(),obliqueEuler=new T.Euler()
 const moonShift=new V()
 let lunarTwist=null
 function placeOrbitCamera(fromMoon=false){
- const {longitude}=calendar(motion.day)
  const {zoom,yaw,pitch}=camera
  if(!fromMoon||-Math.log(zoom)>=.76)lunarTwist=null
  const depth=orbitPose.depth=fromMoon?moonDistance(zoom):zoomDistance(zoom)
  const k=T.MathUtils.smootherstep(Math.log(depth/RE),Math.log(16),Math.log(.14*AU/RE))
  const center=orbitPose.center=stops.year.pivot==='sun'?T.MathUtils.smootherstep(depth,solarStart,solarEnd):0
  orbitPose.far=T.MathUtils.smootherstep(depth/AU,.19,1.12)
- // Carry only the change in longitude while pulling back. A paused
- // calendar never rotates the camera in azimuth, whatever the date.
- // Track the shortest arc across New Year.
- if(k===0)heading=0
- else if(priorBlend>0){
-  const delta=longitude-priorLongitude
-  heading+=k*Math.atan2(Math.sin(delta),Math.cos(delta))
-  heading=Math.atan2(Math.sin(heading),Math.cos(heading))
- }
- priorLongitude=longitude;priorBlend=k
- if(k===0)orbitObserver()
- else{
-  const roll=Math.atan2(normalEcl.z,normalEcl.y)
-  observer.setFromEuler(obliqueEuler.set(.39+pitch+.49*k,yaw+heading,0,'XYZ'))
-  observer.multiply(oblique.setFromAxisAngle(eX,roll*(1-k)))
-   .multiply(oblique.setFromAxisAngle(eY,pi)).multiply(oblique.setFromAxisAngle(eX,-pi/2))
-  frame.quaternion.copy(observer).multiply(oblique.copy(orbitBasis).invert()).multiply(oblique.copy(axis.quaternion).invert())
- }
+ // No date-driven roll or accumulated heading. Elevation may change
+ // with distance, while a fixed zoom always retains its inertial bearing.
+ if(k>0)frame.rotation.x+=.49*k
+ orbitObserver()
  // Keep the Sun, Earth and orbit in one rigid frame. Only the observer's
  // target moves along the Earth–Sun segment. No scene switch or camera cut.
  frame.position.set(0,depth*.075,-depth)
@@ -95,17 +78,15 @@ function placeOrbitCamera(fromMoon=false){
    // Factor out the shared yaw before blending. Interpolating complete
    // quaternions would reverse the short arc at half a lunar revolution.
    const local=moonShift.copy(bodies.moon).applyQuaternion(scratchRotation.copy(bodies.orbitTilt).invert())
+   const heading=orbitOrigin+calendar(motion.day).longitude-pi
    const twist=Math.atan2(local.y,local.x)+pi/2+heading
    const previous=lunarTwist??0
    lunarTwist=previous+Math.atan2(Math.sin(twist-previous),Math.cos(twist-previous))
-   const roll=Math.atan2(normalEcl.z,normalEcl.y)
    const inc=2*Math.atan2(bodies.orbitTilt.y,bodies.orbitTilt.w)
    observer.setFromEuler(obliqueEuler.set(pitch+(.39+.49*k)*tilt,yaw+heading+pi-(1-tilt)*lunarTwist,0,'XYZ'))
-   observer.multiply(oblique.setFromAxisAngle(eX,-roll*(1-k)*tilt))
-    .multiply(oblique.setFromAxisAngle(eZ,inc*(1-tilt)))
+   observer.multiply(oblique.setFromAxisAngle(eZ,inc*(1-tilt)))
     .multiply(oblique.setFromAxisAngle(eX,-pi/2))
   }
-  axis.rotation.z*=tilt
   frame.quaternion.copy(observer).multiply(oblique.copy(orbitBasis).invert()).multiply(oblique.copy(axis.quaternion).invert())
   frame.position.set(0,T.MathUtils.lerp(Math.sin(.044),.075,pivot),-T.MathUtils.lerp(Math.cos(.044),1,pivot)).multiplyScalar(depth)
   frame.position.addScaledVector(moonShift.copy(bodies.moon).applyQuaternion(observer),pivot-1)
@@ -125,6 +106,5 @@ function syncOrbitPose(longitude){
 }
 
 function resetLunarTwist(){lunarTwist=null}
-function keepHeading(){camera.yaw+=heading;heading=0}
 
-export {heading,keepHeading,orbitPose,placeOrbitCamera,resetLunarTwist,space,syncOrbitPose,updateSatellites}
+export {orbitPose,placeOrbitCamera,resetLunarTwist,space,syncOrbitPose,updateSatellites}

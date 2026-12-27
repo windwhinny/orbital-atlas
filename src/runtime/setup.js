@@ -8,7 +8,6 @@ r.xr.setReferenceSpaceType('local')
 scene.background=new T.Color(0x02050c)
 const frame=new T.Group(),axis=new T.Group(),world=new T.Group()
 scene.add(frame);frame.add(axis);axis.add(world)
-axis.rotation.z=-obliquity*Math.PI/180
 // Some headset browsers report a zero viewport while the shell is asleep.
 export const viewport={width:1440,height:900,pending:false}
 function size(){

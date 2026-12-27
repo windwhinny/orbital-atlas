@@ -106,9 +106,13 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
    const yaw=camera.yaw
    h.click('layer1');test(layers.heat,'layer button')
    h.click('layer1');h.click('motion1')
+   const skyBefore=sky.quaternion.clone(),poleBefore=frame.quaternion.clone().multiply(axis.quaternion)
+   const sunBefore=U.sun.value.clone()
    h.aim(1,slide.x+8,slide.y+10);h.fire('selectstart',1)
    h.aim(1,slide.x+slide.w*.75,slide.y+10);h.tick()
    test(scrubbing()&&Math.abs(motion.day-273.75)<.02&&camera.yaw===yaw,'scrub')
+   test(skyBefore.angleTo(sky.quaternion)<1e-6&&poleBefore.angleTo(frame.quaternion.clone().multiply(axis.quaternion))<1e-6,'XR slider rotated sky or axis')
+   test(Math.abs(new V(0,0,1).applyQuaternion(observer).x)<1e-8&&sunBefore.angleTo(U.sun.value)>1,'XR ecliptic or Sun')
    h.fire('selectend',1);test(!scrubbing(),'release slider')
    h.aim(0,720,440);h.fire('selectstart')
    h.poses[0]=null;h.tick()
