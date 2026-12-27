@@ -21,3 +21,8 @@ Mercury and Mars reduced to 4096 px. Globe shaders adjust tones, haze and local 
 Pluto Color Map PIA11707 · NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute
 https://science.nasa.gov/photojournal/pluto-color-map/
 Reduced to 4096 px. Unobserved southern regions use illustrative shading. No endorsement implied.
+
+Saturn and Saturn Ring Alpha by Solar System Scope. CC BY 4.0.
+https://www.solarsystemscope.com/textures/ · https://creativecommons.org/licenses/by/4.0/
+Equirectangular cloud map and central four rows of radial ring texture. Lighting, projected
+shadows, physical radial alignment, particle transitions and contrast in shader.

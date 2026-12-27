@@ -22,7 +22,7 @@ export function sampleRings(m,out={}){
  const settle=smooth(t,26,43),debris=smooth(t,11,18)
  const radius=ringRadius+30000*(1-smooth(t,0,15))
  const phase=-.61+(t-formationEnd)*.215-4.29*(1-smooth(t,0,12))+m.drift
- const focusSize=805*(iceRadius/805)**smooth(t,13,23)
+ const focusSize=(805-669*smooth(t,9,17.8))*(iceRadius/136)**smooth(t,18,29)
  out.drift=m.drift;out.radius=radius;out.phase=phase;out.tearing=tearing;out.spread=spread
  out.debris=debris;out.settle=settle;out.focusSize=focusSize
  out.shear=Math.max(0,t-12)*.68*spread+m.drift

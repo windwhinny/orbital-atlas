@@ -18,7 +18,14 @@ export function createTextureSource(T){
   const images=await pack
   const url=images?images[file]:file
   if(!url)throw new Error('影像包缺少 '+file)
-  try{return await loader.loadAsync(url)}
-  catch{throw new Error('影像加载失败 · '+file)}
+  // A pair of simultaneous cold starts can fill the loopback accept queue.
+  // Retry transient URL failures only. An invalid embedded pack is definitive.
+  for(let attempt=0;;attempt++){
+   try{return await loader.loadAsync(url)}
+   catch{
+    if(images||attempt>=2)throw new Error('影像加载失败 · '+file)
+    await new Promise(resolve=>window.setTimeout(resolve,180*(attempt+1)))
+   }
+  }
  }
 }

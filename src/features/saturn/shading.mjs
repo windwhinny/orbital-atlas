@@ -10,7 +10,8 @@ export const vertex=`
   #include <logdepthbuf_vertex>
  }`
 export const lighting=`
- uniform sampler2D grain;
+ uniform sampler2D grain,profile;
+ uniform float bandMap;
  uniform vec3 solar,eye;
  uniform float settled,spin;
  float noise2(vec2 p){return texture2D(grain,(p+.5)/256.).r;}
@@ -32,6 +33,14 @@ export const lighting=`
   float fine=noise2(vec2(r*.0043,3.));
   float medium=waves(vec2(r*.00034,12.));
   d*=.64+.26*fine+.46*medium+.075*sin(.0087*r)+.052*sin(.017*r);
+  // Match C/B, Cassini division and A boundaries in the radial atlas.
+  float u=r<92000.?mix(.056,.3,(r-74658.)/17342.):
+          r<117507.?mix(.3,.673,(r-92000.)/25507.):
+          r<122050.?mix(.673,.717,(r-117507.)/4543.):
+          mix(.717,.94,(r-122050.)/14730.);
+  float detail=texture2D(profile,vec2(u,.5)).a;
+  float useMap=bandMap*band(r,74658.,136780.,100.);
+  d=mix(d,d*(.45+.48*detail)+.17*detail,useMap);
   return clamp(d,.0,1.);
  }
  // Scale to a unit sphere before intersecting the ray toward the Sun.
@@ -46,6 +55,7 @@ const common=`
  varying vec3 pt;
 `+lighting
 export const globeFragment=common+`
+ uniform sampler2D cloudMap;uniform float mapped;
  void main(){
   #include <logdepthbuf_fragment>
   vec3 u=normalize(pt),size=vec3(60268.,54364.,60268.);
@@ -68,6 +78,13 @@ export const globeFragment=common+`
   c=mix(c,vec3(.56,.566,.53),smoothstep(.72,1.32,z));
   c=mix(c,vec3(.23,.34,.36),smoothstep(1.3,1.52,z));
   c+=cloud*vec3(.94,.97,1.);
+  // Wrapped longitude, with gradients taken before the longitude seam.
+  vec2 uv=vec2(lon/6.2831853+.5,lat/3.14159265+.5);
+  vec2 dx=dFdx(uv),dy=dFdy(uv);
+  dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
+  vec3 clouds=textureGrad(cloudMap,uv,dx,dy).rgb;
+  clouds=(clouds-.57)*1.14+.57;
+  c=mix(c,clouds*vec3(1.,.987,.974)+cloud*.27,mapped*.87);
   float mu=clamp(dot(n,v),0.,1.),l=dot(n,solar);
   float t=-p.y/solar.y;
   float r=length((p+solar*t).xz);
@@ -80,16 +97,36 @@ export const globeFragment=common+`
   rgb+=vec3(.07,.062,.05)*settled*exp(-abs(lat)*3.)*(1.-daylight);
   gl_FragColor=vec4(rgb,1.);
  }`
+export const ringVertex=`
+ #include <common>
+ #include <logdepthbuf_pars_vertex>
+ varying vec3 pt;
+ varying vec2 patchXY;
+ varying float depthKm;
+ uniform float phase,radius;
+ void main(){
+  patchXY=position.xz;
+  vec2 q=patchXY+vec2(0.,radius);
+  pt=vec3(q.x*cos(phase)+q.y*sin(phase),0.,q.y*cos(phase)-q.x*sin(phase));
+  vec4 v=modelViewMatrix*vec4(position,1.);
+  depthKm=length(v.xyz);
+  gl_Position=projectionMatrix*v;
+  #include <logdepthbuf_vertex>
+ }`
 export const ringFragment=common+`
+ varying vec2 patchXY;
+ varying float depthKm;
+ uniform float flow,phase,radius,focal;
  void main(){
   #include <logdepthbuf_fragment>
-  float r=length(pt.xz);
+  float r=length(patchXY+vec2(0.,radius));
+  if(r<65500.||r>141000.)discard;
   float d=ringDensity(r);
   float width=max(1.,fwidth(r));
   float f=(noise2(vec2(r*.013,58.))-.5)*.22/(1.+width*.003);
   f+=.1*sin(r*.0037)+.05*sin(r*.0018)+.10*(noise2(vec2(.00073*r,22.))-.5);
-  vec3 v=eye-pt;
-  float slant=max(.14,abs(normalize(v).y));
+  vec3 v=eye-pt;float range=depthKm;
+  float slant=max(.14,abs(v.y)/max(.00001,range));
   float transmission=1.-exp(-1.3*d/slant);
   float tone=.42+.44*d+f;
   vec3 ice=mix(vec3(.72,.675,.63),vec3(1.,.925,.818),smoothstep(.05,.65,d));
@@ -97,6 +134,19 @@ export const ringFragment=common+`
   float face=eye.y*solar.y>0.?1.:.55-.28*d;
   float sun=sunlight(pt);
   vec3 rgb=ice*tone*face*(.085+.97*sun)+vec3(.022,.027,.045)*(1.-sun);
-  float fade=smoothstep(.15,2.6,length(v));
+  // Sub-pixel ice remains an optical depth. Resolve its texture gradually,
+  // then hand it to co-moving grains only in the actual neighbourhood.
+
+  vec2 patchUV=patchXY;
+  patchUV.x+=1.5*(flow-44.)/12.*patchUV.y;
+  float textureScale=1.-smoothstep(4.,55.,range/focal);
+  float fine=waves(patchUV*186.)-.5;
+  float grain=noise2(patchUV*475.)-.5;
+  rgb*=1.+textureScale*(.56*fine+.9*grain);
+  float resolved=(1.-smoothstep(.08,.88,length(patchXY)))*(1.-smoothstep(.15,3.1,range/focal));
+  // Smaller unresolved grains still scatter behind the distinct blocks.
+  resolved*=.42+.58*(1.-smoothstep(.13,.65,range));
+  float fade=1.-resolved;
+  fade*=mix(1.,smoothstep(.012,.022,length(patchXY)),1.-smoothstep(.06,.32,range));
   gl_FragColor=vec4(rgb,transmission*settled*fade);
  }`

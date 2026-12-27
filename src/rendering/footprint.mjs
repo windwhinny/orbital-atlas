@@ -25,6 +25,6 @@ export function createFootprint(){
   else object.layers.disable(0)
   return visible
  }
- return {begin,pixels,allows,gate}
+ return {begin,pixels,allows,gate,get focalLength(){return focal}}
 }
 export const footprint=createFootprint()

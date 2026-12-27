@@ -1,49 +1,60 @@
-import {T,V,AU,frame,rad,axis} from '../runtime/setup.js'
+import {T,V,AU,frame,axis} from '../runtime/setup.js'
 import {camera,motion} from '../runtime/state.js'
-import {planets,createEllipse,orbitalDay} from '../motion/planets.mjs'
-import {calendar} from '../motion/calendar.js'
-import {sampleRings,saturnRange} from '../motion/saturn.mjs'
+import {solarBodies,satPose} from '../rendering/solar-system.js'
+import {saturnRange} from '../motion/saturn.mjs'
 import {mixDistance} from './travel.mjs'
 import {orientApproach,placeApproach} from './approach.js'
-import {observer,orbitBasis,bodies,eY,eZ} from './astronomy.js'
+import {observer,orbitBasis,bodies,eZ} from './astronomy.js'
 import {orbitPose} from './orbit.js'
 import {stops,zoomDistance} from './ranges.js'
 
 const {smoothstep,smootherstep,lerp,clamp}=T.MathUtils
-const ellipses=new Map(planets.filter(row=>row[2]).map(row=>[row[0],createEllipse(T,row)]))
-const basis=new T.Quaternion(),inv=new T.Quaternion(),ringOrientation=new T.Quaternion(),far=new T.Quaternion()
-const sunOffset=new V(),north=new V(),right=new V(),back=new V(),matrix=new T.Matrix4(),angles=new T.Euler()
-export const planetPose={center:new V(),rotation:new T.Quaternion(),light:new V(),visible:false}
-export const satPose={center:new V(),rotation:new T.Quaternion(),light:new V(),visible:false,anchor:new V(),state:{}}
-const saturn={name:'土星',tilt:26.73,roll:.203}
+const inv=new T.Quaternion(),ringOrientation=new T.Quaternion(),far=new T.Quaternion()
+const sunOffset=new V(),back=new V(),angles=new T.Euler()
+export let localOrigin=null
 const framing={}
+// Ease to a bearing that keeps both the planet limb and the real Sun in frame.
+let bearing=null
+export function frameSun(reset=false){
+ const light=solarBodies.get(stops[camera.body].system).light
+ const az=Math.atan2(light.x,light.z)
+ const yaw=reset?-2:Math.PI-.38-az-2
+ const pitch=reset?-.12:Math.atan2(-light.y,Math.hypot(light.x,light.z)*Math.cos(.38))-.52
+ const delta=yaw-camera.yaw
+ bearing={start:camera.yaw,up:camera.pitch,dx:Math.atan2(Math.sin(delta),Math.cos(delta)),dy:pitch-camera.pitch,t:0,prev:camera.yaw,prior:camera.pitch,body:camera.body}
+}
+export function updateBearing(dt){
+ const b=bearing
+ if(!b)return
+ if(camera.body!==b.body||b.prev!==camera.yaw||b.prior!==camera.pitch){bearing=null;return}
+ b.t=Math.min(1,b.t+dt/1.65)
+ const k=smootherstep(b.t,0,1)
+ b.prev=camera.yaw=b.start+b.dx*k
+ b.prior=camera.pitch=b.up+b.dy*k
+ if(b.t===1)bearing=null
+}
 let initialYaw=-2,initialPitch=-.12
 export function startPortrait(){
  initialYaw=camera.yaw;initialPitch=camera.pitch
 }
 export function prepareRings(profile){
- const state=sampleRings(motion.saturn,satPose.state)
+ const state=satPose.state
  framing.safe=profile.safe
- framing.close=Math.max(profile.close,state.focusSize*(5.3+4*state.tearing*(1-smoothstep(motion.saturn.elapsed,15,20))))
+ const t=motion.saturn.elapsed
+ const span=4266+3500*smoothstep(t,8,16)
+ framing.close=mixDistance(span,Math.max(profile.close,state.focusSize*5.3),smoothstep(t,16,23))
  return framing
 }
 // Keep the same camera path and reference frame from a surface to the Sun.
 // Only the ring approach has a moving local target.
-export function placePlanet(view,portrait){
- const model=portrait??saturn,p=portrait?planetPose:satPose,m=motion.saturn
+export function placePlanet(view,item){
+ localOrigin=null
  const s=-Math.log(camera.zoom)
- p.visible=s<stops.system.stop
- if(!p.visible)return
- const f=portrait?null:view?p.state:sampleRings(m,p.state)
- const lon=calendar(motion.day).longitude
- ellipses.get(model.name).at(sunOffset,orbitalDay(motion)).applyAxisAngle(eZ,-lon).multiplyScalar(AU)
+ if(!item.system||s>=stops.system.stop)return
+ const p=localOrigin=solarBodies.get(item.system)
+ const {model,basis}=p,portrait=item.portrait,m=motion.saturn,f=p.state
+ sunOffset.copy(p.offset)
  const distance=sunOffset.length()/AU
- const tilt=model.tilt*rad
- north.set(Math.sin(tilt),0,Math.cos(tilt)).applyAxisAngle(eZ,portrait?Math.atan2(sunOffset.y,sunOffset.x)+1.47:3.31-lon)
- right.copy(sunOffset).projectOnPlane(north).normalize()
- back.crossVectors(right,north)
- basis.setFromRotationMatrix(matrix.makeBasis(right,north,back)).multiply(inv.setFromAxisAngle(eY,portrait?-.94:-.53))
- p.light.copy(sunOffset).normalize().negate().applyQuaternion(inv.copy(basis).invert())
  far.copy(observer)
  const yaw=camera.yaw-(portrait?initialYaw:-2),pitch=camera.pitch-(portrait?initialPitch:-.12)
  const basePitch=clamp((portrait ? .085 : .40)+pitch,-1.5,1.5)
@@ -55,10 +66,11 @@ export function placePlanet(view,portrait){
  const solar=portrait?smootherstep(depth/AU,distance,Math.min(distance*3.5,82)):smootherstep(depth/AU,10,38)
  if(f)p.anchor.set(Math.sin(f.phase),0,Math.cos(f.phase)).multiplyScalar(f.radius)
  if(view?.active){
-  const elevation=lerp(.42,clamp(.135+pitch,-1.48,1.48),view.turn)
-  ringOrientation.setFromEuler(angles.set(elevation,-f.phase+view.turn*(yaw+lerp(.54,1.05,smoothstep(f.focusSize,1,60))),.203*(1-view.turn),'ZXY'))
+  const inspecting=1-smoothstep(m.elapsed,19,30)
+  const elevation=lerp(.42,clamp(.31+.39*inspecting+pitch,-1.48,1.48),view.turn)
+  ringOrientation.setFromEuler(angles.set(elevation,-f.phase+view.turn*(yaw+lerp(.54,1.68,inspecting)),.203*(1-view.turn),'ZXY'))
   orientApproach(ringOrientation)
-  if(f)p.anchor.applyQuaternion(frame.quaternion)
+  p.anchor.applyQuaternion(frame.quaternion)
   placeApproach(p.anchor,.03)
   if(frame.position.length()<67000)frame.position.setLength(67000)
  }else{

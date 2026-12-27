@@ -1,4 +1,5 @@
 import {ringInsetVisible} from '../layers/saturn.js'
+import {frameSun} from '../camera/planet.js'
 import {closeCraft} from '../camera/approach.js'
 import {camera,layers,motion} from '../runtime/state.js'
 import {selectBody} from '../runtime/targets.js'
@@ -12,13 +13,13 @@ import {setSlider} from './session.js'
 const explanations=[
  '一颗冰质卫星绕土星运行，轨道逐渐靠近土星。',
  '靠近土星的一侧受到更强的引力，卫星被沿径向拉长。',
- '潮汐力克服卫星自身的引力，碎片散向相邻的轨道。',
+ '冰块从卫星两端逐层剥离，沿相邻的轨道散开。',
  '内侧碎片绕行更快，外侧更慢。它们逐渐拉成环带，碰撞使环带变薄。',
  '星环主要由水冰颗粒组成。点击环带，跟随模拟中最大的冰块。'
 ]
 function choices(x,title,rows){
  const y=H*.5-94
- glass(x,y,152,132,21)
+ glass(x,y,152,54+39*rows.length,21)
  label(title,x+20,y+23,16,muted,'left',550)
  rows.forEach(([id,text,glyph,selected,fn],i)=>{
   const t=y+43+i*39,col=selected?ink:white
@@ -30,8 +31,9 @@ function choices(x,title,rows){
 export function saturnPanels(){
  const m=motion.saturn,ring=camera.body==='rings',index=sampleRings(m).phaseIndex
  choices(26,'聚焦',[
-  ['planetFocus','土星','saturn',!ring,()=>selectBody('saturn')],
-  ['ringFocus',m.elapsed<17?'母卫星':'星环','rings',ring,()=>selectBody('rings')]
+  ['planetFocus','土星','saturn',!ring,()=>{if(!ring)frameSun(true);selectBody('saturn')}],
+  ['ringFocus',m.elapsed<17?'母卫星':'星环','rings',ring,()=>selectBody('rings')],
+  ...ring?[]:[['frameSun','看太阳','solar',false,()=>{selectBody('saturn');frameSun()}]]
  ])
  choices(W-178,'图层',[
   ['ringLabels','标记','sight',layers.ringLabels,()=>layers.ringLabels=!layers.ringLabels],

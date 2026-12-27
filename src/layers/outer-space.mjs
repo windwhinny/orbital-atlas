@@ -1,6 +1,6 @@
-import {planets,createEllipse} from '../motion/planets.mjs'
+import {planets} from '../motion/planets.mjs'
 import {inkMap} from '../rendering/style.mjs'
-export function createOuterSpace({T,scene,AU,bodyNames}){
+export function createOuterSpace({T,scene,AU,bodyNames,byName}){
  const V=T.Vector3
  function pointOfInterest(name){
   return {name,mark:bodyNames.register(name),pos:new V()}
@@ -10,14 +10,13 @@ export function createOuterSpace({T,scene,AU,bodyNames}){
  const objects=planets.map(row=>{
   const [name,,a]=row
   const body=pointOfInterest(name)
+  const entry=byName.get(name)
+  body.pos=entry.center
   if(!a)return body
-  const {point,at}=createEllipse(T,row)
+  const {point}=entry.orbit
   const geo=new T.BufferGeometry().setFromPoints(Array.from({length:256},(_,i)=>point(new V(),Math.PI*i/128)))
   body.ring=new T.LineLoop(geo,new T.LineBasicMaterial({color:inkMap.orbit,transparent:true,depthWrite:false}))
   system.add(body.ring)
-  body.move=day=>{
-   at(body.pos,day).applyQuaternion(system.quaternion).multiplyScalar(AU).add(system.position)
-  }
   return body
  })
  const home=pointOfInterest('太阳系'),core=pointOfInterest('银心')
@@ -63,7 +62,7 @@ export function createOuterSpace({T,scene,AU,bodyNames}){
   return disk
  }
  const galPose=new T.Euler(),offset=new V(),north=new V(0,0,1)
- function update({s,stops,frame,sun,observer,longitude,day,yaw,pitch,H,markers}){
+ function update({s,stops,sun,observer,longitude,yaw,pitch,H,markers}){
   const smooth=T.MathUtils.smootherstep
   const galaxy=smooth(s,stops.system.stop,stops.galaxy.stop)
   const fade=smooth(s,stops.system.stop+.04,stops.galaxy.stop-.32)
@@ -74,9 +73,6 @@ export function createOuterSpace({T,scene,AU,bodyNames}){
    system.quaternion.copy(observer).multiply(rot.setFromAxisAngle(north,-longitude))
    for(const o of objects){
     if(o.ring)o.ring.material.opacity=alpha*(o.name==='地球'?.85:.44)
-    if(o.name==='太阳')o.pos.copy(sun.position)
-    else if(o.name==='地球')o.pos.copy(frame.position)
-    else o.move(day)
     if(markers&&s>=stops.system.enter)bodyNames.add(o.mark,o.pos,0,alpha)
    }
   }

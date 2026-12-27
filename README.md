@@ -1,4 +1,4 @@
-# 星野 · 太阳系 0.15.0
+# 星野 · 太阳系 0.16.0
 
 本机优先。源码仓库首次使用运行 `npm ci` 和 `npm run build`，用 Chrome 打开 `assets/index.html`。目录版需完整解压并保留平级的 assets 和 offline 两个目录。单文件版 Orbital-Atlas.html 可以直接用浏览器打开，不需要本地服务。
 
@@ -21,6 +21,10 @@
 按[现行分类](https://science.nasa.gov/solar-system/planets/)，前八颗为行星，冥王星为矮行星。主尺度使用[行星尺寸资料](https://ssd.jpl.nasa.gov/planets/phys_par.html)，近景按半径安排不同拍摄距离。静态纹理来自 [Solar System Scope](https://www.solarsystemscope.com/textures/) 与[新视野号冥王星拼接图](https://science.nasa.gov/photojournal/pluto-color-map/)。冥王星南部缺测区域用低对比度霜色示意。海王星参考[牛津大学的颜色研究](https://www.physics.ox.ac.uk/news/true-colours-neptune-and-uranus)降低蓝色饱和度。云纹、明暗和色彩供教学观察，不能作为实时气象或测高数据。许可和处理说明见 assets/CREDITS.txt。
 
 ## 体验土星与星环
+
+- 从土星点「看太阳」，镜头转到能看到太阳的方位。点「土星」回到正面。太阳光球半径始终为 695700 千米，光晕和四段弧便于辨认。转动到土星完全挡住太阳的位置时，光晕和标记也会消失。
+- 点「演示形成」，在前 19 秒内点右下放大窗，可贴近母卫星观看两端松动、逐层剥离。拖到解体阶段再反向慢拖，可以检查同一碎块离开的先后顺序。
+- 成环后点「星环」并用滚轮拉近或拉远。整体呈连续的明暗环带，分辨率足够时才出现独立冰块。跟随的冰块约 24 米宽，周围环粒的厚度和大小参照 [NASA 卡西尼号环系说明](https://science.nasa.gov/mission/cassini/science/rings/)。云顶及径向纹理来自 [Solar System Scope](https://www.solarsystemscope.com/textures/)。
 
 在左上角的天体菜单选「土星」，或在入口地址后加 `?body=saturn`。默认展示已形成的星环。点「演示形成」，用 44 秒观察一颗冰质卫星靠近土星、拉长、解体，碎片逐渐铺成环带。拖动时间轴或点阶段名可停下讲解。试着打开「焦点轨道」，比较内外侧碎片的绕行速度。
 

@@ -1,53 +1,59 @@
-// Meshes are authored in km around the tracked body's own floating origin.
-// Individual facets, rotating debris and their normals are three-dimensional.
-function surface(T,detail){
- const geo=new T.IcosahedronGeometry(1,detail),p=geo.attributes.position
- for(let i=0;i<p.count;i++){
-  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-  const d=1+.095*Math.sin(5*x+y)*Math.cos(6*z-y)+.064*Math.sin(7*y-4*z)+
-   .041*Math.cos(x*13+z*12)*Math.cos(y*17)+.024*Math.sin(x*23-y*17+z*31)*Math.cos(x*9+z*14)
-  p.setXYZ(i,x*d,y*d,z*d)
- }
- geo.computeVertexNormals()
- return geo
-}
+import {surface,fracture,peel} from './fracture.mjs'
+import {grainBelt} from './grains.mjs'
 export function createIce(T,uniforms,stream){
  const local=new T.Group(),light={value:new T.Vector3()},lit={value:1}
- const mat=new T.ShaderMaterial({uniforms:{...uniforms,key:light,lit,drift:{value:0},stretch:{value:new T.Vector3()}},vertexShader:`
+ const mat=new T.ShaderMaterial({uniforms:{...uniforms,key:light,lit,drift:{value:0},},vertexShader:`
   #include <common>
   #include <logdepthbuf_pars_vertex>
   uniform float flow,drift;
-  uniform vec3 stretch;
+  uniform float focal,settled;
+  #ifdef PLATE
+   attribute vec3 centre;
+   attribute vec2 release;
+  #endif
+  `+peel+`
   varying vec3 face,rock,direction;
   varying float shade;
   void main(){
    vec4 pos=vec4(position,1.);
    vec3 n=normal;
    shade=1.;
+   #ifdef PLATE
+    float age=max(0.,flow-release.x);
+    vec3 start=tidal(centre,min(flow,release.x));
+    float split=smoothstep(0.,2.,age);
+    mat3 tumble=spinPiece((release.y-.46)*age*split*1.5);
+    vec3 fragment=tidal(position-centre,min(flow,release.x));
+    pos.xyz=start+escapePath(start,age,release.y)+tumble*fragment*(1.-.58*split)*(1.-smoothstep(3.,7.,age));
+    shade=.91+.09*release.y;
+    // Keep the intact exterior smooth, exposing sharp edges as it splits.
+    if(dot(normal,normalize(position))>.64)n=mix(normalize(position),n,.26+.74*split);
+    n=tumble*n;
+   #endif
    #ifdef USE_INSTANCING
-    shade=.54+.5*fract(instanceMatrix[3].x*4189.);
-    float a=flow*(shade-.7),c=cos(a),s=sin(a);
-    mat2 turn=mat2(c,-s,s,c);
-    pos.xy=turn*pos.xy;n.xy=turn*n.xy;
-    bool shards=length(instanceMatrix[3].xyz)>10.;
-    if(shards){
-     pos.xyz*=smoothstep(10.,13.,flow)*(1.-smoothstep(13.,20.,flow));
-    }
-    pos=instanceMatrix*pos;
-    if(shards){
-     vec3 center=instanceMatrix[3].xyz*stretch;
-     vec3 mvCenter=(modelViewMatrix*vec4(center,1.)).xyz;
-     // Cull chunks crossing the near plane or obscuring the tracked core.
-     float clearance=smoothstep(110.,540.,-mvCenter.z);
-     if(mvCenter.z>modelViewMatrix[3].z)clearance*=smoothstep(.18,.37,length(mvCenter.xy)/max(1.,-mvCenter.z));
-     pos.xyz=center+(pos.xyz-instanceMatrix[3].xyz)*clearance;
-    }
-    if(!shards){
-     // First-order Keplerian shear in the co-rotating local patch.
-     float tangent=instanceMatrix[3].x-1.5*drift*instanceMatrix[3].z;
-     pos.x+=mod(tangent+2.5,5.)-2.5-instanceMatrix[3].x;
-    }
-    n=mat3(instanceMatrix)*n;
+    vec3 home=instanceMatrix[3].xyz;
+    float seed=fract(home.x*4189.);
+    shade=.63+.41*seed;
+    mat3 tumble=spinPiece(flow*(seed-.51));
+    vec3 offset=mat3(instanceMatrix)*(tumble*position);
+    vec3 center=home;
+    float factor=1.;
+    #ifdef SPALL
+     float start=8.4+3.1*(1.-abs(normalize(home).z))+5.9*(1.-length(home))+.95*seed;
+     float age=max(0.,flow-start);
+     center=tidal(home,start);
+     center+=escapePath(center,age,seed)+normalize(home)*age*110.;
+     factor=smoothstep(0.,.45,age)*(1.-smoothstep(3.,6.,age));
+    #else
+     center.x=mod(home.x-1.5*drift*home.z+.19,.38)-.19;
+     float d=length(center.xz);
+     vec3 eyeCenter=(modelViewMatrix*vec4(center,1.)).xyz;
+     float pixels=length(instanceMatrix[0].xyz)*2021.*focal/max(.0001,-eyeCenter.z);
+     float clearance=smoothstep(.001,.012,-eyeCenter.z);
+     factor=clearance*smoothstep(.45,1.6,pixels)*smoothstep(.020,.032,d)*(1.-smoothstep(.128,.18,d))*settled;
+    #endif
+    pos.xyz=center+offset*factor;
+    n=mat3(instanceMatrix)*tumble*n;
    #endif
    vec4 mv=modelViewMatrix*pos;
    rock=position;direction=-mv.xyz;
@@ -77,39 +83,40 @@ export function createIce(T,uniforms,stream){
    vec3 sun=mat3(viewMatrix)*key;
    float l=max(0.,dot(n,sun));
    float frost=pow(max(0.,dot(n,normalize(v+sun))),14.);
-   vec3 color=ice*(vec3(.155,.187,.241)+vec3(1.,.94,.84)*lit*pow(l,.76))+.19*lit*frost;
+   vec3 color=ice*(vec3(.215,.248,.295)+vec3(1.,.94,.84)*lit*pow(l,.76))+.19*lit*frost;
    color+=vec3(.1,.13,.18)*pow(1.-max(0.,dot(n,v)),3.);
    gl_FragColor=vec4(color*shade,1.);
   }`})
  const core=new T.Mesh(surface(T,17),mat)
  local.add(core)
- let field,chunks
+ let field,chunks,slabs,belt
  function breakApart(){
-  const random=stream(221),count=190,pose=new T.Object3D()
-  chunks=new T.InstancedMesh(surface(T,2),mat,count)
+  slabs=fracture(T,mat,stream(671));local.add(slabs)
+  const random=stream(221),count=3900,pose=new T.Object3D()
+  const spall=new T.ShaderMaterial({uniforms:mat.uniforms,defines:{SPALL:1},vertexShader:mat.vertexShader,fragmentShader:mat.fragmentShader})
+  chunks=new T.InstancedMesh(surface(T,0),spall,count)
   for(let i=0;i<count;i++){
    const a=random()*Math.PI*2,b=random()*2-1,d=Math.sqrt(1-b*b)
-   const radius=420+random()*435
-   pose.position.set(d*Math.cos(a),d*Math.sin(a),b).multiplyScalar(radius)
+   pose.position.set(d*Math.cos(a),d*Math.sin(a),b).multiplyScalar(.23+.77*random())
    pose.rotation.set(random()*6,random()*6,random()*6)
-   const size=35+random()**2*140
+   const size=3+random()**3*33
    pose.scale.set(size,.85*size,1.12*size)
    pose.updateMatrix();chunks.setMatrixAt(i,pose.matrix)
   }
   chunks.frustumCulled=false;local.add(chunks)
  }
  function populate(){
-  const random=stream(364),count=4700,pose=new T.Object3D()
+  const random=stream(364),count=13500,pose=new T.Object3D()
   field=new T.InstancedMesh(surface(T,1),mat,count)
   for(let i=0;i<count;i++){
-   const d=.092+2.4*random()**1.68,a=random()*Math.PI*2
-   const size=.00018+.00255*random()**3
-   pose.position.set(d*Math.sin(a),.009*(random()+random()-1),d*Math.cos(a))
+   const size=.00014+.00236*random()**3.2
+   pose.position.set(.38*(random()-.5),.008*(random()+random()-1),.38*(random()-.5))
    pose.rotation.set(random()*6,random()*6,random()*6)
-   pose.scale.set(size,size*(.5+.47*random()),size*(.64+.59*random()))
+   pose.scale.set(size,size*(.6+.40*random()),size*(.68+.5*random()))
    pose.updateMatrix();field.setMatrixAt(i,pose.matrix)
   }
   field.frustumCulled=false;local.add(field)
+  belt=grainBelt(T,mat.uniforms,stream(733));local.add(belt)
  }
  return {local,core,update(p,flow){
   const f=p.state,k=f.focusSize
@@ -119,24 +126,22 @@ export function createIce(T,uniforms,stream){
   const x=f.radius*Math.sin(f.phase),z=f.radius*Math.cos(f.phase),s=p.light
   const d=Math.max(0,-(x*s.x+z*s.z)/(1+.229*s.y*s.y))
   lit.value=.06+.94*T.MathUtils.smoothstep(Math.hypot(x+d*s.x,d*s.y*1.109,z+d*s.z),59960,60570)
-  const stretch=1+f.tearing*1.8*(1-T.MathUtils.smoothstep(flow,14,18))
-  const breaking=flow>10&&flow<20
+  const breaking=flow<26
   if(breaking&&!chunks)breakApart()
   if(chunks){
-   chunks.visible=breaking
-   if(breaking){
-    const u=T.MathUtils.smoothstep(flow,10,20)
-    mat.uniforms.stretch.value.set(.65+u*4,.68+u*.5,.82+u*5)
-    chunks.rotation.y=f.phase+u*.74
-   }
+   chunks.visible=breaking&&flow>8
+   slabs.visible=breaking
+   slabs.rotation.y=chunks.rotation.y=f.phase
   }
-  core.rotation.set(.14+flow*.09,f.phase+.08*Math.sin(flow),.22,'YXZ')
-  core.scale.set(k,k*(.74+.19*T.MathUtils.smoothstep(k,.02,.14)),k*stretch)
-  const near=p.anchor.length()<6&&k<.016
-  if(near&&!field)populate()
+  const stretch=1+.72*T.MathUtils.smoothstep(flow,6.4,14)*(1-T.MathUtils.smoothstep(flow,17,22))
+  core.rotation.set(.12*flow,f.phase,.25,'YXZ')
+  const r=Math.min(k,136)
+  core.scale.set(r,r*.87,r*stretch)
+  const resolved=p.anchor.length()<18*uniforms.focal.value&&f.settle>0
+  if(resolved&&!field)populate()
   if(field){
-   field.visible=near
-   field.rotation.y=f.phase
+   field.visible=belt.visible=resolved
+   field.rotation.y=belt.rotation.y=f.phase
   }
  }}
 }

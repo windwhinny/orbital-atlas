@@ -29,8 +29,8 @@ export function createDetail({T,renderer,parent,quad,paneVertex,glassCommon}){
   inset.scale.set(220/w*2.32,107/h*1.45,1)
   if(last===time)return
   last=time
-  const d=7600+T.MathUtils.smoothstep(time,10,18)*5300
-  offset.set(.16,.55,1).setLength(d).applyQuaternion(p.rotation)
+  const d=7300+T.MathUtils.smoothstep(time,9,18)*4900
+  offset.set(1,.64,.24).setLength(d).applyAxisAngle(up.set(0,1,0),p.state.phase).applyQuaternion(p.rotation)
   lens.position.copy(p.anchor).add(offset)
   lens.up.copy(up.set(0,1,0).applyQuaternion(p.rotation))
   lens.lookAt(p.anchor)

@@ -7,12 +7,21 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
   p.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,600))})
   await p.setViewport({width:1440,height:900})
   await p.goto((process.env.ATLAS_URL||pathToFileURL(path.join(__dirname,'assets/index.html')).href)+'?body=saturn')
-  await p.waitForFunction('ready && saturnScene?.frame.visible')
+  await p.waitForFunction('ready && saturnScene?.frame.visible && saturnScene.uniforms.mapped.value && saturnScene.uniforms.bandMap.value')
   const click=async id=>{
    const a=await p.evaluate(id=>actions.find(a=>a.id===id),id)
    if(!a)throw Error('missing '+id)
    await p.mouse.click(a.x+a.w/2,a.y+a.h/2)
   }
+  await click('frameSun')
+  await p.waitForFunction('!bearing&&bodyNames.sunTag.visible&&glow.visible')
+  await p.evaluate(()=>{
+   const tag=bodyNames.sunTag
+   if(bodyTarget(tag.tx,tag.ty)?.body!=='sun'||sunBall.scale.x!==RS||!sunBall.layers.test(cam.layers))throw Error('visible physical Sun and pick')
+   if(Math.abs(sunBall.position.distanceTo(satPose.center)-satPose.offset.length())>.01)throw Error('solar range')
+  })
+  await click('planetFocus')
+  await p.waitForFunction('!bearing&&!bodyNames.sunTag.visible')
   await click('level2')
   await p.evaluate(()=>{
    const get=id=>actions.find(a=>a.id==='select'+id)
@@ -84,7 +93,14 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
    const dark=at(95600,0,-56000),bright=at(-95600,0,-56000)
    test(day>night+50,'terminator '+[day,night])
    test(bright>dark+50,'projected shadow '+[bright,dark])
+   test(solarBodies.size===11&&solarBodies.get('saturn')===satPose,'shared solar system')
    const light=satPose.light.clone()
+   const sunBearing=Math.atan2(light.x,light.z)
+   camera.yaw=Math.PI-sunBearing-2
+   camera.pitch=-Math.asin(light.y)-.52
+   draw()
+   test(!glow.visible&&!bodyNames.sunTag.visible&&!corona.visible,'Saturn blocks solar glare')
+   camera.pitch=-.12
    camera.yaw+=1.2;draw()
    test(satPose.light.distanceTo(light)<1e-8,'light rotated with viewer')
    camera.yaw=-2
@@ -105,18 +121,26 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
     test(S.system.children.some(n=>n.isPoints&&n.visible)===(t>11&&t<43),'debris phase')
     if(t===15)test(S.ice.local.children.some(n=>n.isInstancedMesh&&n.visible),'tidal breakup')
    }
+   const shell=S.ice.local.children.find(o=>o.geometry?.attributes.release)
+   const times=shell.geometry.attributes.release
+   const freed=t=>{let n=0;for(let i=0;i<times.count;i+=24)if(times.getX(i)<t)n++;return n}
+   test(freed(8)===0&&freed(10)>0&&freed(12)>freed(10)&&freed(15)>freed(12)&&freed(18)===times.count/24,'progressive surface loss')
    m.elapsed=44
    const frozen=JSON.stringify([layers,motion])
    selectBody('rings')
-   let start,end,last=0,max=0
+   let start,end,last=0,max=0,mid=0,far=0
    for(let i=0;i<360;i++){
     advanceZoom(1/60);renderWorld(1/60)
-    const size=.0636/satPose.anchor.length()
+    const distance=satPose.anchor.length(),size=.0636/distance
+    const particles=S.ice.local.visible&&S.ice.local.children.some(n=>n.isPoints&&n.visible)
+    if(distance>100){far++;test(!particles&&S.sheet.visible,'premature rocks')}
+    if(distance<3&&distance>.2){mid++;test(particles&&S.sheet.visible,'grain transition')}
     test(satPose.center.length()>60268,'under surface')
     if(!start&&size>.1)start=i
     if(!end&&size>.9)end=i
     max=Math.max(max,size-last);last=size
    }
+   test(far>12&&mid>20,'missing intermediate scales '+[far,mid])
    test(end-start>=60&&max<.021&&Math.abs(last-1)<.002,'late zoom pop '+[start,end,max,last])
    for(const id of ['saturn','system','galaxy','system','saturn','rings']){
     flyToScale(id);settle()
@@ -129,7 +153,7 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
     test(S.frame.visible===(id==='saturn'||id==='rings'),'leaked model '+id)
    }
    test(frozen===JSON.stringify([layers,motion]),'changed settings on transfer')
-   return {checks,day,night,bright,dark,calls,approach:(end-start)/60}
+   return {checks,day,night,bright,dark,calls,mid,far,approach:(end-start)/60}
   })
   if(errors.length)throw Error(errors.join('\n'))
   console.log('Saturn passed',JSON.stringify(report))

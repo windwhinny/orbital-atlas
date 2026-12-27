@@ -22,8 +22,9 @@ export function applyCraftCamera(dt){
  const launch=profile?.kind==='launch'
  // Distant launch markers still need their physical anchor outside the near view.
  const view=approachView(item,launch?prepareLaunch(dt):profile?.kind==='rings'?prepareRings(profile):profile)
- if(item.system)placePlanet(view,item.portrait)
- else if(launch)placeLaunch(view)
+ placePlanet(view,item)
+ if(item.system)return
+ if(launch)placeLaunch(view)
  else if(view?.active)placeVehicle(item,view)
 }
 function placeVehicle(item,view){

@@ -19,15 +19,17 @@ export function debris(T,uniforms,random){
    #include <common>
    #include <logdepthbuf_pars_vertex>
    attribute vec4 seed;
-   uniform float phase,spread,tearing,debrisAmount,radius,shear,settled,focal;
+   uniform float flow,phase,spread,tearing,debrisAmount,radius,shear,settled,focal;
    varying vec4 tint;
    `+lighting.replace('uniform float settled,spin;','uniform float spin;')+`
    void main(){
-    float dt=seed.x-128400.;
-    float k=clamp(spread*(1.+.15*seed.y*(1.-spread)),0.,1.);
-    float r=mix(radius+seed.y*750.*tearing,seed.x,k);
+    // Stagger the dust release along the two lobes of the disintegrating body.
+    float age=flow-(9.1+seed.w*7.9);
+    float release=smoothstep(0.,2.8,age);
+    float k=clamp(spread*(1.+.15*seed.y*(1.-spread))*release,0.,1.);
+    float r=mix(radius+sign(seed.y)*(460.+abs(seed.y)*400.+max(age,0.)*175.)*tearing,seed.x,k);
     float rate=pow(128400./seed.x,1.5)-1.;
-    float a=phase+rate*shear+seed.z*(.006+.19*k+3.14*settled);
+    float a=phase+rate*shear*release+seed.z*(.003+.19*k+3.14*settled);
     float y=(seed.w-.5)*2.*(550.+4600.*sin(k*3.14159))*(1.-settled);
     vec3 p=vec3(r*sin(a),y,r*cos(a));
     vec4 view=modelViewMatrix*vec4(p,1.);
@@ -36,7 +38,7 @@ export function debris(T,uniforms,random){
     float lum=.45+.54*seed.w;
     gl_PointSize=clamp((.75+seed.w*1.95)*sqrt(300000./max(20.,-view.z))*focal,1.,5.);
     float vis=smoothstep(1.,1200.,-view.z);
-    tint=vec4(vec3(1.,.931,.816)*lum*(.105+.93*sunlight(p)),vis*debrisAmount*(1.-settled)*(.36+.52*seed.w));
+    tint=vec4(vec3(1.,.931,.816)*lum*(.105+.93*sunlight(p)),vis*debrisAmount*release*(1.-settled)*(.18+.4*seed.w));
    }`,
   fragmentShader:`
    #include <logdepthbuf_pars_fragment>

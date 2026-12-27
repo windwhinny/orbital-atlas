@@ -48,6 +48,7 @@
 | UI-018 | 0.13.4 | 生效 | 火箭上的字被压扁 | 继承 UI-016。一级和二级按各自圆柱展开尺寸绘制，中文和编号保持比例，避开金属箍与色带 | features/rocket/hardware.mjs | check-rocket 两级正反面像素检查和近景核对 |
 | UI-019 | 0.14.0 | 生效 | 观察星环的形成与近景颗粒 | 配合 SCENE-014，五段可拖动时间轴、初期同步放大、四档速度。延续 UI-015，标记与焦点轨道独立 | ui/saturn、layers/saturn、features/saturn/detail | check-saturn 放大窗、拖动与拾取 |
 | UI-020 | 0.15.0 | 生效 | 简洁浏览九颗天体外观 | 配合 SCENE-015，距日顺序菜单和相邻切换，标注冥王星为矮行星。无新增图层和轨迹面板 | ui/portraits、ui/navigation | check-planets 菜单、全景拾取与近看 |
+| UI-021 | 0.16 | 生效 | 土星视角找不到太阳，要求看清解体与近景交接 | 延续 UI-019，定位真实太阳，保持几何角径，加入取景动作和遮挡验证 | ui/saturn、camera/planet | check-saturn 太阳与遮挡 |
 
 ## SCENE · 教学与天体拓展
 
@@ -68,6 +69,7 @@
 | SCENE-013 | 0.13.5 | 生效 | 按截图只保留第二个演示「入轨释放」 | 继承 SCENE-012 的分级与放星，移除亚轨道落海、路线选择和第一宇宙速度提示。第二宇宙速度只作逃逸参考 | motion/launch、features/rocket、ui/launch | check-rocket 六个时间节点、四档播放、重播和圆轨道闭合 |
 | SCENE-014 | 0.14.0 | 生效 | 土星昼夜、环上投影、卫星解体成环，聚焦第四级星环中的最大碎块 | 承接 SCENE-008。演化归运动控制，潮汐解体标为假说。沿用 TECH-008，近景跟随模拟冰块，交互见 UI-019 | motion/saturn、features/saturn、camera/saturn | check-saturn 成环时序、投影像素与跨尺度导航 |
 | SCENE-015 | 0.15.0 | 生效 | 做齐传统九颗天体静态近景，保留绕日轨道 | 承接 SCENE-008，保留地球和土星，新增其余七颗，共用行星相机、日心椭圆与细节裁剪。见 UI-020 | features/planets、motion/planets、camera/planet | check-planets 七颗天体、明暗像素、跨年与状态隔离 |
+| SCENE-016 | 0.16 | 生效 | 原卫星逐层剥离，远景丝带过渡到局部碎块，土星使用贴图 | 细化 SCENE-014，分层破碎、云顶图、按像素交接，沿用 TECH-008 | features/saturn、motion/saturn | check-saturn、分段回放 |
 
 ## TECH · 工程与性能
 
@@ -81,6 +83,7 @@
 | TECH-006 | 0.12 | 生效 | 米级航天器与千米级地球连续取景 | 同一轨道锚点，近景相机相对坐标，按需构建和实例合批 | entities/orbit、features/orbit/hardware | check-vehicles、性能规范 |
 | TECH-007 | 0.13 | 生效 | 按尺寸、距离与视场过滤不可见的天体和局部细节 | 用包围球投影直径控制提交和延迟构建，保留物理计算及独立标记。继承 TECH-006 | rendering/footprint、runtime/frame、layers/launch | check-rocket 和性能规范 |
 | TECH-008 | 0.13.3 | 生效 | 不同机位重复出现先停后放大的问题，要求收敛到统一函数 | CORE-014、CORE-015 的体验要求保留。统一推进、转向与取景中心交接，新目标按目录自动纳入检查 | camera/travel.mjs、camera/approach.js、camera/zoom.js、universe/catalog.mjs | check-contracts 全目录四种步长、check-axis、check-zoom、check-moon、check-vehicles、check-rocket |
+| TECH-009 | 0.16 | 生效 | 统一太阳系的位置、遮挡与提交 | 延续 TECH-007。所有焦点共用一组物理位置，按投影过滤网格，光源和标记独立处理 | rendering/solar-system、runtime/frame | check-celestial、check-planets、check-saturn |
 
 ## 追加方法
 

@@ -1,3 +1,5 @@
+import {localOrigin} from '../camera/planet.js'
+import {projectSolar,sunUnobstructed,solarBodies} from './solar-system.js'
 import {stops} from '../camera/ranges.js'
 import {launchLocal} from '../camera/launch.js'
 import {bodies,eX,eZ,inertialSky,observer,scratchRotation} from '../camera/astronomy.js'
@@ -10,8 +12,8 @@ import {otherBodyVisible} from '../rendering/visibility.js'
 import {bodyNames} from '../layers/guides.js'
 import {calendar} from '../motion/calendar.js'
 import {corona,mU,moon,path,ready,sunBall} from '../runtime/entities.js'
-import {AU,D,RE,RM,RS,U,V,ball,frame,pi,sky,starfield} from '../runtime/setup.js'
-import {camera,motion} from '../runtime/state.js'
+import {AU,D,RE,RM,RS,U,V,ball,frame,magnify,pi,sky,starfield} from '../runtime/setup.js'
+import {camera,motion,layers} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 
 const lookNormal=new V(),nearPoint=new V(),farRay=new V()
@@ -27,7 +29,8 @@ function positionBodies(looking){
  sunBall.position.copy(bodies.sun).applyQuaternion(observer).add(frame.position)
  moon.position.copy(bodies.moon).applyQuaternion(observer).add(frame.position)
  sunBall.scale.setScalar(RS);moon.scale.setScalar(RM)
- U.sun.value.subVectors(sunBall.position,frame.position).normalize()
+ projectSolar(observer,frame,moon,sunBall,localOrigin,magnify.value)
+ U.sun.value.subVectors(sunBall.position,localOrigin?.center??frame.position).normalize()
  U.toMoon.value.subVectors(moon.position,frame.position)
  mU.light.value.subVectors(sunBall.position,moon.position).normalize()
  mU.earth.value.copy(U.toMoon.value).negate()
@@ -49,7 +52,10 @@ function positionBodies(looking){
  sky.quaternion.copy(observer).multiply(scratchRotation.setFromAxisAngle(eZ,-longitude)).multiply(inertialSky)
  starfield.quaternion.copy(sky.quaternion)
  // Only the optical halo is a billboard. The photosphere is a depth-tested sphere.
- const clear=diskVisible(sunBall.position,RS)&&(!here||otherBodyVisible(sunBall.position,RS,moon.position,RM))
+ const clear=sunUnobstructed()
+ const direct=solarBodies.get('sun')
+ if(ready&&localOrigin&&clear&&direct.visible&&!atLargeScale()&&(localOrigin!==solarBodies.get('saturn')||layers.ringLabels))
+  bodyNames.add(bodyNames.sunTag,direct.center,RS)
  const depth=orbitPose.depth
  if(ready&&!stops[camera.body].system&&!launchLocal()&&markersOn()&&!atLargeScale()&&!flight?.toEarth&&camera.section===2){
   const worldView=!here||isOrbitCamera()&&depth>.26*D
@@ -82,7 +88,9 @@ function positionBodies(looking){
   const clearance=nearPoint.crossVectors(moon.position,lookNormal).length()
   const total=moon.position.dot(lookNormal)<0&&clearance<RM-moon.position.length()*RS/sunBall.position.length()
   glow.visible=!total
-  glow.scale.setScalar(.52*AU)
+  // The halo represents glare, not an enlarged photosphere.
+  glow.scale.setScalar(Math.max(.52*AU,sunBall.position.length()*.115))
+  glow.material.uniforms.glare.value=Math.min(1,17*AU/sunBall.position.length())
   glow.quaternion.copy(corona.quaternion)
   glow.position.copy(sunBall.position).multiplyScalar(.992)
  }

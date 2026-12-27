@@ -29,6 +29,9 @@ export function stepZoom(value,target,dt,profile){
   if(profile.portrait)speed+=2.5*smooth(s,.17,1.5)
   if(approach&&s<0){
    speed-=.88*smooth(-s,1.65,2.35)
+   // Logarithmic flight over more than six orders of magnitude. Leave
+   // enough time to resolve grains before approaching the selected block.
+   if(approach.base/approach.close>1e6)speed*=1-.45*smooth(-s,1.06,1.5)*(1-smooth(-s,2.5,3.32))
    if(target===Math.exp(-stop))speed=Math.min(speed,Math.sqrt(3.2*Math.abs(gap)))
   }
  }

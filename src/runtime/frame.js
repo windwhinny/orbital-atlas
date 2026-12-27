@@ -1,4 +1,6 @@
 import {closeCraft} from '../camera/approach.js'
+import {updateBearing} from '../camera/planet.js'
+import {sampleSolar,solarBodies} from '../rendering/solar-system.js'
 import {drawPortrait} from '../layers/portrait.js'
 import {drawSaturn} from '../layers/saturn.js'
 import {drawLaunch} from '../layers/launch.js'
@@ -27,6 +29,7 @@ import {panel} from '../ui/drawing.js'
 import {illuminate} from '../ui/glass.js'
 import {invalidate} from '../ui/session.js'
 
+const bodyMeshes=new Map([['earth',globe],['moon',moon],['sun',sunBall]])
 function renderWorld(dt){
  const {focus,view,lens,section}=camera
  const here=onMoon()||departingBody(zoomTravel())==='moon',looking=!here&&section===2&&focus===2
@@ -37,7 +40,8 @@ function renderWorld(dt){
  northArrow.visible=glow.visible=corona.visible=false
  U.horizonLight.value=0
  U.closeView.value=+(focus!==0||closeCraft())
- bodies.sample(motion)
+ updateBearing(dt)
+ bodies.sample(motion);sampleSolar(motion)
  earthBasis();lunarBasis()
  space()
  orbitPose.reset()
@@ -55,9 +59,11 @@ function renderWorld(dt){
  syncVehicle()
  updateOverview()
  syncLayers(dt)
- if(!footprint.gate(globe,frame.position,RE*1.016,1,U.mag.value))haze.visible=false
- footprint.gate(moon,moon.position,RM,1,magnify.value)
- footprint.gate(sunBall,sunBall.position,RS,1,magnify.value)
+ for(const [id,obj] of bodyMeshes){
+  if(solarBodies.get(id).visible)obj.layers.enable(0)
+  else obj.layers.disable(0)
+ }
+ if(!solarBodies.get('earth').visible)haze.visible=false
  drawLaunch();drawSaturn();drawPortrait();bodyNames.finish();indicators()
  if(here&&focus===2&&!flight){
   const next=earthLitPercent()

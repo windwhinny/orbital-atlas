@@ -1,4 +1,4 @@
-import {orbitalDay} from '../motion/planets.mjs'
+import {byName} from '../rendering/solar-system.js'
 import {footprint} from '../rendering/footprint.mjs'
 import {closeCraft} from '../camera/approach.js'
 import {observer} from '../camera/astronomy.js'
@@ -43,7 +43,7 @@ magnetic.add(new T.LineSegments(fieldGeo,new T.LineBasicMaterial({color:0x65ffe1
 const windGPU=createWind({T,frame}),wind=windGPU.node
 let orbitCalendar,lunarSites,geography,outerSpace,preparingSpace=false
 function prepareOuterSpace(){
- if(!outerSpace)outerSpace=createOuterSpace({T,scene,AU,bodyNames})
+ if(!outerSpace)outerSpace=createOuterSpace({T,scene,AU,bodyNames,byName})
 }
 function syncLayers(dt){
  const {focus,section}=camera
@@ -94,7 +94,7 @@ function syncLayers(dt){
  }
  if(s>stops.year.stop&&!outerSpace)prepareOuterSpace()
  if(outerSpace&&(s>stops.year.stop||outerSpace.system.visible||outerSpace.galacticDisk.visible)){
-  const fade=outerSpace.update({s,stops,frame,sun:sunBall,observer,longitude,day:orbitalDay(motion),
+  const fade=outerSpace.update({s,stops,sun:sunBall,observer,longitude,
    yaw:camera.yaw,pitch:camera.pitch,H,markers:planetary||markersOn()||camera.body==='sun'})
   sky.material.color.setHex(0x838ca5).multiplyScalar(1-.97*fade)
   starfield.material.opacity=.6-.54*fade

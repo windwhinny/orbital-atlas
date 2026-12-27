@@ -1,10 +1,11 @@
 import {closeCraft} from '../camera/approach.js'
 import {createDetail} from '../features/saturn/detail.mjs'
 import {createSaturn} from '../features/saturn/system.mjs'
-import {satPose} from '../camera/planet.js'
+import {satPose} from '../rendering/solar-system.js'
 import {stops} from '../camera/ranges.js'
 import {markerOpacity} from '../camera/approach.js'
-import {T,scene,U,cam,V,r} from '../runtime/setup.js'
+import {loadTexture} from '../runtime/entities.js'
+import {T,scene,cam,V,r} from '../runtime/setup.js'
 import {motion,camera,layers} from '../runtime/state.js'
 import {footprint} from '../rendering/footprint.mjs'
 import {bodyNames} from './guides.js'
@@ -22,29 +23,27 @@ export function drawSaturn(){
  const p=satPose
  if(detail)detail.inset.visible=false
  if(saturnScene)saturnScene.frame.visible=false
- const active=stops[camera.body].system==='saturn'&&p.visible
- const visible=active&&footprint.allows(p.center,181000,1)
+ const active=stops[camera.body].system==='saturn'
+ const visible=p.visible
  const m=motion.saturn,near=camera.body==='rings'&&closeCraft()
  const magnified=visible&&camera.body==='saturn'&&m.elapsed<19&&layers.ringLabels&&camera.zoom>.04
  if(magnified!==ringInsetVisible||near!==nearIce){
   ringInsetVisible=magnified;nearIce=near;invalidate()
  }
- if(!active)return
- U.sun.value.copy(p.light).applyQuaternion(p.rotation)
  if(!visible){
-  if(layers.ringLabels&&-Math.log(camera.zoom)<stops.system.enter)bodyNames.add(planetTag,p.center)
+  if(active&&layers.ringLabels&&-Math.log(camera.zoom)<stops.system.enter)bodyNames.add(planetTag,p.center)
   return
  }
  if(!saturnScene){
-  saturnScene=createSaturn(T,scene)
+  saturnScene=createSaturn(T,scene,loadTexture)
   glassProxy(saturnScene.globe);glassProxy(saturnScene.sheet);glassProxy(saturnScene.ice.core)
  }
- saturnScene.update(p,m,H,layers.ringGuide,footprint,magnified)
+ saturnScene.update(p,m,layers.ringGuide,footprint,magnified)
  if(magnified){
   if(!detail)detail=createDetail({T,renderer:r,parent:frosted,quad:glassQuad,paneVertex,glassCommon})
   detail.draw(saturnScene.ice,p,m.elapsed,W,H)
  }
- if(!layers.ringLabels)return
+ if(!active||!layers.ringLabels||-Math.log(camera.zoom)>=stops.system.enter)return
  const size=footprint.pixels(p.anchor,p.state.focusSize)
  const diameter=footprint.pixels(p.center,60268)
  if(diameter<42)bodyNames.add(planetTag,p.center,60268,1-T.MathUtils.smoothstep(diameter,15,42))

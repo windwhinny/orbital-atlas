@@ -38,6 +38,10 @@ function pickCraft(x,y,focal){
 }
 function bodyTarget(x,y){
  if(!ready||flight||r.xr.isPresenting||currentScale()==='galaxy')return
+ if(stops[camera.body].system&&!atLargeScale()){
+  const tag=bodyNames.sunTag
+  if(tag.visible&&(bodyNames.hit(tag,x,y)||Math.hypot(tag.x-x,tag.y-y)<18))return sunTarget
+ }
  if(stops[camera.body].system==='saturn'&&!atLargeScale()){
   const id=saturnHit(x,y)
   if(id==='rings'&&(camera.body!=='rings'||!closeCraft()))return ringTarget

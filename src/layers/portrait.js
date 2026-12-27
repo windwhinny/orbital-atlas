@@ -1,7 +1,6 @@
 import {createPortrait} from '../features/planets/surface.mjs'
-import {planetPose} from '../camera/planet.js'
+import {solarBodies} from '../rendering/solar-system.js'
 import {stops} from '../camera/ranges.js'
-import {footprint} from '../rendering/footprint.mjs'
 import {bodyNames} from './guides.js'
 import {T,U,scene,$} from '../runtime/setup.js'
 import {loadTexture} from '../runtime/entities.js'
@@ -33,27 +32,34 @@ export function preparePortrait(model){
   console.error(error)
  })
 }
+// Pool slots belong to the visible set, not to menu selections.
+// At distances where a map is unresolved use the body's mean colour.
+const pool=[]
 export function drawPortrait(){
- if(portraitMesh)portraitMesh.visible=false
- const model=stops[camera.body].portrait,p=planetPose
- if(!model||!p.visible)return
- U.sun.value.copy(p.light).applyQuaternion(p.rotation)
- if(-Math.log(camera.zoom)<stops.system.enter&&footprint.pixels(p.center,model.radius)<48){
-  if(!labels.has(model))labels.set(model,bodyNames.register(model.name))
-  bodyNames.add(labels.get(model),p.center,model.radius)
+ let used=0
+ for(const p of solarBodies.values()){
+  const model=p.model
+  if(!model.file)continue
+  if(stops[camera.body].portrait===model&&-Math.log(camera.zoom)<stops.system.enter&&p.diameter<48){
+   if(!labels.has(model))labels.set(model,bodyNames.register(model.name))
+   bodyNames.add(labels.get(model),p.center,model.radius)
+  }
+  if(!p.visible)continue
+  let mesh=pool[used++]
+  if(!mesh){
+   mesh=createPortrait(T)
+   scene.add(mesh);glassProxy(mesh);pool.push(mesh)
+   portraitMesh??=mesh
+  }
+  mesh.visible=true
+  mesh.position.copy(p.center);mesh.quaternion.copy(p.rotation)
+  mesh.scale.set(model.radius,model.polar,model.radius)
+  const u=mesh.material.uniforms
+  u.kind.value=model.index;u.sunward.value.copy(p.light).applyQuaternion(p.rotation)
+  u.offsetU.value=model.meridian-.25
+  u.tint.value.copy(colors.get(model.name))
+  u.loaded.value=+(active===model)
+  u.atlas.value=active===model?texture:null
  }
- if(!footprint.allows(p.center,model.radius,1))return
- if(!portraitMesh){
-  portraitMesh=createPortrait(T)
-  scene.add(portraitMesh);glassProxy(portraitMesh)
- }
- portraitMesh.visible=true
- portraitMesh.position.copy(p.center);portraitMesh.quaternion.copy(p.rotation)
- portraitMesh.scale.set(model.radius,model.polar,model.radius)
- const u=portraitMesh.material.uniforms
- u.kind.value=model.index;u.sunward.value.copy(U.sun.value)
- u.offsetU.value=model.meridian-.25
- u.tint.value.copy(colors.get(model.name))
- u.loaded.value=+(active===model)
- u.atlas.value=active===model?texture:null
+ for(let i=used;i<pool.length;i++)pool[i].visible=false
 }
