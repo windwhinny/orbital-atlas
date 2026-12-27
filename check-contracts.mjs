@@ -31,10 +31,19 @@ for(const id of ['system','year','pair','galaxy','__proto__','constructor','miss
  assert.equal(tree.path(id),undefined)
 }
 for(const id of ['earth','moon','sun']){
- assert.deepEqual(tree.breadcrumb(id),['galaxy','system',id])
+ assert.deepEqual(tree.breadcrumb(id),id==='moon'?['galaxy','system','earth',id]:['galaxy','system',id])
  assert.deepEqual(tree.path(id),id==='sun'?['system','galaxy']:[id,'pair','year','system','galaxy'])
 }
-const vehicles=tree.entities.filter(n=>n.parent==='earth')
+assert.deepEqual(tree.visibleChildren('system').map(n=>n.id),['sun','earth'])
+const satellites=tree.visibleChildren('earth')
+assert.equal(satellites.length,37)
+assert(satellites.every(n=>n.parent==='earth'&&n.kind==='entity'))
+assert.deepEqual(satellites.slice(0,2).map(n=>n.id),['moon','station'])
+assert.equal(tree.visibleChildren('moon').length,0)
+assert.equal(tree.visibleChildren('pair').length,0)
+assert.equal(tree.at('moon',0),'moon')
+assert.equal(tree.at('moon',1),'pair')
+const vehicles=satellites.filter(n=>n.model)
 assert.equal(vehicles.length,36)
 for(const {id} of vehicles){
  assert.deepEqual(tree.breadcrumb(id),['galaxy','system','earth',id])
@@ -51,7 +60,8 @@ assert.equal(tree.nodes.year.pivot,'sun')
 for(const mutate of [
  a=>a.push(a[0]),a=>a[2].parent='pair',a=>a[1].parent='earth',
  a=>a[2].subjects=['missing'],a=>a[3].parent='missing',a=>a[3].stop=4,
- a=>a[1].parent=null,a=>a[1].pivot='system'
+ a=>a[1].parent=null,a=>a[1].pivot='system',
+ a=>a.find(n=>n.id==='earth').parent='moon'
 ]){
  const items=catalog(3);mutate(items);assert.throws(()=>compileUniverse(items))
 }

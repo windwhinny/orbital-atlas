@@ -25,6 +25,14 @@ function transition(change,pullback=false){
  change()
  if(!ready||!start.p.length())return
  const lunarFlight=(wasMoon||flyToMoon)&&onMoon()
+ if(lunarFlight&&flyToMoon){
+  // A partly visible lunar disk can have its centre just behind Earth's limb.
+  const ray=start.moon.clone().normalize()
+  const offset=start.p.clone().projectOnPlane(ray)
+  const clearance=RE*1.08-offset.length()
+  if(clearance>0&&start.p.dot(ray)>0)start.limb=offset.setLength(clearance)
+  start.outbound=true
+ }
  const toEarth=wasMoon&&!onMoon()&&camera.section===2
  if(toEarth){
   // Depart sideways first, even on the far side when selected via the menu.

@@ -19,7 +19,7 @@ import {camera,layers,motion} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 import {cards} from '../runtime/teaching.js'
 import {H,W} from '../ui/layout.js'
-import {hover,tab} from '../ui/session.js'
+import {bodyMenu,hover,menuBounds,tab} from '../ui/session.js'
 
 // A centred, tilted dipole in the rotating terrestrial frame.
 const magnetic=group(world)
@@ -46,14 +46,15 @@ function prepareOuterSpace(){
 function syncLayers(dt){
  const {focus,section}=camera
  const here=onMoon(),s=zoomTravel()
+ const avoid=bodyMenu?menuBounds:cards.box
  const showMaria=here&&s<.25&&layers.moonMarkers&&!focus&&!flight
  if(showMaria&&!lunarSites)lunarSites=createSurfaceLabels({T,scene,radius:RM,entries:moonPlaces})
- if(lunarSites)lunarSites.update(showMaria,moon,W,H,cam.fov,145,cards.box)
+ if(lunarSites)lunarSites.update(showMaria,moon,W,H,cam.fov,145,avoid)
  const outer=atLargeScale()
  const surface=!closeCraft()&&!outer&&!here&&frame.visible&&section===2&&!camera.view
  const showPlaces=surface&&layers.geography&&ready&&(!flight||flight.toEarth)
  if(showPlaces&&!geography)geography=createSurfaceLabels({T,scene,radius:RE,entries:earthPlaces})
- if(geography)geography.update(showPlaces,frame,W,H,cam.fov,tab<0?94:tab===0||tab===3?170:248,cards.box,
+ if(geography)geography.update(showPlaces,frame,W,H,cam.fov,tab<0?94:tab===0||tab===3?170:248,avoid,
   flight?.toEarth?T.MathUtils.smoothstep(flight.time/flight.duration,.75,.98):1,axis,world)
  const {dec,climateMonth,month,longitude}=calendar(motion.day)
  U.heat.value=!here&&layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
@@ -71,7 +72,7 @@ function syncLayers(dt){
   const bottom=here?145:tab===1||tab===2?248:tab===0||tab===3?166:95
   orbitCalendar.update({path,frame,month,longitude,height:H,width:W,fov:cam.fov,depth,far,
    axisLabels:!here&&layers.axis?ecliptic.tags:null,bottom:bottom-H/2,
-   card:here?null:cards.box,hover})
+   card:here&&!bodyMenu?null:avoid,hover})
  }else if(orbitCalendar)orbitCalendar.root.visible=false
  const rays=layers.rays&&!here&&s<stops.year.stop+.29&&(surface||orbital||section===2&&camera.view!==0)
  magnetic.visible=surface&&layers.field;wind.visible=surface&&layers.wind

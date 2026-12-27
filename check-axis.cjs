@@ -17,6 +17,22 @@ const {pathToFileURL}=require('url'),path=require('path')
    await p.mouse.click(a.x+a.w*.5,a.y+a.h*.5)
   }
   const wait=s=>p.waitForFunction('!flight && zoomGoal===null && '+s,{timeout:18500})
+  // One branch for the natural satellite, the station and all numbered craft.
+  await click('level3')
+  await p.evaluate(()=>{
+   renderWorld(0)
+   if(lunarSites.sites.some(p=>p.visible&&p.x>menuBounds.x&&p.x<menuBounds.x+menuBounds.w&&p.y>menuBounds.y&&p.y<menuBounds.y+menuBounds.h))throw Error('Moon label behind menu')
+   const get=id=>actions.find(a=>a.id==='select'+id)
+   const rows=actions.filter(a=>a.id.startsWith('select'))
+   if(rows.length!==zoomTree.entities.length||new Set(rows.map(a=>a.id)).size!==rows.length)throw Error('incomplete entity menu')
+   if(get('sun').x!==get('earth').x||get('moon').x!==get('station').x||get('moon').x<=get('earth').x||
+      get('sat-01').x!==get('moon').x)throw Error('menu hierarchy')
+   for(const a of rows)if(target(a.x+a.w/2,a.y+a.h/2)?.id!==a.id)throw Error('unreachable '+a.id)
+  })
+  await click('level2')
+  await wait("camera.body==='earth'&&!bodyMenu")
+  await click('level2');await click('selectmoon')
+  await wait("onMoon()&&currentScale()==='moon'")
   await p.mouse.move(718,411)
   await p.mouse.wheel({deltaY:870})
   await wait("onMoon() && currentScale()==='pair' && path.visible && bodyNames.earthMark.visible && bodyNames.moonMark.visible")

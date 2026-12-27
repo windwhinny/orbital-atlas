@@ -11,16 +11,17 @@ import {T,r} from '../runtime/setup.js'
 import {camera,layers,motion} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 import {cards,hiddenTarget,side} from '../runtime/teaching.js'
-import {breadcrumb,legend,motionBar,outerPanels,sidebars} from './controls.js'
+import {breadcrumb,drawBodyMenu} from './navigation.js'
+import {legend,motionBar,outerPanels,sidebars} from './controls.js'
 import {board,ctx,panel} from './drawing.js'
 import {invalidateGlass,resetPanes} from './glass.js'
-import {drawBodyMenu,moonPanels} from './moon.js'
+import {moonPanels} from './moon.js'
 import {actions,beginHud,bodyMenu,displayDay,hover,invalidate,setBodyMenu,slide} from './session.js'
 
 function refresh(){
  beginHud();resetPanes()
  ctx.clearRect(0,0,W,H)
- breadcrumb()
+ const menuStart=breadcrumb()
  if(atLargeScale())outerPanels()
  else if(stops[camera.body].model)craftMotion()
  else if(onMoon()){moonPanels();parentMotion(336)}
@@ -29,7 +30,7 @@ function refresh(){
   if(layers.heat&&layers.heatKind===1)legend()
  }
  if(!atLargeScale()&&!bodyMenu)cards.draw(W,H,side,hiddenTarget,hover)
- if(bodyMenu)drawBodyMenu()
+ if(bodyMenu)drawBodyMenu(menuStart)
  texture.needsUpdate=true
 }
 function layout(){
@@ -60,7 +61,7 @@ function seek(x){
 const monthTargets=midpoints.map((day,i)=>({id:'monthTag'+i,fn:()=>setDay(day)}))
 function target(x,y){
  if(bodyMenu){
-  const row=actions.find(a=>a.id.startsWith('select')&&x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
+  const row=actions.find(a=>(a.id.startsWith('select')||a.id.startsWith('level'))&&x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
   return row||{id:'closeMenu',fn:()=>setBodyMenu(false)}
  }
  const button=actions.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)

@@ -1,16 +1,13 @@
 import {cams,earthLayerRows} from '../features/earth/controls.mjs'
 import {setDay} from '../runtime/motion.js'
-import {stops,zoomTree} from '../camera/ranges.js'
 import {currentScale} from '../camera/zoom.js'
-import {enterVR} from '../input/xr.js'
 import {calendar,phases,seasons,starts,terms} from '../motion/calendar.js'
-import {cameraChoice,flipLayer,navigate,setCamera} from '../runtime/commands.js'
-import {pi,r,rad,tau} from '../runtime/setup.js'
+import {cameraChoice,flipLayer,setCamera} from '../runtime/commands.js'
+import {pi,rad} from '../runtime/setup.js'
 import {baseLayers,camera,layers,motion} from '../runtime/state.js'
 import {ctx,cyan,icon,label,lunarModes,muted,rect,white} from './drawing.js'
 import {glass} from './glass.js'
 import {H,W} from './layout.js'
-import {bodySelector} from './moon.js'
 import {actions,hover,setSlider,setTab,slide,tab} from './session.js'
 
 function zone(id,x,y,w,h,fn){actions.push({id,x,y,w,h,fn})}
@@ -22,34 +19,6 @@ function row(items,y,h=44,width=842){
   label(name,l+w/2,y+h/2,Math.min(18,(w-14)/Math.max(1,name.length)),on?ink:white)
   zone(id,l+2,y,w-4,h,fn)
  })
-}
-function breadcrumb(){
- ctx.save()
- ctx.shadowColor='#010712ea';ctx.shadowBlur=5;ctx.shadowOffsetY=1
- const trail=zoomTree.breadcrumb(camera.body),section=trail.length-1
- const x=38
- ctx.save();ctx.translate(x+20,45);ctx.strokeStyle=cyan;ctx.lineWidth=1.6
- for(const [a,b,t] of [[13,13,0],[21,6,-.56]]){ctx.beginPath();ctx.ellipse(0,0,a,b,t,0,tau);ctx.stroke()}
- ctx.beginPath();ctx.arc(10,-13,2,0,tau);ctx.fillStyle=cyan;ctx.fill();ctx.restore()
- label('星野',x+54,45,21,white,'left',700)
- ctx.save();ctx.font='13px monospace';ctx.fillStyle=muted;ctx.textBaseline='middle'
- Array.from('ORBITAL ATLAS').forEach((ch,i)=>ctx.fillText(ch,x+111+9*i,45));ctx.restore()
- let cursor=x
- trail.forEach((node,i)=>{
-  const name=stops[node].name
-  if(node===camera.body){bodySelector(cursor,i);return}
-  const id='level'+i,w=name.length*18
-  label(name,cursor,90,18,i===section||hover===id?cyan:muted,'left')
-  zone(id,cursor-6,70,w+14,40,()=>navigate(i))
-  cursor+=w+20
-  if(i<section){label('›',cursor,90,22,'#ffffff89');cursor+=20}
- })
- ctx.restore()
- if(!r.xr.isPresenting){
-  rect(W-146,25,116,40,hover==='vr'?'#e0efff':'#d7e8f9',20,'#ffffff9c')
-  icon('vr',W-122,45,20,ink);label('进入 VR',W-77,45,16,ink,'center',650)
-  zone('vr',W-148,21,120,48,enterVR)
- }
 }
 const ink='#112437'
 function pill(id,x,y,w,h,on,rounded=h/2){
@@ -196,4 +165,4 @@ function outerPanels(){
  label(text,W/2,H-53,16,white)
 }
 
-export {breadcrumb,divider,ink,legend,motionBar,outerPanels,pill,sidebars,tool,zone}
+export {divider,ink,legend,motionBar,outerPanels,pill,sidebars,tool,zone}

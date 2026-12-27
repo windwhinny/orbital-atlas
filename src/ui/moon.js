@@ -1,53 +1,16 @@
 import {setLunarPhase} from '../runtime/motion.js'
 import {earthLitPercent,stepLunarLens} from '../camera/moon.js'
-import {stops,zoomTree} from '../camera/ranges.js'
 import {phases} from '../motion/calendar.js'
 import {flipLayer} from '../runtime/commands.js'
 import {pi} from '../runtime/setup.js'
 import {camera,layers,motion} from '../runtime/state.js'
-import {lunarViewpoint,selectBody} from '../runtime/targets.js'
+import {lunarViewpoint} from '../runtime/targets.js'
 import {divider,ink,pill,tool,zone} from './controls.js'
 import {ctx,cyan,icon,label,lunarModes,muted,rect,white} from './drawing.js'
 import {glass} from './glass.js'
 import {H,W} from './layout.js'
-import {bodyMenu,hover,setBodyMenu,setSlider,slide} from './session.js'
+import {hover,setSlider,slide} from './session.js'
 
-function bodySelector(x,level){
- const name=stops[camera.body].name,id='level'+level
- const lit=hover===id||bodyMenu,span=name.length*16
- const arrow=x+Math.max(46,span+15)
- if(lit)rect(x-9,73,arrow-x+33,34,'#b2d9ff20',17)
- label(name,x,90,18,cyan,'left',570)
- ctx.beginPath()
- const sign=bodyMenu?-1:1
- ctx.moveTo(arrow,90-2*sign);ctx.lineTo(arrow+5,90+3*sign);ctx.lineTo(arrow+10,90-2*sign)
- ctx.strokeStyle=cyan;ctx.lineWidth=1.6;ctx.stroke()
- zone(id,x-8,69,arrow-x+29,43,()=>setBodyMenu(!bodyMenu))
-}
-function drawBodyMenu(){
- const x=200,y=114,w=296
- const primary=zoomTree.entities.filter(o=>!o.model||o.model==='tiangong')
- glass(x,y,w,406,20)
- primary.forEach(({id,name,icon:glyph},i)=>{
-  const key='select'+id,cy=y+28+i*39,on=camera.body===id,c=on?ink:white
-  pill(key,x+8,cy-17,w-16,34,on)
-  icon(glyph,x+29,cy,18,c)
-  label(name,x+50,cy,16,c,'left')
-  if(id==='station')label('地球轨道',x+w-44,cy,13,on?ink:muted,'right')
-  if(on)label('✓',x+w-27,cy,15,ink)
-  zone(key,x+6,cy-18,w-12,36,()=>selectBody(id))
- })
- divider(x+12,y+166,w-24)
- label('地球卫星',x+18,y+188,15,white,'left',580)
- label('教学编号',x+w-18,y+188,13,muted,'right')
- for(const item of zoomTree.entities){
-  if(item.model!=='satellite')continue
-  const {index,id}=item,key='select'+id,l=x+12+index%7*39,t=y+205+Math.floor(index/7)*38,on=camera.body===id
-  pill(key,l,t,36,34,on,10)
-  label(item.name.slice(-2),l+18,t+17,15,on?ink:white)
-  zone(key,l,t,36,35,()=>selectBody(id))
- }
-}
 function moonPanels(){
  const horizon=camera.focus===2,x=26,y=H/2-83,w=158
  glass(x,y,w,166,22)
@@ -104,4 +67,4 @@ function moonMotion(){
  rect(slide.x+slide.w*phase/8-8,y+51,16,16,'#d7ecff',8)
 }
 
-export {bodySelector,drawBodyMenu,moonPanels}
+export {moonPanels}

@@ -159,8 +159,10 @@ const {pathToFileURL}=require('url'),path=require('path')
     if(veil.visible||moon.position.length()<RM||frame.position.length()<RE)throw Error('invalid eyepiece return')
    }
    check(!flight&&camera.lens===10&&magnify.value===10&&cam.fov===48,'eyepiece restore')
-   selectBody('moon');draw();navigate(1);draw();navigate(2);draw()
+   selectBody('moon');draw();navigate(1);draw();navigate(3);draw()
    check(onMoon()&&camera.body==='moon'&&zoomGoal===1,'breadcrumb retains lunar focus')
+   navigate(2);draw()
+   check(camera.body==='earth'&&!onMoon(),'lunar breadcrumb parent')
    check(!r.getContext().getError(),'WebGL')
    return n
   })

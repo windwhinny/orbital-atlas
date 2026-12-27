@@ -14,11 +14,12 @@
 | CORE-004 | 08bf61c | 生效 | 讲解文字、箭头指向具体对象，支持未来 Agent | 锚点校验和只读课程，0.11 按天体分开进度 | annotation、lessons | check-teaching、check-moon |
 | CORE-005 | f46b236 | 生效 | 真实尺寸距离，默认视角应有日月和一致光照 | 望远镜和镜头跳转解决视角过小 | motion/celestial、rendering/bodies | check-celestial |
 | CORE-006 | f8c33da 及 06a29ff | 部分生效 | 滚轮拉远经地月到地日，逐渐改为日心取景 | 望月保留滚动余量，空间站改走 CORE-011 | camera | check-zoom |
-| CORE-007 | a9652b8 及 99119f2 | 生效 | 菜单和点选天体都能飞到月球，修复返航硬切 | 保留地球机位和运动参数 | runtime/targets、camera/flight | check-moon |
+| CORE-007 | a9652b8 及 99119f2 | 生效 | 菜单和点选天体都能飞到月球，修复返航硬切 | 保留地球机位和运动参数。CORE-012 同级互切时修复离地过早转向穿过地表 | runtime/targets、camera/flight、camera/moon | check-moon、check-vehicles |
 | CORE-008 | 62c871a | 部分生效 | 关注天体决定缩放轴，拉远到太阳系和银河系 | 保留路径，太阳入口映射由 CORE-009 替代 | camera/ranges | check-axis |
 | CORE-009 | 0.11 | 生效 | 一棵树，分组不可关注，太阳独立为实体 | 避免非法选择先污染相机再报错 | universe/catalog | check-contracts、check-axis |
 | CORE-010 | 0.11 | 生效 | 换天体不改变月相速度或节奏 | 沿用 CORE-002，修复同样一秒后 45° 与 60° 的差异 | motion/clock | check-axis |
-| CORE-011 | 0.12 | 生效 | 地球下增加第四层实体并沿父路径缩放 | 分组仍不可选，实体可拥有子实体。航天器近景与地球共用旋转、缩放和中断 | universe/catalog、camera/vehicle | check-contracts、check-vehicles |
+| CORE-011 | 0.12 | 生效 | 地球下增加第四层实体并沿父路径缩放 | 分组仍不可选，航天器与地球共用镜头操作。月球归属见 CORE-012 | universe/catalog、camera/vehicle | check-contracts、check-vehicles |
+| CORE-012 | 0.12.2 | 生效 | 月球、天宫与编号卫星同属地球第四层 | 统一实体父节点。月球与地球同一近景档，月球拉远直达地月。保留航天器经地球拉远 | universe/catalog | check-contracts、check-axis、check-moon |
 
 ## UI · 布局、视觉与图形语言
 
@@ -37,6 +38,7 @@
 | UI-011 | 0.12 | 生效 | 中间控制关注点，左侧控制上一级 | 地球左侧为绕日，月球及航天器左侧为地球自转。撤掉地球的空间站机位和飞近按钮 | ui/controls、orbit、moon | check-state、check-vehicles |
 | UI-012 | 0.12.1 | 生效 | 暂时撤下所有页面的场景选择，优先打磨基础控制 | 不创建场景面板及其命中区。保留场景数据、执行逻辑和讲解供后续完善 | ui/layout、controls、moon | check-state、check-teaching、check-moon |
 | UI-013 | 0.12.1 | 生效 | 缩放轴仅作内部概念 | 移除档位栏和命中区，保留 CORE-008、CORE-011 的缩放路径、平滑过渡和面包屑 | ui/controls、camera/zoom | check-axis、check-zoom、check-vehicles |
+| UI-014 | 0.12.2 | 生效 | 面包屑和选择菜单都体现宇宙树层级 | 末项展开分层菜单，同属地球的对象同级显示。点击地球返回，缩放不改关注点 | ui/navigation | check-axis、check-vehicles |
 
 ## SCENE · 教学与天体拓展
 

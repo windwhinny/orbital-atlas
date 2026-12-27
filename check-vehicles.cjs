@@ -60,7 +60,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    function settle(){
     for(let i=0;i<640;i++){
      advanceZoom(1/60);renderWorld(1/60)
-     check(frame.position.length()>RE,'intersected surface')
+     check(frame.position.length()>RE&&moon.position.length()>RM,'intersected surface flying to '+camera.body)
      if(!flight&&zoomGoal===null){refresh();return}
     }
     throw Error('flight timeout')
@@ -86,7 +86,16 @@ const {pathToFileURL}=require('url'),path=require('path')
     }
    }
    check(JSON.stringify([layers,motion])===before,'flight mutated simulation')
-   selectBody('moon');settle()
+   const press=id=>{
+    const a=actions.find(b=>b.id===id)
+    check(!!a,'missing '+id)
+    hit(a.x+a.w/2,a.y+a.h/2)
+   }
+   for(const id of ['moon','station','sat-01','moon']){
+    press('level3');press('select'+id);settle()
+    check(camera.body===id&&!bodyMenu,'sibling '+id)
+    check(JSON.stringify([layers,motion])===before,'sibling flight changed settings')
+   }
    check(actions.find(a=>a.id==='run0').x<actions.find(a=>a.id==='lunaRun').x,'Moon parent control')
    selectBody('earth');settle()
    camera.pitch=-.12;camera.yaw=-2;camera.zoom=1;layers.satellites=true;motion.orbitTime=0

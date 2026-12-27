@@ -6,14 +6,14 @@ export function catalog(yearStop){
   {id:'system',kind:'group',name:'太阳系',parent:'galaxy',crumb:true,stop:4.46,enter:3.60,pivot:'sun'},
   {id:'year',kind:'group',name:'地日',parent:'system',stop:yearStop,enter:2.25,pivot:'sun',subjects:['earth','sun']},
   {id:'pair',kind:'group',name:'地月',parent:'year',stop:1.04,enter:.8,pivot:'earth',subjects:['earth','moon']},
-  {id:'earth',kind:'entity',name:'地球',parent:'pair',icon:'globe',enter:-.68,stop:0,pivot:'earth',maxZoom:1.75},
-  {id:'moon',kind:'entity',name:'月球',parent:'pair',icon:'moon',stop:0,pivot:'moon',maxZoom:3.25},
-  {id:'sun',kind:'entity',name:'太阳',parent:'system',icon:'solar'},
+  {id:'sun',kind:'entity',name:'太阳',parent:'system',icon:'solar',typeLabel:'恒星'},
+  {id:'earth',kind:'entity',name:'地球',parent:'pair',icon:'globe',typeLabel:'行星',enter:-.68,stop:0,pivot:'earth',maxZoom:1.75},
+  {id:'moon',kind:'entity',name:'月球',parent:'earth',icon:'moon',typeLabel:'天然卫星',stop:0,pivot:'moon',maxZoom:3.25},
   ...fleet
  ]
 }
 export function compileUniverse(entries){
- const nodes=Object.create(null),routes=new Map(),crumbs=new Map()
+ const nodes=Object.create(null),routes=new Map(),crumbs=new Map(),children=new Map()
  for(const item of entries){
   const {id,kind,subjects=[]}=item
   if(typeof id!=='string'||!id||nodes[id]||!['group','entity'].includes(kind))throw Error('Invalid node '+id)
@@ -33,15 +33,24 @@ export function compileUniverse(entries){
    seen.add(x.id)
    if(x.kind==='entity'||x.crumb)trail.push(x.id)
    if(x.stop===undefined)continue
-   if(path.length&&!(nodes[path.at(-1)].stop<x.enter&&x.enter<=x.stop))throw Error('Invalid range order '+x.id)
+   // A child and its parent may have distinct cameras at the same stop.
+   // Keep the focused camera at that scale, but retain both breadcrumbs.
+   const nearer=nodes[path.at(-1)]
+   if(nearer?.kind==='entity'&&x.kind==='entity'&&nearer.stop===x.stop)continue
+   if(nearer&&!(nearer.stop<x.enter&&x.enter<=x.stop))throw Error('Invalid range order '+x.id)
    path.push(x.id)
   }
   if(n.kind==='entity'){
    if(!path.length)throw Error('Empty route '+n.id)
    routes.set(n.id,Object.freeze(path))
+   const owner=trail[1]
+   if(!children.has(owner))children.set(owner,[])
+   children.get(owner).push(n)
    crumbs.set(n.id,Object.freeze(trail.reverse()))
   }
  }
+ const empty=Object.freeze([])
+ for(const siblings of children.values())Object.freeze(siblings)
  function at(body,travel){
   const path=routes.get(body)
   if(!path)return
@@ -51,6 +60,7 @@ export function compileUniverse(entries){
  }
  return Object.freeze({nodes:Object.freeze(nodes),entities,isEntity,at,
   path:id=>routes.get(id),breadcrumb:id=>crumbs.get(id),
+  visibleChildren:id=>children.get(id)??empty,
   allows:(id,stop)=>routes.get(id)?.includes(stop)??false,
   shared:(a,b)=>routes.get(a)?.find(id=>routes.get(b)?.includes(id)),
   zoom:id=>Math.exp(-nodes[id].stop)})

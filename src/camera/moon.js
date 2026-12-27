@@ -1,7 +1,7 @@
 import {basisMatrix,bodies,eY,eZ,observer,orbitBasis,scratchRotation} from './astronomy.js'
 import {flight} from './flight.js'
 import {moonDistance,queueZoom} from './zoom.js'
-import {RM,T,U,V,axis,cam,frame,pi,rad,world} from '../runtime/setup.js'
+import {RE,RM,T,U,V,axis,cam,frame,pi,rad,world} from '../runtime/setup.js'
 import {camera,motion} from '../runtime/state.js'
 import {lunarViewpoint} from '../runtime/targets.js'
 import {invalidate} from '../ui/session.js'
@@ -45,14 +45,24 @@ function lunarCamera(){
  if(flight?.lunar){
   const start=flight.start,k=T.MathUtils.smootherstep(flight.time,0,flight.duration)
   const p=start.moon
-  side=(1-k)*Math.asin(p.x/p.length())
   depth=Math.exp(T.MathUtils.lerp(Math.log(p.length()),Math.log(depth),k))
-  down=T.MathUtils.lerp(Math.atan2(-p.y,-p.z),down,k)
-  observer.slerpQuaternions(start.basis,observer.clone(),k)
+  // Keep the sightline fixed on departure. Once the lunar range is less
+  // than the Earth–Moon distance by a full Earth radius, any bearing is safe.
+  const gap=bodies.moon.length()-depth
+  const turn=start.outbound?k*T.MathUtils.smootherstep(gap,RE*1.1,RE*5):k
+  side=(1-turn)*Math.asin(p.x/p.length())
+  down=T.MathUtils.lerp(Math.atan2(-p.y,-p.z),down,turn)
+  observer.slerpQuaternions(start.basis,observer.clone(),turn)
   fov=T.MathUtils.lerp(start.fov,fov,k)
  }
  setFov(fov)
  moonOffset.set(Math.sin(side),-Math.sin(down)*Math.cos(side),-Math.cos(down)*Math.cos(side)).multiplyScalar(depth)
+ const limb=flight?.lunar&&flight.start.limb
+ if(limb){
+  const advance=flight.start.moon.length()-depth
+  const lift=T.MathUtils.smootherstep(advance,0,RE*.24)*(1-T.MathUtils.smootherstep(bodies.moon.length()-depth,RE*1.1,RE*5))
+  moonOffset.addScaledVector(limb,lift)
+ }
  frame.position.copy(moonOffset).sub(lunarEye.copy(bodies.moon).applyQuaternion(observer))
  frame.quaternion.copy(observer).multiply(scratchRotation.copy(orbitBasis).invert())
  axis.rotation.set(0,0,0)
