@@ -8,7 +8,7 @@
 
 | ID | 来源 | 状态 | 当时的诉求 | 演变原因及去向 | 当前落点 | 验收 |
 |---|---|---|---|---|---|---|
-| CORE-001 | 0.8 基线 | 生效 | PICO 看真实自转地球与阴影，VR 保留控制器和面板 | 桌面先行，保留 XR 路径 | input、entities | check-state 和真机复核 |
+| CORE-001 | 0.8 基线 | 生效 | PICO 看真实自转地球与阴影，VR 保留控制器和面板 | 桌面先行，保留 XR 路径。真机退出和扳机拖动见 CORE-017、UI-024 | input、entities | check-state 和真机复核 |
 | CORE-002 | 0.8 基线 | 生效 | 切机位误改图层，要求把视角、图层、运动拆开 | 手动只写本组，场景按字段合并 | runtime/state、commands | check-state |
 | CORE-003 | 0.8 基线 | 生效 | 支持滑动、拖拽、滚轮、捏合 | 后续加入实体点选，拖动不得误触 | input | check-teaching、check-moon |
 | CORE-004 | 08bf61c | 生效 | 讲解文字、箭头指向具体对象，支持未来 Agent | 锚点校验和只读课程，0.11 按天体分开进度 | annotation、lessons | check-teaching、check-moon |
@@ -24,6 +24,7 @@
 | CORE-014 | 0.13.1 | 生效 | 从地球飞向天宫时地平线先停，空间站随后突然放大 | 继承 CORE-011。由 CORE-015 扩展到火箭，后续统一由 TECH-008 约束。天宫与编号卫星共用接近曲线，转向、推进、收速同步，保留模型比例、最终距离和手动接管 | camera/vehicle、camera/zoom | check-vehicles 逐帧验证 |
 | CORE-015 | 0.13.2 | 生效 | 火箭也有镜头先停、模型突然放大的问题 | 继承 CORE-014，缩放入口合并见 TECH-008。飞向发射台、从总览返回箭体与载荷时同步推进和转向。天空不能遮住发射台，沿用 UI-017 标记渐隐 | camera/approach、camera/launch、layers/launch | check-rocket 逐帧与像素检查、check-vehicles |
 | CORE-016 | 0.17.0 | 生效 | 九颗天体都可以单独控制自转 | 扩展 SCENE-015。各自保存播放、速度和相位。逆行有符号，独立于公转、相机和星环形成 | motion/rotation、clock、layers/portrait | check-rotation 四档速度、方向与暂停 |
+| CORE-017 | 0.18.0 | 生效 | PICO 4 实机验收，扳机可以拖动地球，松开停止 | 承接 CORE-001。左右手复用桌面环绕灵敏度，按钮、时间轴与相机独占手势。追踪中断或退出释放输入。支持休眠时零尺寸启动 | input/xr、orbit-drag、runtime/setup | check-xr、check-state、PICO 4 |
 
 ## UI · 布局、视觉与图形语言
 
@@ -52,6 +53,7 @@
 | UI-021 | 0.16 | 生效 | 土星视角找不到太阳，要求看清解体与近景交接 | 延续 UI-019，定位真实太阳，保持几何角径，加入取景动作和遮挡验证 | ui/saturn、camera/planet | check-saturn 太阳与遮挡 |
 | UI-022 | 0.16.1 | 生效 | 天体选择面板移除整组编号卫星 | 细化 UI-014、UI-020。保留月球、天宫、火箭和全部卫星轨道，编号卫星继续支持画面点选与直达 | features/orbit/fleet、ui/navigation | check-axis、check-planets、check-vehicles |
 | UI-023 | 0.17.0 | 生效 | 九颗天体底部调自转，右侧独立开关自转轴、黄道面、环日轨道 | 扩展 UI-020，配合 CORE-016。保留 UI-005 三维直角和月份。倾斜轨道的近景标明平行参考 | features/planets/controls、ui/planet、layers/planet-guides | check-rotation、check-celestial、check-months |
+| UI-024 | 0.18.0 | 生效 | 进入 VR 后能看到并操作退出按钮 | 配合 CORE-017。右上角入口切换为退出，天体菜单展开时仍可用。面板退出与系统退出共用清理 | ui/navigation、layout、input/xr | check-xr、PICO 4 重复进出 |
 
 ## SCENE · 教学与天体拓展
 

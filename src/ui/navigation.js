@@ -1,5 +1,5 @@
 import {stops,zoomTree} from '../camera/ranges.js'
-import {enterVR} from '../input/xr.js'
+import {enterVR,exitVR} from '../input/xr.js'
 import {navigate} from '../runtime/commands.js'
 import {r,tau} from '../runtime/setup.js'
 import {camera} from '../runtime/state.js'
@@ -33,11 +33,12 @@ function breadcrumb(){
   if(i<section){label('›',cursor,90,22,'#ffffff89');cursor+=20}
  })
  ctx.restore()
- if(!r.xr.isPresenting){
-  rect(W-146,25,116,40,hover==='vr'?'#e0efff':'#d7e8f9',20,'#ffffff9c')
-  icon('vr',W-122,45,20,ink);label('进入 VR',W-77,45,16,ink,'center',650)
-  zone('vr',W-148,21,120,48,enterVR)
- }
+ const xr=r.xr.isPresenting,width=xr?144:116,height=xr?50:40
+ const left=W-30-width,cy=xr?51:45
+ rect(left,cy-height/2,width,height,hover==='vr'?'#e0efff':'#d7e8f9',height/2,'#ffffff9c')
+ icon('vr',left+(xr?29:24),cy,xr?24:20,ink)
+ label(xr?'退出 VR':'进入 VR',left+width/2+12,cy,xr?19:16,ink,'center',650)
+ zone('vr',left-3,cy-height/2-5,width+6,height+10,xr?exitVR:enterVR)
  return cursor
 }
 function bodySelector(x,level){

@@ -12,7 +12,7 @@ import {bodyTarget} from '../input/picking.js'
 import {orbitCalendar} from '../layers/environment.js'
 import {midpoints} from '../motion/calendar.js'
 import {director} from '../runtime/directors.js'
-import {T,r} from '../runtime/setup.js'
+import {T,r,viewport} from '../runtime/setup.js'
 import {camera,layers,motion} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 import {cards,hiddenTarget,side} from '../runtime/teaching.js'
@@ -44,10 +44,10 @@ function refresh(){
 function layout(){
  invalidateGlass()
  const xr=r.xr.isPresenting
- W=xr?1440:Math.max(1440,Math.round(900*innerWidth/innerHeight))
- H=xr?900:Math.round(W*innerHeight/innerWidth)
+ W=xr?1440:Math.max(1440,Math.round(900*viewport.width/viewport.height))
+ H=xr?900:Math.round(W*viewport.height/viewport.width)
  if(texture)texture.dispose()
- const scale=xr?1.25:Math.min(1.6,Math.max(1,devicePixelRatio*innerWidth/W))
+ const scale=xr?1.25:Math.min(1.6,Math.max(1,devicePixelRatio*viewport.width/W))
  board.width=Math.round(W*scale);board.height=Math.round(H*scale)
  ctx.setTransform(board.width/W,0,0,board.height/H,0,0)
  texture=new T.CanvasTexture(board);texture.colorSpace=T.SRGBColorSpace
@@ -78,7 +78,7 @@ function seek(x){
 const monthTargets=midpoints.map((day,i)=>({id:'monthTag'+i,fn:()=>setDay(day)}))
 function target(x,y){
  if(bodyMenu){
-  const row=actions.find(a=>(a.id.startsWith('select')||a.id.startsWith('level'))&&x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
+  const row=actions.find(a=>(a.id==='vr'||a.id.startsWith('select')||a.id.startsWith('level'))&&x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
   return row||{id:'closeMenu',fn:()=>setBodyMenu(false)}
  }
  const button=actions.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
@@ -100,7 +100,7 @@ function hit(x,y){
  }
  return ''
 }
-function pixel(e){return [e.clientX*W/innerWidth,e.clientY*H/innerHeight]}
+function pixel(e){return [e.clientX*W/viewport.width,e.clientY*H/viewport.height]}
 
 let texture,W=1440,H=900
 

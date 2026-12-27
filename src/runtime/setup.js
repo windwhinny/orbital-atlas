@@ -9,10 +9,14 @@ scene.background=new T.Color(0x02050c)
 const frame=new T.Group(),axis=new T.Group(),world=new T.Group()
 scene.add(frame);frame.add(axis);axis.add(world)
 axis.rotation.z=-obliquity*Math.PI/180
+// Some headset browsers report a zero viewport while the shell is asleep.
+export const viewport={width:1440,height:900,pending:false}
 function size(){
  if(r.xr.isPresenting)return
- r.setPixelRatio(Math.min(devicePixelRatio,1.7));r.setSize(innerWidth,innerHeight)
- cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+ viewport.pending=!(innerWidth>0&&innerHeight>0)
+ if(!viewport.pending){viewport.width=innerWidth;viewport.height=innerHeight}
+ r.setPixelRatio(Math.min(devicePixelRatio,1.7));r.setSize(viewport.width,viewport.height)
+ cam.aspect=viewport.width/viewport.height;cam.updateProjectionMatrix()
 }
 size()
 const stars=[]

@@ -1,10 +1,11 @@
-import {glide as advanceInertia,lastDrag,recordDrag,rotateCamera,stopInertia} from './inertia.js'
-import {closeCraft} from '../camera/approach.js'
+import {glide as advanceInertia,lastDrag,recordDrag,stopInertia} from './inertia.js'
+import {dragOrbit} from './orbit-drag.js'
 import {zoomBy} from '../camera/zoom.js'
 import {bodyTarget} from './picking.js'
 import {director} from '../runtime/directors.js'
-import {camera,preview} from '../runtime/state.js'
-import {onMoon,selectBody} from '../runtime/targets.js'
+import {viewport} from '../runtime/setup.js'
+import {preview} from '../runtime/state.js'
+import {selectBody} from '../runtime/targets.js'
 import {board} from '../ui/drawing.js'
 import {hit,pixel,refresh,seek,target} from '../ui/layout.js'
 import {hover,invalidate,setHover} from '../ui/session.js'
@@ -56,14 +57,14 @@ function startDesktop(){
   }
   const dist=pts.size===2?gap():0;pts.set(e.pointerId,e)
   if(dist){zoomBy(gap()/dist);stopInertia();return}
-  const scale=4.5/innerHeight/(onMoon()&&camera.focus===2?5*camera.lens:closeCraft()?1:Math.max(.9,camera.zoom)),dx=(e.x-prev.x)*scale,dy=(e.y-prev.y)*scale
-  rotateCamera(dx,dy)
+  const dx=e.x-prev.x,dy=e.y-prev.y
+  const gain=dragOrbit(dx,dy,viewport.height)
   const dt=Math.max(10,e.timeStamp-prev.timeStamp)/1000
-  recordDrag(dx,dy,dt,e.timeStamp)
+  recordDrag(dx*gain,dy*gain,dt,e.timeStamp)
  }
  board.onwheel=e=>{
   e.preventDefault();director.pause()
-  const unit=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1
+  const unit=e.deltaMode===1?16:e.deltaMode===2?viewport.height:1
   zoomBy(Math.exp(-.0012*e.deltaY*unit))
  }
 }

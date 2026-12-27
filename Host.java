@@ -46,7 +46,7 @@ public class Host extends Service {
    String name=line.split(" ")[1].substring(token.length());
    while((line=reader.readLine())!=null&&!line.isEmpty()){}
    if(name.isEmpty())name="index.html";
-   if(!name.matches("index[.]html|three[.]js|app[.]js|(daymap|nightmap|clouds|sea|moon|relief|sky)[.]jpg|climate[.]png|ping"))return;
+   if(!name.matches("index[.]html|three[.]js|app[.]js|(daymap|nightmap|clouds|sea|moon|relief|sky|mercury|venus|mars|jupiter|saturn|uranus|neptune|pluto)[.]jpg|(climate|saturn-rings)[.]png|ping"))return;
    last=SystemClock.elapsedRealtime();
    String type=name.endsWith("png")?"image/png":name.endsWith("jpg")?"image/jpeg":name.endsWith("js")?"application/javascript":"text/html";
    OutputStream out=s.getOutputStream();

@@ -15,12 +15,12 @@ import {advanceZoom,atLargeScale,isOrbitCamera,updateOverview,zoomBy,zoomTravel}
 import {glide} from '../input/desktop.js'
 import {dead,pointers} from '../input/xr.js'
 import {indicators,syncLayers} from '../layers/environment.js'
-import {H,W} from '../ui/layout.js'
+import {H,W,layout} from '../ui/layout.js'
 import {northArrow,bodyNames} from '../layers/guides.js'
 import {positionBodies} from '../rendering/bodies.js'
 import {director} from './directors.js'
 import {corona,lunar,ready,globe,haze,moon,sunBall} from './entities.js'
-import {T,U,cam,frame,magnify,r,scene,RE,RM,RS} from './setup.js'
+import {T,U,cam,frame,magnify,r,scene,RE,RM,RS,size,viewport} from './setup.js'
 import {camera,motion} from './state.js'
 import {departingBody,onMoon} from './targets.js'
 import {bindings,updateTeaching} from './teaching.js'
@@ -77,6 +77,7 @@ function startFrames(){
  r.setAnimationLoop(t=>{
   const dt=last?Math.min(.25,Math.max(0,(t-last)/1000)):0;last=t
   const xr=r.xr.isPresenting
+  if(!xr&&viewport.pending&&innerWidth>0&&innerHeight>0){size();layout()}
   panel.visible=xr
   if(xr){
    for(const f of pointers)f()
