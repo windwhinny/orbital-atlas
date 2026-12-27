@@ -60,6 +60,7 @@
 | UI-026 | 卫星切换 | 生效 | 近景中可连续切换卫星 | 配合 CORE-019。在轨道控制条中切换相邻对象，面包屑不列出 35 颗教学卫星 | ui/orbit | check-vehicles、check-xr |
 | UI-027 | 手机适配 | 生效 | 横竖屏触控界面，视角和图层默认收起 | 收纳状态不写入镜头、图层或时钟。保留天体选择、拖动、双指缩放和教学控制 | ui/mobile、ui/layout | check-mobile |
 | UI-028 | VR 球面 | 生效 | 面板面向双眼中心，正前方留给天体 | 替代 UI-024 的平面定位，保留退出、双手交互和侧握召回。文字、玻璃、标注与命中共享球面 | ui/sphere、ui/glass、input/xr | check-xr、check-teaching、check-state |
+| UI-029 | 手机触摸反馈 | 生效 | 点按控件时整屏短暂泛蓝 | 延续 UI-027。关闭全屏交互画布的浏览器点击高亮，保留控件选中态、拖动与捏合 | assets/index.html | check-mobile |
 
 ## SCENE · 教学与天体拓展
 

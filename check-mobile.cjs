@@ -25,6 +25,7 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
   await tap('mobileLayers');await check('!actions.some(a=>a.id==="camera2")')
   if(await state()!==initial)throw Error('drawer changed simulation')
   await tap('layer1');await check('layers.heat')
+  await check('getComputedStyle(board).webkitTapHighlightColor==="rgba(0, 0, 0, 0)"')
   await tap('mobileMotion');await tap('term1');await check('motion.day===171&&layers.heat')
   const touch=await p.createCDPSession()
   const send=(type,...points)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))})
