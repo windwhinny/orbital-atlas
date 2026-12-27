@@ -90,7 +90,10 @@ export function buildSky(T,parent){
  noise.wrapS=noise.wrapT=T.RepeatWrapping;noise.magFilter=noise.minFilter=T.LinearFilter;noise.needsUpdate=true
  const uniforms={field:{value:noise},height:{value:0},sea:{value:0},clock:{value:0},fade:{value:1}}
  const sky=attach(T,parent,new T.SphereGeometry(1,32,20),new T.ShaderMaterial({
-  uniforms,side:T.BackSide,transparent:true,depthWrite:false,
+  // Composite the atmosphere after the planet and before local hardware.
+  // A background must never depth-occlude the pad on the way down.
+  uniforms,side:T.BackSide,depthTest:false,depthWrite:false,
+  blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,
   vertexShader:`
    #include <common>
    #include <logdepthbuf_pars_vertex>
@@ -134,13 +137,13 @@ export function buildSky(T,parent){
      vec3 land=mix(vec3(.12,.24,.15),vec3(.43,.49,.30),fbm(q*.023));
      vec3 ground=mix(land,water,max(sea,smoothstep(300.,340.,-q.y+80.*fbm(q*.01))));
      c=mix(ground,vec3(.73,.84,.9),1.-smoothstep(0.,.19,-y));
-     c=mix(c,mix(vec3(.46,.66,.87),vec3(.92,.96,1.),smoothstep(.43,.81,fbm(uv*3.))),thin);
+     c=mix(c,mix(vec3(.46,.66,.87),vec3(.92,.96,1.),smoothstep(.43,.81,fbm(uv*3.))),thin*smoothstep(5800.,19000.,height));
      c=mix(c,vec3(.62,.8,.95),thin*(1.-smoothstep(0.,.12,-y)));
     }
     c=mix(c,above,thin*(1.-smoothstep(.0,.16,abs(y))));
     gl_FragColor=vec4(c,fade);
    }`}))
- sky.frustumCulled=false;sky.renderOrder=-20
+ sky.frustumCulled=false;sky.renderOrder=1
  return {sky,uniforms}
 }
 

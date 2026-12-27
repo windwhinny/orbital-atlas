@@ -84,6 +84,60 @@ const {pathToFileURL}=require('url'),path=require('path')
    camera.launchView=0;frames.splash=draw()
    test(seaSurface.visible&&!rocket.root.visible&&!pad.root.visible&&launchCamera.sample.h===0,'impact')
    m.elapsed=0;draw();test(rocket.lower.group.visible&&rocket.lower.group.position.y===0&&pad.root.visible,'rewind')
+   // Exercise the actual focus, overview and fixed-pad paths. Measure relative
+   // apparent size rather than zoom, which is constant between local presets.
+   const arrivals={}
+   function approach(name,from,to,elapsed,orbit,close,hz){
+    Object.assign(m,{elapsed,orbit})
+    Object.assign(camera,{pitch:-.12,yaw:-2,launchView:from<0?to:from})
+    if(from<0){
+     Object.assign(camera,{body:'earth',zoom:1});renderWorld(5);selectBody('rocket')
+    }else{
+     camera.zoom=zoomTree.zoom('rocket');renderWorld(5);camera.launchView=to;flyToScale('rocket')
+    }
+    const before=JSON.stringify([layers,motion])
+    let first,end,direction,turn,prev=0,peak=0,pixels=0
+    for(let i=0;i<hz*5;i++){
+     advanceZoom(1/hz);renderWorld(1/hz)
+     const range=launchCamera.pointer.length(),size=close/range
+     test(frame.position.length()>RE&&Number.isFinite(range),name+' invalid eye')
+     if(rocket.root.visible)test(rocket.root.scale.x===.001,name+' rescaled model')
+     if(name==='earth'&&!pixels&&range<1.2&&range>.9){
+      // Visibility flags alone cannot detect a sky sphere painted over the pad.
+      test(pad.root.visible&&rocket.root.visible&&dome.sky.visible,'descent geometry')
+      const gl=r.getContext()
+      function sample(){
+       const data=new Uint8Array(320*320*4)
+       r.render(scene,cam)
+       gl.readPixels((gl.drawingBufferWidth-320)/2,(gl.drawingBufferHeight-320)/2,320,320,gl.RGBA,gl.UNSIGNED_BYTE,data)
+       return new Uint32Array(data.buffer)
+      }
+      const full=sample()
+      pad.root.visible=rocket.root.visible=false
+      const sky=sample()
+      pad.root.visible=rocket.root.visible=true
+      for(let j=0;j<sky.length;j++)if(full[j]!==sky[j])pixels++
+     }
+     if(size>=.1&&first===undefined){first=i;direction=frame.position.clone()}
+     if(size>=.9&&end===undefined){end=i;turn=direction.angleTo(frame.position)}
+     peak=Math.max(peak,size-prev);prev=size
+    }
+    const seconds=(end-first)/hz
+    arrivals[name]=+seconds.toFixed(2)
+    test(seconds>=(from===3?.8:.95)&&peak*hz<1.25&&turn>.25,name+' late pop '+[seconds,peak*hz,turn])
+    test(Math.abs(prev-1)<.02&&rocket.root.visible,name+' missed target')
+    test(before===JSON.stringify([layers,motion]),name+' changed layer or motion')
+    if(name==='earth')test(pixels>200,'sky obscures pad '+pixels)
+   }
+   approach('earth',-1,0,0,true,.142,60)
+   approach('fixed',-1,3,0,true,.159,24)
+   approach('follow',2,0,0,true,.142,30)
+   approach('stage',2,1,32,true,.082,24)
+   approach('payload',2,1,60,true,.02952,60)
+   approach('arc',2,1,34,false,.082,30)
+   approach('padToStage',3,1,32,true,.082,60)
+   Object.assign(m,{orbit:false,elapsed:0})
+   camera.launchView=0;cancelZoom();renderWorld(5)
    for(const view of [0,1,2,3]){
     camera.launchView=view
     for(const elapsed of [0,1,21,40,52]){
@@ -103,7 +157,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    selectBody('moon')
    for(let i=0;i<500;i++){advanceZoom(.04);renderWorld(.04);if(!flight&&zoomGoal===null)break}
    draw();test(onMoon()&&!launchRoot.visible&&!pad.root.visible,'Moon scope')
-   return {checks,frames}
+   return {checks,frames,arrivals}
   })
   if(errors.length)throw Error(errors.join('\n'))
   console.log('Launch and culling passed',JSON.stringify(report))

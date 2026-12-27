@@ -1,7 +1,8 @@
 import {T,V,RE,axis,frame} from '../runtime/setup.js'
 import {camera,motion} from '../runtime/state.js'
 import {launchPose,ramp} from '../motion/launch.mjs'
-import {baseDistance} from './ranges.js'
+import {baseDistance,stops} from './ranges.js'
+import {approachRange,approachTurn,centred,entry} from './approach.js'
 import {orbitObserver,eY,eZ} from './astronomy.js'
 import {orbitPose} from './orbit.js'
 
@@ -12,35 +13,52 @@ const local=new T.Quaternion(),target=new T.Quaternion(),rot=new T.Quaternion(),
 const offset=new V(),aim=new V()
 const {lerp,clamp}=T.MathUtils
 export const launchCamera={sample:{},basis:new T.Quaternion(),up:new T.Quaternion(),body:new T.Quaternion(),
- pad:new V(),ground:new V(),rocket:new V(),pointer:new V(),altitude:0,overview:0,side:0,groundMix:0}
-export function launchLocal(){return camera.body==='rocket'&&camera.zoom>Math.exp(.56)}
+ pad:new V(),ground:new V(),rocket:new V(),pointer:new V(),altitude:0,overview:0,side:0,groundMix:0,groundPhase:0}
+export function launchLocal(){return camera.body==='rocket'&&camera.zoom>Math.exp(entry)}
+// Local presets share a zoom stop. Run their long moves on a reversible
+// phase so frame rate and the number of intermediate frames do not matter.
+function advancePhase(value,goal,dt,seconds){
+ return value+clamp(goal-value,-dt/seconds,dt/seconds)
+}
+function rangeWeight(x){
+ const u=ramp(x,0,1)
+ return u*(.13+.87*u*u)
+}
 export function launchFrame(dt){
  if(camera.body!=='rocket')return
  const c=launchCamera,m=motion.launch,p=launchPose(m.elapsed,m.orbit,c.sample)
- const k=1-Math.exp(-dt*5.8)
- c.groundMix=lerp(c.groundMix,+(camera.launchView===3),k)
- c.side=lerp(c.side,+(camera.launchView===1),k)
- c.overview=lerp(c.overview,+(camera.launchView===2),k)
- const s=Math.log(camera.zoom),join=ramp(s,.56,1.08),progress=ramp(s,1.08,3.45)
+ const stop=stops.rocket.stop,s=Math.log(camera.zoom)
+ const join=ramp(s,entry,centred),progress=ramp(s,centred,-stop)
+ const high=ramp(p.h,0,2)
+ c.groundPhase=advancePhase(c.groundPhase,+(camera.launchView===3),dt,lerp(.55,5,high))
+ c.groundMix=ramp(c.groundPhase,.34*high,1-.34*high)
+ c.side=lerp(c.side,+(camera.launchView===1),1-Math.exp(-dt*5.8))
+ c.overview=advancePhase(c.overview,+(camera.launchView===2),dt,2.95)
  // Flight of the carrier and motion of its separating payload have different scales.
  const drift=p.release*16+(p.orbit?Math.min(60,Math.max(0,p.t-543))*1.2:0)
  const split=ramp(p.t,146,166),deploy=p.release
  const height=lerp(33,51,split)+(7+drift)*deploy+9*p.detached
  const ascent=ramp(p.h,.005,.18)
- const fixed=c.groundMix*progress
+ const fixed=c.groundMix
  const close=lerp(lerp(lerp(.142+.041*ascent,.151,c.side),.082,split)*(1-.64*deploy),.159,fixed)
- const d=baseDistance*Math.exp(-s-(Math.log(baseDistance/close)-3.45)*progress)
- const overview=c.overview*progress
- const far=lerp(baseDistance, (p.orbit?26800:1850)*Math.exp(3.45-s),progress)
- const range=Math.exp(lerp(Math.log(d),Math.log(far),overview))
+ const d=approachRange(s,stop,close)
+ const overview=rangeWeight(c.overview)*progress
+ const far=lerp(baseDistance,(p.orbit?26800:1850)*Math.exp(-stop-s),progress)
+ // Pull back before moving the pivot between the pad and the flying stage.
+ // At ground level both cameras already frame the same vehicle.
+ const bridge=1-Math.abs(2*c.groundPhase-1)
+ const span=p.h+2*RE*Math.abs(Math.sin(p.angle/2))
+ const lift=progress*high*rangeWeight(bridge)
+ const transfer=lerp(Math.log(d),Math.log(Math.max(d,span*1.5)),lift)
+ const range=Math.exp(lerp(transfer,Math.log(far),overview))
  const yaw=camera.yaw+2
  const up=clamp(camera.pitch+.12,-1.15,1.15)
  const floor=Math.asin(clamp((.005-p.h-.035)/range,-.98,.98))
  let tilt=lerp(lerp(-.24,.14,ramp(p.h,0,.36)),.23,c.side)
  tilt+=.19*ramp(p.h,3,114)
  if(!p.orbit&&p.t>300)tilt=lerp(tilt,.26,1-ramp(p.h,0,1))
- const tracking=lerp(Math.max(floor,tilt+up),1.48,ramp(range,2,750))
- const pitch=lerp(tracking,Math.max(-.234,up-.22),fixed)
+ const nearPitch=lerp(Math.max(floor,tilt+up),Math.max(-.234,up-.22),fixed)
+ const pitch=lerp(1.48,nearPitch,approachTurn(range,close,750))
  const az=yaw+lerp(-.32,.16,c.side)
  local.setFromEuler(euler.set(lerp(pitch,(p.orbit?.05:.22)+up,overview),lerp(az,-.045+yaw,overview),0,'XYZ'))
  // Turn around the local vertical first. Only shift to the geocentre

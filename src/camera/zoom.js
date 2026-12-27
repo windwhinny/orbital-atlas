@@ -107,7 +107,7 @@ function advanceZoom(dt){
  // Give the visible part of a craft approach time to resolve at metre
  // scales. Keep small wheel nudges and reverse input responsive.
  const item=stops[camera.body]
- if(item.model&&s<0){
+ if((item.model||item.launch)&&s<0){
   speed-=.88*T.MathUtils.smoothstep(-s,1.65,2.35)
   if(zoomGoal===zoomTree.zoom(item.id))speed=Math.min(speed,Math.sqrt(3.2*Math.abs(gap)))
  }

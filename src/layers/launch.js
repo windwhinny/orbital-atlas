@@ -1,6 +1,7 @@
 import {T,RE,scene,frame,U} from '../runtime/setup.js'
 import {haze,globe,vehicles} from '../runtime/entities.js'
 import {layers,camera} from '../runtime/state.js'
+import {markerOpacity} from '../camera/approach.js'
 import {launchCamera,launchLocal} from '../camera/launch.js'
 import {footprint} from '../rendering/footprint.mjs'
 import {otherBodyVisible} from '../rendering/visibility.js'
@@ -15,6 +16,13 @@ const launchRoot=new T.Group(),tag=bodyNames.register('火箭')
 scene.add(launchRoot)
 let pad,dome,rocket,cloud,seaSurface
 const paths=[]
+// Order the opaque local meshes once. Their normal depth test still resolves
+// occlusion between the tower, ground, launch vehicle and separated payload.
+function foreground(model){
+ const root=model.root??model
+ root.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.renderOrder=2})
+ return model
+}
 function place(obj,pos,quaternion){
  obj.scale.setScalar(.001);obj.position.copy(pos);obj.quaternion.copy(quaternion)
 }
@@ -36,14 +44,14 @@ export function drawLaunch(){
  const surface=otherBodyVisible(c.pad,.04,frame.position,RE)
  const showPad=surface&&footprint.allows(c.pad,.19,12)
  if(showPad){
-  if(!pad)pad=buildSite(T,launchRoot)
+  if(!pad)pad=foreground(buildSite(T,launchRoot))
   place(pad.root,c.pad,c.basis);pad.arms.rotation.y=-1.48*ramp(p.t,0,4)
  }
  if(pad)pad.root.visible=showPad
  const splash=p.splash>0
  const water=!p.orbit&&p.t>420&&c.altitude<.8&&c.groundMix<.04
  if(water){
-  if(!seaSurface)seaSurface=buildSea(T,launchRoot)
+  if(!seaSurface)seaSurface=foreground(buildSea(T,launchRoot))
   seaSurface.position.copy(c.ground);seaSurface.quaternion.copy(c.up)
   seaSurface.material.uniforms.age.value=p.t-550
  }
@@ -57,7 +65,7 @@ export function drawLaunch(){
  const size=footprint.pixels(c.pointer,radius)
  const hardware=clear&&p.splash<.94&&footprint.allows(c.pointer,radius,1.5)
  if(hardware){
-  if(!rocket)rocket=buildRocket(T,launchRoot)
+  if(!rocket)rocket=foreground(buildRocket(T,launchRoot))
   place(rocket.root,c.rocket,c.body);rocket.update(p,layers.launchMode)
  }
  if(rocket)rocket.root.visible=hardware
@@ -73,5 +81,5 @@ export function drawLaunch(){
   path.root.position.copy(frame.position);path.root.quaternion.copy(c.basis)
   path.update(p.elapsed)
  })
- if(c.groundMix<.5&&clear&&size<13&&layers.launchPath)bodyNames.add(tag,c.pointer,0,1,splash?'落点':p.release>.8?'卫星':'火箭')
+ if(c.groundMix<.5&&clear&&layers.launchPath)bodyNames.add(tag,c.pointer,radius,markerOpacity(size),splash?'落点':p.release>.8?'卫星':'火箭')
 }
