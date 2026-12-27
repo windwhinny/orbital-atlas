@@ -1,6 +1,6 @@
 // The observer's geocentric basis maps +X to the Sun and +Z to ecliptic north.
 // All orbital positions are in km. Only the teaching glyphs use view-dependent lengths.
-export function createEcliptic({T,scene,RE,AU}){
+export function createEcliptic({T,scene,RE,AU,obliquity}){
  const V=T.Vector3,root=new T.Group(),diagram=new T.Group()
  root.add(diagram);scene.add(root);root.visible=false
  const blue=0x88c8ff,mint=0x95f4d8,gold=0xffd68e
@@ -112,8 +112,8 @@ export function createEcliptic({T,scene,RE,AU}){
  }
  const nameN=tag('黄道面垂线','#a4ffe0',94),angle=tag('90°','#aeffea',44)
  const nameP=tag('黄道面','#b8dcff',66),nameO=tag('公转轨道','#b8dcff',84)
- const nameA=tag('地轴  23.44°','#b5f4ff',108),upright=tag('地轴  0°','#b5f4ff',80)
- const tags=[nameN,angle,nameP,nameO,nameA,upright]
+ const nameA=tag('地轴  '+obliquity+'°','#b5f4ff',108)
+ const tags=[nameN,angle,nameP,nameO,nameA]
  const n=new V(),pole=new V(),u=new V(),w=new V(),p=new V(),inv=new T.Quaternion()
  const direction=new V(),z=new V(0,0,1),previous=new V()
  function text(sprite,pos,dx=0,dy=0){
@@ -141,7 +141,7 @@ export function createEcliptic({T,scene,RE,AU}){
   }
   if(score<Infinity)text(nameO,best,0,22)
  }
- function sync(enabled,far,observer,earth,axis,tilt,longitude,calendarVisible){
+ function sync(enabled,far,observer,earth,axis,longitude,calendarVisible){
   root.visible=enabled
   for(const tag of tags)tag.visible=false
   if(!enabled)return
@@ -171,9 +171,8 @@ export function createEcliptic({T,scene,RE,AU}){
   u.normalize()
   if(u.x<0)u.negate()
   const side=pole.x<n.x?1:-1
-  axisArc.visible=tilt
   direction.copy(pole).applyQuaternion(inv)
-  if(tilt&&previous.distanceToSquared(direction)>1e-12){
+  if(previous.distanceToSquared(direction)>1e-12){
    previous.copy(direction)
    const attr=axisArc.geometry.attributes.position
    for(let i=0;i<=32;i++){
@@ -184,7 +183,7 @@ export function createEcliptic({T,scene,RE,AU}){
   }
   const center=earth.position
   text(nameN,p.copy(center).addScaledVector(n,scale*.72),side*57,0)
-  text(tilt?nameA:upright,p.copy(center).addScaledVector(pole,scale*.76),-side*(tilt?56:45),0)
+  text(nameA,p.copy(center).addScaledVector(pole,scale*.76),-side*56,0)
   corner.scale.setScalar(.185+.045*far)
   // Only the glyph stays upright. Its attachment point is the outer 3D vertex.
   labelAnchor.getWorldPosition(p)

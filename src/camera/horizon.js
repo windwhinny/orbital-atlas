@@ -13,5 +13,5 @@ void main(){
 function horizon(){
  const down=Math.asin(RE/(RE+650))+.093
  frame.position.set(0,-Math.sin(down),-Math.cos(down)).multiplyScalar(RE+650)
- U.horizonLight.value=+layers.night
+ U.horizonLight.value=1
 }

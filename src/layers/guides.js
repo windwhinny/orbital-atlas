@@ -17,18 +17,16 @@ locators.frustumCulled=false;scene.add(locators)
 function mark(o,v){
  o.visible=layers.markers&&v.z<0;o.position.copy(v);o.scale.setScalar(-v.z*.013)
 }
-const dot=mesh(world,new T.SphereGeometry(.022,12,8),0xffc977)
-dot.position.setFromSphericalCoords(1.012,50*rad,pi/2+116*rad)
 // The close view keeps sunlight horizontal. The axial projection changes in this frame only.
 const beam=createSolarRays({T,frame,scene,RE,RS,AU})
-const ecliptic=createEcliptic({T,scene,RE,AU})
+const ecliptic=createEcliptic({T,scene,RE,AU,obliquity})
 const bodyNames=createBodyNames({T,scene})
 const latBand=group(axis)
 const directRing=mesh(latBand,new T.TorusGeometry(1,.008,8,160),0xffcc4d)
 directRing.rotation.x=pi/2
 for(const sign of [-1,1]){
- const tropic=ring(latBand,1.005*Math.cos(rad*23.44),0xfff3d4,.52)
- tropic.position.y=sign*Math.sin(rad*23.44)
+ const tropic=ring(latBand,1.005*Math.cos(rad*obliquity),0xfff3d4,.52)
+ tropic.position.y=sign*Math.sin(rad*obliquity)
 }
 const polar=mesh(latBand,new T.CylinderGeometry(.008,.008,2.3,10),0xb5f8ff)
 polar.material.transparent=true;polar.material.opacity=.77;polar.material.depthTest=false;polar.renderOrder=3

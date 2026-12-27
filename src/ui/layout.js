@@ -12,7 +12,7 @@ function refresh(){
  }else if(onMoon())moonPanels()
  else{
   sidebars();motionBar();lessonBar()
-  cards.draw(W,H,r.xr.isPresenting,side,hiddenTarget,hover)
+  cards.draw(W,H,side,hiddenTarget,hover)
   if(layers.heat&&layers.heatKind===1)legend()
  }
  if(bodyMenu)drawBodyMenu()
@@ -63,7 +63,7 @@ function hit(x,y){
  const a=target(x,y)
  if(a){
   if(a===moonTarget||a===earthTarget)return 'body'
-  if(!['teach','ask','prev','next','pause','dismiss','resume','noteCard'].includes(a.id))director.pause()
+  if(!['prev','next','pause','dismiss','resume','noteCard'].includes(a.id))director.pause()
   a.fn();if(hudDirty||!a.id.startsWith('lesson'))refresh();return 'button'}
  return ''
 }

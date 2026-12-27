@@ -7,7 +7,6 @@ function renderWorld(dt){
  if(visitor.visible)visitor.scale.setScalar(1)
  frame.visible=!looking||!!view||lens===1
  lunar.visible=ready&&section!==0
- dot.visible=!here&&layers.markers&&layers.night&&frame.visible&&focus===0&&section===2&&camera.zoom>.51
  northArrow.visible=glow.visible=corona.visible=false
  U.horizonLight.value=0
  U.closeView.value=+(focus!==0||nearby)

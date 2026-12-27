@@ -29,13 +29,19 @@ const {pathToFileURL}=require('url'),path=require('path')
    const places=actions.filter(a=>a.id.startsWith('lesson'))
    check(places.length===6&&places.every(a=>a.x>320&&a.x+a.w<W-320&&a.y+a.h<90),'top bar gutters')
    check(actions.filter(a=>a.id.startsWith('motion')).every(a=>a.y>H-90),'bottom controls')
-   press('layer4');press('layer0');press('layer7')
+   const layerKeys=['heat','satellites','axis','field','wind','rays']
+   check(earthLayerRows.length===6&&actions.filter(a=>a.id.startsWith('layer')).length===6,'compact layers')
+   check(!actions.some(a=>['layer0','layer7','teach'].includes(a.id)),'removed controls')
+   check(!('night' in layers||'clouds' in layers||'nightOn' in U||'cloudsOn' in U),'permanent lighting and clouds')
+   press('layer4')
    press('motion0');press('rate2');press('run0')
-   press('motion1');press('term2');press('rate0')
+   press('motion1')
+   check(!actions.some(a=>['oneDay','tilt'].includes(a.id))&&!('turnLeft' in motion||'tilt' in motion),'removed orbit experiments')
+   press('term2');press('rate0')
    press('motion2');press('phase3');press('rate2')
    press('camera1')
    const expected=JSON.parse(snapshot(state))
-   Object.assign(expected.camera,{focus:0});expected.layers.night=true;expected.motion.spinning=true
+   Object.assign(expected.camera,{focus:0});expected.motion.spinning=true
    press('lesson0');check(snapshot(state)===snapshot(expected),'daylight patch')
    press('camera1')
    expected.layers.heat=true;expected.motion.orbiting=true
@@ -47,10 +53,10 @@ const {pathToFileURL}=require('url'),path=require('path')
     check(slide.y>H-225&&slide.y<H-96,'timeline above bottom controls')
     draw()
     check(U.heat.value===1&&magnetic.visible,'overlays visible')
-    for(let k=0;k<8;k++){
+    for(let k=0;k<layerKeys.length;k++){
      const key=layerKeys[k],before=layers[key]
-     only('layers',()=>press('layer'+k));check(layers[key]!==before,'layer toggle')
-     only('layers',()=>press('layer'+k))
+     only('layers',()=>press('layer'+(k+1)));check(layers[key]!==before,'layer toggle')
+     only('layers',()=>press('layer'+(k+1)))
     }
     only('motion',()=>{press('term1');press('rate2')})
     check(motion.day===171&&motion.orbitSpeed===2&&motion.orbiting,'date and rate')
@@ -80,7 +86,7 @@ const {pathToFileURL}=require('url'),path=require('path')
     const a=actions.find(o=>o.id===id);aim(a.x+a.w/2,a.y+a.h/2)
     ray.dispatchEvent({type:'selectstart'});ray.dispatchEvent({type:'selectend'})
    }
-   trigger('lesson1');only('camera',()=>trigger('camera1'));only('layers',()=>trigger('layer7'))
+   trigger('lesson1');only('camera',()=>trigger('camera1'));only('layers',()=>trigger('layer6'))
    check(camera.focus===1&&mode===1&&slide,'ray camera and timeline')
    aim(slide.x,slide.y+9);ray.dispatchEvent({type:'selectstart'})
    aim(slide.x+slide.w,slide.y+9);pointers[0]();ray.dispatchEvent({type:'selectend'})
@@ -101,7 +107,8 @@ const {pathToFileURL}=require('url'),path=require('path')
      return sum/(w*h)
     }
     const rim=luma(1270,360,2,100)-luma(1412,360,2,100)
-    const fill=luma(1277,270,12,6)-luma(1394,270,12,6)
+    const header=actions.find(a=>a.id==='clear').y+3
+    const fill=luma(1277,header,12,6)-luma(1394,header,12,6)
     check(!gl.getError(),'glass GL errors')
     return {rim,fill}
    }

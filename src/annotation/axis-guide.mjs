@@ -1,4 +1,4 @@
-export function createAxisGuide({T,axis,frame,rad}){
+export function createAxisGuide({T,axis,frame,rad,obliquity}){
  const root=new T.Group()
  frame.add(root)
  function stroke(points,color,alpha){
@@ -15,19 +15,17 @@ export function createAxisGuide({T,axis,frame,rad}){
  const n=new V(),a=new V(),p=new V()
  let saved=null
  root.visible=false
- return (show,tilt,longitude,layerOn)=>{
+ return (show,longitude,layerOn)=>{
   root.visible=show
   if(!show)return
   pole.visible=!layerOn;pole.quaternion.copy(axis.quaternion)
-  arc.visible=normal.visible=tilt
-  if(!tilt)return
   // Sun lies along -X. Choose the orbital normal in the YZ plane
   // whose dot product with Earth's north vector is cos(obliquity).
   const dec=axis.rotation.z
   const key=dec*Math.sign(Math.cos(longitude))+Math.sign(Math.cos(longitude))*2
   if(key===saved)return
   saved=key
-  const eps=23.44*rad
+  const eps=obliquity*rad
   const y=Math.min(1,Math.cos(eps)/Math.cos(dec))
   n.set(0,y,Math.sign(Math.cos(longitude))*Math.sqrt(1-y*y))
   a.set(0,1,0).applyQuaternion(axis.quaternion)

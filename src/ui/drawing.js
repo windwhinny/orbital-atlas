@@ -7,7 +7,10 @@ const cyan='#bad9f6',white='#f1f5fa',muted='#bdc9d7'
 let flight=null,clock=0
 const levels=['银河系','太阳系','地球']
 const cams=['默认视角','空间站视角','地球望月']
-const layerNames=['昼夜','热力图','卫星','地轴','地磁场','太阳风','太阳光线','云层']
+const earthLayerRows=[
+ ['heat','热力图','temp'],['satellites','卫星','sat'],['axis','地轴','axis'],
+ ['field','地磁场','field'],['wind','太阳风','wind'],['rays','太阳光线','rays']
+]
 const lessons=[0,1,2,4,5,6]
 const icons={
  globe:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M2 12h20M12 2c-7 6-7 14 0 20c7-6 7-14 0-20',
@@ -20,7 +23,6 @@ const icons={
  field:'M12 7c-12-14-14 23 0 10C26 30 24-7 12 7zM12 7v10M12 8c-7-6-7 14 0 8c7 6 7-14 0-8',
  wind:'M2 8h12a3 3 0 1 0-3-3M2 12h18a2 2 0 1 0-2-2M3 16h11a3 3 0 1 1-3 3',
  rays:'M2 5h18l-3-3M2 12h20l-3-3M2 19h18l-3-3',
- cloud:'M6 18a4 4 0 0 1-1-8a7 7 0 0 1 13-1a4.5 4.5 0 0 1 0 9Z',
  seasons:'M12 2v20M2 12h20M5 5l14 14M19 5L5 19M12 7a5 5 0 1 0 .1 0',
  moon:'M14 2a10 10 0 1 0 8 13A10 10 0 0 1 14 2z',
  solar:'M12 5a7 7 0 1 0 .1 0M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.5 1.5M18 18l2 2M20 4l-2 2M6 18l-2 2',

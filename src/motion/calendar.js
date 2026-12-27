@@ -10,13 +10,13 @@ function longitudeAt(d){
  const a=index<0?terms[3]-365:terms[index],b=index===3?365+terms[0]:terms[index+1]
  return (index+(d-a)/(b-a))*pi/2
 }
-let cachedDay,cachedTilt,cachedCalendar
+let cachedDay,cachedCalendar
 function calendar(d){
- if(d===cachedDay&&motion.tilt===cachedTilt)return cachedCalendar
- cachedDay=d;cachedTilt=motion.tilt
+ if(d===cachedDay)return cachedCalendar
+ cachedDay=d
  const month=starts.findLastIndex?starts.findLastIndex(v=>v<=d):starts.filter(v=>v<=d).length-1
  const longitude=longitudeAt(d)
- const dec=motion.tilt?Math.asin(Math.sin(rad*23.44)*Math.sin(longitude)):0
+ const dec=Math.asin(Math.sin(rad*obliquity)*Math.sin(longitude))
  let m=11;while(m>=0&&midpoints[m]>d)m--
  const start=m<0?midpoints[11]-365:midpoints[m],end=m===11?365+midpoints[0]:midpoints[m+1]
  return cachedCalendar={month,date:Math.floor(d)-starts[month]+1,longitude,dec,climateMonth:m+(d-start)/(end-start)+12}

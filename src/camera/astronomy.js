@@ -7,7 +7,7 @@ const basisMatrix=new T.Matrix4(),normalEcl=new V(),alongOrbit=new V(),antiX=new
 const inertialSky=new T.Quaternion().setFromAxisAngle(eZ,.55)
 function earthBasis(){
  const {dec,longitude}=calendar(motion.day)
- const eps=motion.tilt?23.44*rad:0
+ const eps=obliquity*rad
  normalEcl.set(0,Math.cos(eps),Math.sin(eps)*Math.cos(longitude)).normalize()
  alongOrbit.crossVectors(normalEcl,antiX)
  orbitBasis.setFromRotationMatrix(basisMatrix.makeBasis(antiX,alongOrbit,normalEcl))

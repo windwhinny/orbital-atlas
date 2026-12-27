@@ -1,15 +1,15 @@
 // Pull shared values once after the observer and bodies are positioned.
-export function createBindings({T,U,lunar,sunBall,motion,calendar}){
+export function createBindings({T,U,lunar,sunBall,motion,calendar,obliquity}){
  const sunlight=new T.Vector3(),values=Object.create(null)
  const rad=Math.PI/180
- let lastDay=-1,lastTilt
+ let lastDay=-1
  function sync(){
   sunlight.copy(lunar.visible&&sunBall.visible?sunBall.position:U.sun.value).normalize()
   const day=Math.floor(motion.day)
-  if(day===lastDay&&motion.tilt===lastTilt)return false
-  lastDay=day;lastTilt=motion.tilt
+  if(day===lastDay)return false
+  lastDay=day
   const {dec,month,date}=calendar(day)
-  values['earth.axialTilt']=motion.tilt?'23.44':'0'
+  values['earth.axialTilt']=String(obliquity)
   values['earth.date']=(month+1)+'月'+date+'日'
   values['beijing.noon']=(50+dec/rad).toFixed(1)
   values['beijing.hours']=(24*Math.acos(-Math.tan(40*rad)*Math.tan(dec))/Math.PI).toFixed(1)

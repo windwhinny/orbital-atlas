@@ -1,15 +1,5 @@
-const turnDuration=16
-function showDay(){
- if(motion.turnLeft){motion.turnLeft=0;return}
- Object.assign(motion,{spinning:false,orbiting:false,turnLeft:turnDuration})
-}
 function tickMotion(dt){
- if(motion.turnLeft&&motion.spinning)motion.turnLeft=0
- if(motion.turnLeft>0){
-  const d=Math.min(dt,motion.turnLeft)
-  motion.angle+=tau*d/turnDuration;motion.turnLeft-=d
-  if(!motion.turnLeft)invalidate()
- }else if(motion.spinning)motion.angle+=tau*dt/periods[motion.spinSpeed]
+ if(motion.spinning)motion.angle+=tau*dt/periods[motion.spinSpeed]
  if(motion.orbiting&&!(tab===1&&scrubbing()))motion.day=(motion.day+dt*365/years[motion.orbitSpeed])%365
  if(motion.satelliteRunning)motion.orbitTime=(motion.orbitTime-tau*dt/satPeriods[motion.satelliteSpeed])%tau
  if(motion.auto&&onMoon()&&motion.lunarKind===4){

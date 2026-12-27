@@ -24,16 +24,16 @@ uniform vec3 sun;
 `
 const globe=new T.Mesh(new T.SphereGeometry(1,160,96),new T.ShaderMaterial({uniforms:U,vertexShader,fragmentShader:common+`
 uniform sampler2D daymap,nightmap,clouds,sea,climate;
-uniform float climateMonth,nightOn,horizonLight,closeView;
+uniform float climateMonth,horizonLight,closeView;
 uniform vec4 region;
 uniform vec3 toMoon;
-uniform float drift,cloudsOn,heat,decl;
+uniform float drift,heat,decl;
 void main(){
  vec3 N=normalize(n),V=normalize(v);
  float d=dot(N,sun),rim=pow(1.-clamp(dot(N,V),0.,1.),3.);
  vec2 q=st+vec2(drift,0.);
- float cloud=texture2D(clouds,q).r*cloudsOn;
- float shadow=texture2D(clouds,q+vec2(-.001,.0007)).r*cloudsOn;
+ float cloud=texture2D(clouds,q).r;
+ float shadow=texture2D(clouds,q+vec2(-.001,.0007)).r;
  float ocean=texture2D(sea,st).r;
  vec3 albedo=texture2D(daymap,st).rgb;
  vec3 day=albedo*(1.-.42*shadow)*vec3(1.15,1.15,1.11);
@@ -41,12 +41,12 @@ void main(){
  day=mix(day,vec3(1.),cloud*.93);
  day*=pow(max(d,0.),.46)*.99+.11;
  vec3 night=texture2D(nightmap,st).rgb*vec3(1.28,1.09,.87)*(1.-.8*cloud)+.047*albedo+.034*cloud;
- vec3 color=nightOn>.5?mix(night,day,smoothstep(-.12,.09,d)):mix(albedo,vec3(1.),cloud*.85)*(.68+.36*max(dot(N,V),0.));
+ vec3 color=mix(night,day,smoothstep(-.12,.09,d));
  color+=vec3(.19,.49,.86)*rim*smoothstep(-.34,.36,d);
  // Forward scattering along the illuminated limb at grazing angles.
  float forward=pow(max(0.,-dot(V,sun)),6.);
- color+=nightOn*forward*rim*vec3(.22,.45,.77)*smoothstep(-.24,.15,d);
- color+=nightOn*vec3(.19,.055,.012)*exp(-abs(d)*24.)*(.35+cloud);
+ color+=forward*rim*vec3(.22,.45,.77)*smoothstep(-.24,.15,d);
+ color+=vec3(.19,.055,.012)*exp(-abs(d)*24.)*(.35+cloud);
 
  if(horizonLight>.01){
   float sunGlint=pow(max(0.,dot(reflect(-sun,N),V)),145.);
@@ -81,8 +81,8 @@ void main(){
   vec3 lit=mapped*(.61+.43*pow(max(d,0.),.38))+.08*cloud*max(d,0.);
   vec3 dark=night*1.46+mapped*.075+vec3(.004,.012,.034);
   float twilight=smoothstep(-.1,.095,d);
-  color=nightOn>.5?mix(dark,lit,twilight):mapped;
-  color+=nightOn*vec3(.21,.072,.018)*exp(-abs(d)*23.)*(.45+cloud);
+  color=mix(dark,lit,twilight);
+  color+=vec3(.21,.072,.018)*exp(-abs(d)*23.)*(.45+cloud);
   if(closeView>.5){
    float width=max(fwidth(lat),.00008);
    float trace=1.-smoothstep(.4*width,1.65*width,abs(lat-decl));
@@ -92,7 +92,7 @@ void main(){
  }
  #include <logdepthbuf_fragment>
  // The Moon casts a moving penumbra only on the sun-facing hemisphere.
- if(nightOn>.5&&d>0.&&dot(toMoon,sun)>0.){
+ if(d>0.&&dot(toMoon,sun)>0.){
   vec3 rel=toMoon-N*6371.;
   float axial=dot(rel,sun);
   float miss=length(rel-axial*sun);

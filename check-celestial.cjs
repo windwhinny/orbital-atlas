@@ -51,6 +51,7 @@ const {pathToFileURL}=require('url'),path=require('path')
     check(Math.abs(volume)>.01,'the illuminated footprint is coplanar')
    }
    draw();invariant();beams()
+   check(beam.node.visible&&!beam.halo.visible&&!beam.link.visible,'near rays must hit Earth only')
    const angles=[]
    for(const obj of [moon,sunBall]){
     const point=obj.position.clone().project(cam)
@@ -105,6 +106,11 @@ const {pathToFileURL}=require('url'),path=require('path')
     }
    }
    Object.assign(camera,{focus:0,view:0,lens:1,zoom:minZoom});draw();invariant()
+   const mix=beam.halo.material.uniforms.wide
+   check(beam.halo.visible&&beam.link.visible&&!beam.node.visible&&mix.value===1,'wide solar radiation')
+   const link=beam.link.geometry.attributes.position
+   check(Math.abs(beam.link.localToWorld(new V().fromBufferAttribute(link,link.count-1)).distanceTo(sunBall.position)-RS)<25,'Earth link missed Sun')
+   check(Math.abs(beam.link.localToWorld(new V().fromBufferAttribute(link,0)).distanceTo(frame.position)-RE)<.01,'Earth link missed Earth')
    const vectors=beam.halo.geometry.attributes.position
    const octants=new Set()
    for(let i=0;i<vectors.count;i+=32){
@@ -113,14 +119,27 @@ const {pathToFileURL}=require('url'),path=require('path')
     octants.add((v.x>0?1:0)+(v.y>0?2:0)+(v.z>0?4:0))
    }
    check(octants.size===8,'emission does not cover the sphere')
-   Object.assign(camera,{focus:0,view:0,lens:1,zoom:1})
+   layers.rays=false;draw()
+   check(!beam.node.visible&&!beam.link.visible&&!beam.halo.visible,'wide toggle')
+   layers.rays=true
+   let lastMix=1,blends=0
+   for(let i=100;i>=0;i--){
+    camera.zoom=Math.exp(-i/100);renderWorld(0)
+    check(mix.value<=lastMix&&lastMix-mix.value<.08,'radiation discontinuity')
+    if(mix.value>0&&mix.value<1){
+     blends++
+     check(beam.node.visible&&beam.halo.visible&&beam.link.visible,'lost ray during transition')
+    }
+    lastMix=mix.value
+   }
+   check(blends>15&&lastMix===0&&!beam.halo.visible,'near return')
    layers.axis=true
-   for(const year of [false,true])for(const tilt of [false,true])for(const day of [0,78,171,265,355]){
-    Object.assign(motion,{tilt,day})
+   for(const year of [false,true])for(const day of [0,78,171,265,355]){
+    motion.day=day
     Object.assign(camera,{zoom:year?minZoom:1,yaw:day*.011,pitch:.1})
     draw()
     const {root,plane,vertical,foot,corner,base,axisArc,track,crossing,labelAnchor,alongNormal,alongTangent}=ecliptic
-    check(root.visible&&axisArc.visible===tilt&&track.visible!==year,'axis geometry visibility')
+    check(root.visible&&axisArc.visible&&track.visible!==year,'axis geometry visibility')
     const dir=(o,v)=>v.transformDirection(o.matrixWorld)
     const normal=dir(vertical,new V(0,0,1))
     const pole=dir(axis,new V(0,1,0))
@@ -140,21 +159,22 @@ const {pathToFileURL}=require('url'),path=require('path')
     const diagonal=labelAnchor.getWorldPosition(new V()).sub(centre).normalize()
     check(diagonal.dot(normal.clone().add(tangent).normalize())>.999999,'label attachment moved off corner')
     check(Math.abs(normal.dot(U.sun.value))<1e-7,'Earth and Sun not in ecliptic')
-    check(Math.abs(pole.dot(normal)-Math.cos((tilt?23.44:0)*rad))<1e-7,'obliquity')
+    check(Math.abs(pole.dot(normal)-Math.cos(23.44*rad))<1e-7,'obliquity')
     const trackPoints=track.geometry.attributes.position
     for(const index of [0,201,383,384,385,651]){
      const point=track.localToWorld(new V().fromBufferAttribute(trackPoints,index))
      check(Math.abs(point.distanceTo(sunBall.position)-AU)<25,'orbit radius changed')
      check(Math.abs(point.sub(frame.position).dot(normal))<.001,'orbit off the ecliptic')
     }
-    check(beam.halo.visible&&beam.halo.position.distanceTo(sunBall.position)<.01,'displaced solar emission')
+    check(beam.halo.visible===year&&beam.node.visible!==year,'distance-specific rays')
+    if(year)check(beam.halo.position.distanceTo(sunBall.position)<.01,'displaced solar emission')
     if(year)check(orbitPose.path.position.distanceTo(sunBall.position)<.01,'year view centre')
    }
    // A screen-facing square would pass the 3D orthogonality test alone.
    // Project the actual corners from two fixed camera poses, with the date held still.
    function projectedAngle(year,yaw,pitch){
     Object.assign(camera,{zoom:year?minZoom:1,yaw,pitch})
-    Object.assign(motion,{day:171,tilt:true})
+    motion.day=171
     draw()
     const {corner,labelAnchor,angle}=ecliptic
     const project=v=>{

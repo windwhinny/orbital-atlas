@@ -1,28 +1,23 @@
-const bindings=createBindings({T,U,lunar,sunBall,motion,calendar})
+const bindings=createBindings({T,U,lunar,sunBall,motion,calendar,obliquity})
 const anchors=createAnchors({T,world,frame,axis,moon,sunBall,lunar,station,orbit,path,corona,U,RE,RM,RS,visitor})
 const projectAnchor=createProjection({T,cam,panel,anchors,magnify})
 const validateNote=createValidator(anchors.keys,bindings.values)
-const guideAxis=createAxisGuide({T,axis,frame,rad})
+const guideAxis=createAxisGuide({T,axis,frame,rad,obliquity})
 const makeLeader=()=>createLeader({T,parent:frosted,quad:glassQuad,vertex:paneVertex,common:glassCommon})
 const regionNormal=new V()
 const pointerLine=makeLeader(),secondaryMark=makeLeader()
 let lastHud=0,hudDirty=false,side='left',hiddenTarget=false,previousNote,age=0
 function invalidate(){hudDirty=true}
-const director=createDirector({
- steps:beijingLesson(),invalidate,
- save:()=>({state:JSON.parse(JSON.stringify(state)),tab,mode}),
- restore:saved=>{transition(()=>applyPatch(saved.state));tab=saved.tab;mode=saved.mode},
- enter:patch=>{transition(()=>applyPatch(patch));tab=1;mode=1}
-})
-const ask=()=>director.interrupt({anchor:'earth.locations.beijing',content:{
- title:'什么是太阳高度角？',value:'北京正午约 {{beijing.noon}}°',
- description:'从地平线向上量到太阳的角度。太阳刚升起时约为 0°，在头顶正上方时是 90°。'
-}})
-const cards=createCards({ctx,glass,label,rect,tool,zone,icon,white,muted,cyan,ink,format:bindings.format,director,ask,motion,camera})
+const director=createDirector({invalidate})
+const cards=createCards({ctx,glass,label,tool,zone,white,muted,cyan,format:bindings.format,director,camera})
 window.orbitalAtlas=Object.freeze({
  listAnchors:()=>anchors.keys.slice(),
  annotate:data=>director.show(validateNote(data)),clear:director.close,
- play:director.start,next:director.next,previous:director.prev,pause:director.pause,
+ play:steps=>{
+  if(!Array.isArray(steps)||!steps.length)throw TypeError('请提供讲解步骤')
+  director.start(steps.map(validateNote))
+ },
+ next:director.next,previous:director.prev,pause:director.pause,
  interrupt:data=>director.interrupt(validateNote(data)),
  resume:()=>{if(director.question)director.resume();else if(!director.playing)director.toggle()},
  status:()=>({step:director.index+1,playing:director.playing&&!director.question,anchor:director.note?.anchor,hidden:hiddenTarget})
@@ -36,7 +31,7 @@ function updateTeaching(t,xr,dt){
  pointerLine.hide();secondaryMark.hide()
  const active=note&&!onMoon()&&camera.section===2&&ready
  const showAxis=!!active&&note.anchor.startsWith('earth.axis')&&camera.focus===0&&!remote()&&!camera.nearby&&!flight
- guideAxis(showAxis&&!layers.axis,motion.tilt,showAxis?calendar(motion.day).longitude:0,layers.axis)
+ guideAxis(showAxis&&!layers.axis,showAxis?calendar(motion.day).longitude:0,layers.axis)
  U.region.value.w=2
  if(!active){if(hudDirty)refresh();return}
  const eye=xr?r.xr.getCamera().position:cam.position

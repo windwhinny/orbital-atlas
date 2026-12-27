@@ -1,29 +1,25 @@
-// Optional timed playback. A scene change discards the tour without applying stale presets.
-export function createDirector({steps,save,restore,enter,invalidate}){
- let backup,index=-1,playing=false,elapsed=0,aside=null,original=null
+// Agent-provided annotations share one timeline and never mutate the simulation.
+export function createDirector({invalidate}){
+ let steps=[],index=-1,playing=false,elapsed=0,aside=null,original=null
  const current=()=>aside||steps[index]||original
  function discard(){
-  backup=original=aside=null
+  steps=[];original=aside=null
   index=-1;playing=false;elapsed=0
  }
  function close(){
-  const saved=backup
   discard()
-  if(saved)restore(saved)
   invalidate()
  }
  function go(i){
   if(i<0||i>=steps.length)return
-  if(!backup)backup=save()
   index=i;elapsed=0;aside=null
-  enter(steps[i].patch)
   invalidate()
  }
  return {
   get note(){return current()},get index(){return index},get total(){return steps.length},
   get playing(){return playing},get question(){return !!aside},
   show(note){discard();original=note;invalidate()},
-  start(){if(index<0)original=null;playing=true;go(0)},
+  start(notes){discard();steps=notes;playing=true;go(0)},
   next(){if(index===steps.length-1)close();else go(index+1)},
   prev(){if(index>0)go(index-1)},
   pause(){if(playing){playing=false;invalidate()}},

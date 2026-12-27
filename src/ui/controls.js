@@ -68,21 +68,22 @@ function sidebars(){
  }else{
   tool('closeup',x+9,y+164,140,34,camera.nearby?'退出近景':'飞近天宫',()=>setCamera({nearby:!camera.nearby}),camera.nearby,15)
  }
- const width=144,left=W-26-width,top=H/2-186
- glass(left,top,width,372,24)
+ const width=144,left=W-26-width,footer=43+35*earthLayerRows.length+2
+ const height=footer+47,top=(H-height)/2
+ glass(left,top,width,height,24)
  label('图层',left+19,top+23,17,white,'left',600)
  icon('reset',left+width-26,top+23,16,hover==='clear'?white:muted)
  zone('clear',left+width-49,top+3,43,38,()=>Object.assign(layers,baseLayers))
- layerNames.forEach((name,i)=>{
-  const id='layer'+i,on=layers[layerKeys[i]],y=top+43+i*35
+ earthLayerRows.forEach(([key,name,glyph],i)=>{
+  const id='layer'+(i+1),on=layers[key],y=top+43+i*35
   pill(id,left+9,y+2,width-18,31,on)
-  icon(['day','temp','sat','axis','field','wind','rays','cloud'][i],left+30,y+17.5,18,on?ink:muted)
+  icon(glyph,left+30,y+17.5,18,on?ink:muted)
   label(name,left+49,y+17.5,16,on?ink:white,'left',on?580:400)
-  zone(id,left+5,y,width-10,35,()=>flipLayer(i))
+  zone(id,left+5,y,width-10,35,()=>flipLayer(key))
  })
- divider(left+8,top+325,width-16)
- tool('heatKind',left+9,top+331,61,34,layers.heatKind===1?'气温':'光照',()=>{layers.heatKind=3-layers.heatKind},layers.heat,15)
- tool('markers',left+73,top+331,62,34,'标记',()=>layers.markers=!layers.markers,layers.markers,15)
+ divider(left+8,top+footer,width-16)
+ tool('heatKind',left+9,top+footer+6,61,34,layers.heatKind===1?'气温':'光照',()=>{layers.heatKind=3-layers.heatKind},layers.heat,15)
+ tool('markers',left+73,top+footer+6,62,34,'标记',()=>layers.markers=!layers.markers,layers.markers,15)
 }
 function motionBar(){
  const m=motion,{month,date,dec}=calendar(m.day),deg=dec/rad
@@ -90,7 +91,7 @@ function motionBar(){
  const lunarTags=m.lunarKind===4?phases:m.lunarKind===5?['食前','日偏食','日全食','日偏食','食后']:['食前','月偏食','月全食','月偏食','食后']
  const event=lunarTags[m.lunarKind===4?Math.round(m.phase)%8:m.stage]
  const info=[
-  ['自转','spinning','spinSpeed',m.turnLeft?'一天':rate[m.spinSpeed]],
+  ['自转','spinning','spinSpeed',rate[m.spinSpeed]],
   ['公转','orbiting','orbitSpeed',(month+1)+'月'+date+'日'],
   ['地月','auto','lunarSpeed',event],
   ['卫星','satelliteRunning','satelliteSpeed',rate[m.satelliteSpeed]]
@@ -99,15 +100,12 @@ function motionBar(){
  info.forEach(([name,key,speed,value],i)=>{
   const l=baseX+9+i*169,open=tab===i,id='motion'+i
   if(open||hover===id)rect(l+2,y+7,165,42,open?'#ffffff1f':'#ffffff12',21,'#ffffff25')
-  const run=m[key]||i===0&&m.turnLeft>0
+  const run=m[key]
   const fg=run?cyan:white
   rect(l+9,y+13,30,30,run?'#bcdafe2b':'#ffffff12',15,hover==='run'+i?'#ffffffcc':run?'#b8daff4a':'#ffffff36')
   if(run){for(const off of [19,26])rect(l+off,y+22,3,12,fg,1)}
   else {ctx.fillStyle=fg;ctx.beginPath();ctx.moveTo(l+20,y+22);ctx.lineTo(l+30,y+28);ctx.lineTo(l+20,y+34);ctx.fill()}
-  zone('run'+i,l,y+4,46,48,()=>{
-   if(i===0&&m.turnLeft&&!m.spinning){m.turnLeft=0;return}
-   m[key]=!m[key]
-  })
+  zone('run'+i,l,y+4,46,48,()=>m[key]=!m[key])
   label(name,l+48,y+28,16,white,'left',550)
   label(value,l+115,y+28,15,open?cyan:muted)
   ctx.beginPath();ctx.moveTo(l+148,y+(open?26:30));ctx.lineTo(l+152,y+(open?30:26));ctx.lineTo(l+156,y+(open?26:30));ctx.lineWidth=1.35;ctx.strokeStyle=muted;ctx.stroke()
@@ -138,9 +136,7 @@ function motionBar(){
   })
   for(const d of terms)rect(slide.x+802*d/365-2,start+50,4,12,'#9ecdf3',2)
   rect(slide.x+802*m.day/365-9,start+47,18,18,cyan,9)
-  seasons.forEach((n,i)=>tool('term'+i,x+16+i*120,start+89,113,38,n,()=>setDay(terms[i]),Math.floor(m.day)===terms[i]))
-  tool('oneDay',x+496,start+89,159,38,m.turnLeft?'停止演示':'固定日期转一天',showDay,!!m.turnLeft,16)
-  tool('tilt',x+662,start+89,176,38,m.tilt?'地轴倾角 23.44°':'地轴直立 0°',()=>m.tilt=!m.tilt,m.tilt)
+  seasons.forEach((n,i)=>tool('term'+i,x+16+i*207,start+89,201,38,n,()=>setDay(terms[i]),Math.floor(m.day)===terms[i]))
  }else if(tab===2){
   ;[4,5,6].forEach((v,i)=>tool('kind'+v,x+15+i*107,start+9,100,36,names[v],()=>{m.lunarKind=v;m.timer=0},m.lunarKind===v))
   label('每步',x+486,start+27,16,muted)

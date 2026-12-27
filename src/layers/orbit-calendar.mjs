@@ -144,7 +144,7 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
   for(let i=0;i<12;i++)if(slots[i].z<0&&Math.abs(x-slots[i].x)<26&&Math.abs(y-slots[i].y)<15)return i
   return -1
  }
- function update({path,frame,month,longitude,height,width,fov,depth,far,axisLabels,bottom,tilt,card,hover}){
+ function update({path,frame,month,longitude,height,width,fov,depth,far,axisLabels,bottom,card,hover}){
   const hot=hover.startsWith('monthTag')?Number(hover.slice(8)):-1
   const change=active!==month||lastHover!==hot
   if(change){
@@ -155,9 +155,9 @@ export function createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt}
   const box=card?.h||0
   if(!change&&root.visible&&cache.longitude===longitude&&cache.height===height&&cache.width===width&&
     cache.pose.equals(path.quaternion)&&cache.origin.equals(path.position)&&cache.bottom===bottom&&
-    cache.axis===axisLabels&&cache.tilt===tilt&&cache.fov===fov&&cache.box===box&&cache.left===card?.x)return
+    cache.axis===axisLabels&&cache.fov===fov&&cache.box===box&&cache.left===card?.x)return
   root.visible=true
-  Object.assign(cache,{longitude,height,width,bottom,axis:axisLabels,tilt,fov,box,left:card?.x})
+  Object.assign(cache,{longitude,height,width,bottom,axis:axisLabels,fov,box,left:card?.x})
   cache.pose.copy(path.quaternion);cache.origin.copy(path.position)
   // Physical tick lengths only make sense once an appreciable arc fits.
   const alpha=T.MathUtils.smoothstep(depth/AU,.36,1.25)

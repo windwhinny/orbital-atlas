@@ -6,7 +6,8 @@ r.xr.setReferenceSpaceType('local')
 scene.background=new T.Color(0x02050c)
 const frame=new T.Group(),axis=new T.Group(),world=new T.Group()
 scene.add(frame);frame.add(axis);axis.add(world)
-axis.rotation.z=-23.44*Math.PI/180
+const obliquity=23.44
+axis.rotation.z=-obliquity*Math.PI/180
 let ready=false
 function size(){
  if(r.xr.isPresenting)return
@@ -17,7 +18,7 @@ size();onresize=size
 const stars=[]
 for(let i=0;i<5800;i++)stars.push(...new T.Vector3().randomDirection().multiplyScalar(1.4e9).toArray())
 const starfield=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(stars,3)),new T.PointsMaterial({size:1600000,color:0xb2d5ff,opacity:.6,transparent:true}));scene.add(starfield)
-const U={toMoon:{value:new T.Vector3()},closeView:{value:0},horizonLight:{value:0},nightOn:{value:1},climateMonth:{value:0},sun:{value:new T.Vector3()},heat:{value:0},decl:{value:0},drift:{value:0},cloudsOn:{value:1}}
+const U={toMoon:{value:new T.Vector3()},closeView:{value:0},horizonLight:{value:0},climateMonth:{value:0},sun:{value:new T.Vector3()},heat:{value:0},decl:{value:0},drift:{value:0}}
 const RE=6371, RM=1737.4, RS=695700, AU=149597870.7, D=384400, R0=RE+400
 
 const magnify={value:1}

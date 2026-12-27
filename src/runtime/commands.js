@@ -1,5 +1,4 @@
-function flipLayer(i){
- const key=layerKeys[i]
+function flipLayer(key){
  layers[key]=!layers[key]
 }
 function choose(i){
