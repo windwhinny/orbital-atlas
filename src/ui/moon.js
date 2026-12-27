@@ -1,5 +1,5 @@
 function bodySelector(x){
- const name=onMoon()?'月球':'地球'
+ const name=camera.body==='sun'?'太阳':stops[camera.body].name
  const lit=hover==='level2'||bodyMenu
  if(lit)rect(x-9,73,78,34,'#b2d9ff20',17)
  label(name,x,90,18,cyan,'left',570)
@@ -11,11 +11,11 @@ function bodySelector(x){
 }
 function drawBodyMenu(){
  const x=156,y=114,w=140
- glass(x,y,w,96,19)
- for(const [i,id,name] of [[0,'earth','地球'],[1,'moon','月球']]){
+ glass(x,y,w,138,19)
+ for(const [i,id,name] of [[0,'earth','地球'],[1,'moon','月球'],[2,'sun','太阳']]){
   const key='select'+id,cy=y+27+i*42,on=camera.body===id,c=on?ink:white
   pill(key,x+7,cy-18,w-14,36,on)
-  icon(i?'moon':'globe',x+27,cy,18,c)
+  icon(['globe','moon','solar'][i],x+27,cy,18,c)
   label(name,x+47,cy,16,c,'left')
   if(on)label('✓',x+w-27,cy,15,ink)
   zone(key,x+6,cy-20,w-12,40,()=>selectBody(id))

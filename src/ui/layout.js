@@ -4,12 +4,8 @@ function refresh(){
  actions=[];slide=null;displayDay=Math.floor(motion.day)
  ctx.clearRect(0,0,W,H)
  breadcrumb()
- if(camera.section!==2){
-  const solar=camera.section===1
-  label(solar?'太阳系  ·  地球公转轨道':'银河系  ·  星空全景',W/2,55,20)
-  glass(W/2-210,H-96,420,72)
-  row([[solar?'返回银河系':'进入太阳系',()=>navigate(solar?0:1)],['返回地球',()=>navigate(2),true]],H-83,46,396)
- }else if(onMoon())moonPanels()
+ if(atLargeScale())outerPanels()
+ else if(onMoon())moonPanels()
  else{
   sidebars();motionBar();lessonBar()
   cards.draw(W,H,side,hiddenTarget,hover)
@@ -51,7 +47,7 @@ function target(x,y){
  }
  const button=actions.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
  if(button)return button
- if(orbitCalendar?.root.visible&&layers.markers&&!r.xr.isPresenting){
+ if(orbitCalendar?.root.visible&&markersOn()&&!r.xr.isPresenting){
   const month=monthTargets[orbitCalendar.pick(x-W/2,H/2-y)]
   if(month)return month
  }
@@ -62,7 +58,7 @@ function hit(x,y){
  if(!bodyMenu&&slide&&x>=slide.x-20&&x<=slide.x+slide.w+20&&y>=slide.y&&y<=slide.y+(slide.lunar?21:38)){director.pause();seek(x);return 'slide'}
  const a=target(x,y)
  if(a){
-  if(a===moonTarget||a===earthTarget)return 'body'
+  if(a.body)return 'body'
   if(!['prev','next','pause','dismiss','resume','noteCard'].includes(a.id))director.pause()
   a.fn();if(hudDirty||!a.id.startsWith('lesson'))refresh();return 'button'}
  return ''

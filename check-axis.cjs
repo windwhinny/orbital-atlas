@@ -1,0 +1,101 @@
+// Real pointer/scroll input plus fixed-frame sweeps of the shared zoom tree.
+const puppeteer=require('puppeteer-core')
+const {pathToFileURL}=require('url'),path=require('path')
+;(async()=>{
+ const b=await puppeteer.launch({executablePath:process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--allow-file-access-from-files','--enable-unsafe-swiftshader','--disable-background-networking']})
+ try{
+  const p=await b.newPage(),errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  await p.setViewport({width:1440,height:900})
+  const base=process.env.ATLAS_URL||pathToFileURL(path.join(__dirname,'assets/index.html')).href
+  await p.goto(base+'?body=moon')
+  await p.waitForFunction('ready && onMoon() && mU.terrain.value===1')
+  async function click(id){
+   const a=await p.evaluate(id=>actions.find(a=>a.id===id),id)
+   if(!a)throw Error('missing '+id)
+   await p.mouse.click(a.x+a.w*.5,a.y+a.h*.5)
+  }
+  const wait=s=>p.waitForFunction('!flight && zoomGoal===null && '+s,{timeout:18500})
+  await p.mouse.move(718,411)
+  await p.mouse.wheel({deltaY:870})
+  await wait("onMoon() && currentScale()==='pair' && path.visible && bodyNames.earthMark.visible && bodyNames.moonMark.visible")
+  await p.mouse.wheel({deltaY:-870})
+  await wait("onMoon() && currentScale()==='moon' && lunarSites.root.visible && Math.abs(camera.zoom-1)<.002")
+  await click('range-pair');await wait("onMoon() && path.visible")
+  const xy=await p.evaluate(()=>{
+   const v=frame.position.clone().project(cam)
+   return [(1+v.x)*W/2,(1-v.y)*H/2]
+  })
+  await p.mouse.click(...xy)
+  await wait("camera.body==='earth' && camera.zoom===1 && currentScale()==='earth'")
+  await click('range-year');await wait("orbitPose.center===1 && currentScale()==='year'")
+  const sun=await p.evaluate(()=>{
+   const v=sunBall.position.clone().project(cam)
+   return [(1+v.x)*W/2,(1-v.y)*H/2]
+  })
+  await p.mouse.click(...sun)
+  await wait("camera.body==='sun' && currentScale()==='system' && outerSpace.system.visible")
+  await click('range-galaxy')
+  await wait("currentScale()==='galaxy' && outerSpace.galacticDisk.visible")
+  await click('level2');await click('selectmoon')
+  await wait("onMoon() && currentScale()==='moon' && camera.zoom===1")
+  const result=await p.evaluate(()=>{
+   r.setAnimationLoop(null)
+   let n=0
+   function check(v,s){if(!v)throw Error(s);n++}
+   function settle(){
+    let i=0
+    do{advanceZoom(1/60);renderWorld(1/60)}while((flight||zoomGoal!==null||lunarZoomGoal!==null)&&i++<720)
+    check(i<720,'settle');refresh();r.render(scene,cam)
+    check(!r.getContext().getError(),'render')
+   }
+   const saved=JSON.stringify([layers,motion])
+   for(const leaf of ['moon','earth','sun']){
+    selectBody(leaf);settle()
+    const route=zoomTree.path(leaf)
+    check(route.join(' ')===(leaf==='sun'?'system galaxy':leaf+' pair year system galaxy'),'route')
+    for(const id of [...route,...route.slice().reverse()]){
+     flyToScale(id);settle()
+     check(currentScale()===id&&camera.body===leaf,'focus changed')
+     check(actions.filter(o=>o.id.startsWith('range-')).length===route.length,'route UI')
+     check(saved===JSON.stringify([layers,motion]),'settings lost')
+     if(id==='pair')check(path.visible&&bodyNames.earthMark.visible&&bodyNames.moonMark.visible,'pair')
+     if(id==='year')check(orbitPose.center===1&&orbitCalendar.root.visible,'pivot')
+     if(id==='system')check(outerSpace.system.visible&&outerSpace.objects.length===9&&!outerSpace.galacticDisk.visible,'solar')
+     if(id==='galaxy')check(!outerSpace.system.visible&&outerSpace.home.mark.visible,'galaxy')
+    }
+   }
+   zoomBy(6);settle();check(camera.zoom===systemZoom,'Sun went below its leaf')
+   selectBody('moon');settle()
+   lunarViewpoint(2);settle();camera.lens=4;renderWorld(0)
+   zoomBy(Math.exp(-1.04)/4);settle()
+   check(camera.focus===0&&currentScale()==='pair'&&path.visible,'horizon wheel remainder')
+   zoomBy(.02);advanceZoom(.04);const interrupted=camera.zoom
+   zoomBy(1.15);advanceZoom(.04);check(camera.zoom>interrupted,'reverse wheel');cancelZoom()
+   for(let phase=0;phase<8;phase++){
+    motion.phase=phase
+    camera.yaw=portraitYaw();camera.pitch=.06
+    let last=null
+    for(let i=0;i<=120;i++){
+     camera.zoom=Math.exp(-i/100);renderWorld(0)
+     if(last)check(last.angleTo(observer)<.2,'lunar rotation jumped '+[phase,i,last.angleTo(observer)])
+     last=observer.clone()
+     check(frame.position.length()>RE&&moon.position.length()>RM&&!veil.visible,'body intersection')
+     check(Math.abs(frame.position.distanceTo(moon.position)-D)<.001,'body scale changed')
+    }
+   }
+   camera.zoom=Math.exp(-.505)
+   let prior=null
+   for(let i=0;i<201;i++){
+    motion.phase=(i*.08)%8
+    renderWorld(0)
+    if(prior)check(prior.angleTo(observer)<.08,'phase seam during zoom')
+    prior=observer.clone()
+   }
+   return n
+  })
+  if(errors.length)throw Error(errors.join('; '))
+  console.log(result+' zoom-tree checks plus live wheel and body picking passed')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

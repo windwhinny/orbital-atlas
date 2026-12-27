@@ -28,7 +28,7 @@ function lunarCamera(){
   moonPose.setFromRotationMatrix(basisMatrix.makeBasis(earthDirection,lunarEye,westAxis.crossVectors(earthDirection,lunarEye)))
   moonPose.premultiply(scratchRotation.setFromAxisAngle(eY,yaw))
  }else{
-  depth=RM*3.84/zoom
+  depth=moonDistance(zoom)
   down=-.044
   moonPose.setFromEuler(moonEuler.set(pitch,yaw-pi/2,0,'XYZ'))
  }
@@ -61,17 +61,21 @@ let lunarZoomGoal=null
 function zoomMoon(factor){
  if(camera.focus===2&&camera.lens===1&&factor<1&&!lunarZoomGoal){
   lunarViewpoint(0)
+  queueZoom(factor)
   return
  }
- const horizon=camera.focus===2
- const at=horizon?camera.lens:camera.zoom
- lunarZoomGoal=T.MathUtils.clamp((lunarZoomGoal??at)*factor,horizon?1:.23,horizon?8:3.25)
+ if(lunarZoomGoal!==null&&(factor-1)*(lunarZoomGoal-camera.lens)<0)lunarZoomGoal=null
+ lunarZoomGoal=Math.min(8,(lunarZoomGoal??camera.lens)*factor)
 }
 function advanceMoonZoom(dt){
  if(lunarZoomGoal===null)return
- const key=camera.focus===2?'lens':'zoom'
- const current=camera[key],gap=Math.log(lunarZoomGoal/current)
- camera[key]*=Math.exp(gap*(-Math.expm1(-dt*12)))
- if(Math.abs(gap)<.0005){camera[key]=lunarZoomGoal;lunarZoomGoal=null}
- if(key==='lens'&&Math.round(10*current)!==Math.round(10*camera.lens))invalidate()
+ const target=Math.max(1,lunarZoomGoal)
+ const current=camera.lens,gap=Math.log(target/current)
+ camera.lens*=Math.exp(gap*(-Math.expm1(-dt*12)))
+ if(Math.abs(gap)<.0005){
+  const remainder=lunarZoomGoal
+  camera.lens=target;lunarZoomGoal=null
+  if(remainder<1){lunarViewpoint(0);queueZoom(remainder)}
+ }
+ if(Math.round(10*current)!==Math.round(10*camera.lens))invalidate()
 }

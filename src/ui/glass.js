@@ -1,7 +1,7 @@
 // The backdrop contains only world objects. It never samples the interface itself.
 // Share a small cyclopean capture between the two eyes and reproject each eye's rays.
 const frosted=group(scene),panes=[],glassQuad=new T.PlaneGeometry(1,1)
-const envScene=new T.Scene(),envCamera=new T.PerspectiveCamera(48,1,.025,2e9)
+const envScene=new T.Scene(),envCamera=new T.PerspectiveCamera(48,1,.025,3e11)
 envScene.background=scene.background
 const backdrop=new T.WebGLRenderTarget(288,180,{minFilter:T.LinearFilter,magFilter:T.LinearFilter})
 const proxies=[sky,starfield,globe,haze,moon,sunBall].map(source=>{

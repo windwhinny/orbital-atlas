@@ -16,13 +16,17 @@ const fieldGeo=new T.BufferGeometry()
 fieldGeo.setAttribute('position',new T.Float32BufferAttribute(fieldPoints,3))
 magnetic.add(new T.LineSegments(fieldGeo,new T.LineBasicMaterial({color:0x65ffe1,transparent:true,opacity:.54})))
 const windGPU=createWind({T,frame}),wind=windGPU.node
-let orbitCalendar,lunarSites,geography
+let orbitCalendar,lunarSites,geography,outerSpace,preparingSpace=false
+function prepareOuterSpace(){
+ if(!outerSpace)outerSpace=createOuterSpace({T,scene,AU})
+}
 function syncLayers(dt){
  const {focus,section}=camera
- const here=onMoon()
+ const here=onMoon(),s=zoomTravel()
  if(here&&!lunarSites)lunarSites=createLunarSites({T,scene,RM})
- if(lunarSites)lunarSites.update(here&&layers.moonMarkers&&!focus&&!flight,moon,W,H,cam.fov)
- const surface=!here&&frame.visible&&section===2&&!camera.view
+ if(lunarSites)lunarSites.update(here&&s<.25&&layers.moonMarkers&&!focus&&!flight,moon,W,H,cam.fov)
+ const outer=atLargeScale()
+ const surface=!outer&&!here&&frame.visible&&section===2&&!camera.view
  const showPlaces=surface&&layers.geography&&ready&&(!flight||flight.toEarth)
  if(showPlaces&&!geography)geography=createGeography({T,scene,RE})
  if(geography)geography.update(showPlaces,frame,axis,world,W,H,cam.fov,tab,cards.box,flight?.toEarth?T.MathUtils.smoothstep(flight.time/flight.duration,.75,.98):1)
@@ -34,17 +38,17 @@ function syncLayers(dt){
  directRing.visible=latBand.children[1].visible=latBand.children[2].visible=layers.heat
  polar.visible=latBand.children[4].visible=layers.axis&&focus===0
  const {depth,far,path}=orbitPose
- const orbital=depth>0&&frame.position.z<-RE
+ const orbital=depth>0&&s<stops.year.stop+.29&&frame.position.z<-RE
  if(orbital)syncOrbitPose(longitude)
- ecliptic.sync(layers.axis&&orbital,far,observer,frame,axis,longitude,layers.markers)
- if(orbital&&layers.markers&&(layers.axis||depth>15*D)){
+ ecliptic.sync(!here&&layers.axis&&orbital,far,observer,frame,axis,longitude,layers.markers)
+ if(orbital&&markersOn()&&(!here&&layers.axis||depth>15*D)){
   if(!orbitCalendar)orbitCalendar=createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt})
-  const bottom=section===1?113:tab===1||tab===2?248:tab===0||tab===3?166:95
+  const bottom=here?145:tab===1||tab===2?248:tab===0||tab===3?166:95
   orbitCalendar.update({path,frame,month,longitude,height:H,width:W,fov:cam.fov,depth,far,
-   axisLabels:layers.axis?ecliptic.tags:null,bottom:bottom-H/2,
-   card:section===2?cards.box:null,hover})
+   axisLabels:!here&&layers.axis?ecliptic.tags:null,bottom:bottom-H/2,
+   card:here?null:cards.box,hover})
  }else if(orbitCalendar)orbitCalendar.root.visible=false
- const rays=layers.rays&&!here&&(surface||orbital||section===2&&camera.view!==0)
+ const rays=layers.rays&&!here&&s<stops.year.stop+.29&&(surface||orbital||section===2&&camera.view!==0)
  magnetic.visible=surface&&layers.field;wind.visible=surface&&layers.wind
  orbit.visible=surface&&layers.satellites;locators.visible=orbit.visible&&layers.markers&&depth<60*RE
  if(orbit.visible&&depth<60*RE)updateSatellites()
@@ -53,9 +57,18 @@ function syncLayers(dt){
   wind.quaternion.copy(beam.node.quaternion)
   windGPU.tick(dt,layers.field)
  }
- if(section===0){
-  lunar.visible=frame.visible=northArrow.visible=ep.visible=false
-  sky.rotation.set(camera.pitch,camera.yaw,.48);starfield.quaternion.copy(sky.quaternion)
+ // Warm the distant LOD in idle time. Synchronous initialization is
+ // also available for direct jumps or browsers without idle callbacks.
+ if(!outerSpace&&!preparingSpace&&s>stops.year.enter&&window.requestIdleCallback){
+  preparingSpace=true;requestIdleCallback(prepareOuterSpace)
+ }
+ if(s>stops.year.stop&&!outerSpace)prepareOuterSpace()
+ if(outerSpace&&(s>stops.year.stop||outerSpace.system.visible||outerSpace.galacticDisk.visible)){
+  const fade=outerSpace.update({s,stops,frame,sun:sunBall,observer,longitude,day:motion.day,
+   yaw:camera.yaw,pitch:camera.pitch,W,H,fov:cam.fov,markers:markersOn()||camera.body==='sun'})
+  sky.material.color.setHex(0x838ca5).multiplyScalar(1-.97*fade)
+  starfield.material.opacity=.6-.54*fade
+  if(fade>=1)frame.visible=lunar.visible=false
  }
 }
 // Direction cues remain readable when an entire axis or incoming ray is outside a low orbit camera.

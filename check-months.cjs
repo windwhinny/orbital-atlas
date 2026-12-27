@@ -63,7 +63,7 @@ const {pathToFileURL}=require('url'),path=require('path')
      check(model.active===i,'last instant in month')
     }
    }
-   Object.assign(camera,{yaw:-2,pitch:-.12,zoom:minZoom})
+   Object.assign(camera,{yaw:-2,pitch:-.12,zoom:yearZoom})
    layers.axis=false;motion.orbiting=true
    motion.day=364.99;tickMotion(.02);draw()
    check(model.active===0,'December to January')
@@ -80,7 +80,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    check(!model.root.visible&&model.pick(0,0)===-1,'markers toggle')
    layers.markers=layers.axis=true;motion.orbiting=false
    const stable=JSON.stringify([layers,motion])
-   zoomBy(1/minZoom)
+   zoomBy(1/yearZoom)
    let prior=1,steps=0
    const lastPose=observer.clone()
    while(zoomGoal!==null&&steps++<300){
@@ -113,9 +113,10 @@ const {pathToFileURL}=require('url'),path=require('path')
    check(observer.angleTo(before)<.001,'year seam')
    camera.zoom=1;layers.axis=false;draw()
    check(!model.root.visible,'axis off near Earth')
-   navigate(1);flight=null;draw()
-   check(model.root.visible&&orbitPose.center===1,'solar breadcrumb')
-   navigate(2);flight=null;draw()
+   function settle(){for(let i=0;zoomGoal!==null&&i<540;i++){advanceZoom(1/60);renderWorld(0)}draw()}
+   navigate(1);settle()
+   check(!model.root.visible&&outerSpace.system.visible&&orbitPose.center===1,'solar breadcrumb')
+   navigate(2);settle()
    check(camera.zoom===1&&orbitPose.center===0,'return from solar breadcrumb')
    check(!r.getContext().getError(),'GL error')
    return count

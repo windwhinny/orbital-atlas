@@ -14,6 +14,7 @@ node check-months.cjs
 node check-celestial.cjs
 node check-zoom.cjs
 node check-moon.cjs
+node check-axis.cjs
 ```
 
 Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipalign、apksigner 的工具目录。运行 `bash build.sh` 生成 `.build/Earth.apk`。可以设置 ANDROID_TOOLS 和 ANDROID_JAR，默认使用 W 下的 android-14 和 android-34/android.jar。W 默认指向 .local。本机开发签名位于 W/dev.jks，缺失会自动生成新开发签名。覆盖安装需要原签名。请勿提交开发密钥或将它用于生产发布。
@@ -57,6 +58,14 @@ Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipali
 ## 地球地理名称
 
 layers/geography.mjs 按经纬度建立标签，姿态依次来自地心参考系、地轴和地表自转。所有名称共用一张文字纹理和一次绘制。根据观察方向判断地平线遮挡，留出面板和讲解卡片的位置，处理名称碰撞。相机、姿态和界面布局不变时复用上一帧结果。layers.geography 独立于天体标记 layers.markers。
+
+## 缩放轴与关注点
+
+camera/zoom-tree.mjs 由各节点的父节点生成关注点路径，缓存路径供交互和取景使用。camera.body 记录关注点，camera.focus 只表达局部机位。缩放位置取 camera.zoom 的负自然对数，当前节点由路径与进入阈值推导。右上角缩放轴、面包屑上级和手势共用相同的缩放目标。太阳以太阳系为路径起点。
+
+月球近景沿月心方向后退。camera/orbit.js 先将月球固连姿态转向共用轨道基底，再将观察中心从月球移到地球。混合期间对相位角解包，绕地播放越过半周时镜头保持连续。地月全景以上，地球和月球共用相机。check-axis.cjs 覆盖真实滚轮、天体点选、倍率余量、三条路径往返、相位和插值连续性。
+
+layers/outer-space.mjs 在接近地日范围后利用空闲时间初始化。太阳系采用天文单位换算到千米，银河系切换至局部坐标。两个尺度交叠淡入淡出。行星轨道与标注、银河系点云仅用于教学，参数来源见 README。
 
 ## 连续缩放与公转月份
 

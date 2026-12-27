@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id), T=THREE, scene=new T.Scene(), cam=new T.PerspectiveCamera(48,1,.025,2e9)
+const $=id=>document.getElementById(id), T=THREE, scene=new T.Scene(), cam=new T.PerspectiveCamera(48,1,.025,3e11)
 const r=new T.WebGLRenderer({logarithmicDepthBuffer:true,antialias:true,alpha:false})
 document.body.prepend(r.domElement)
 r.xr.enabled=true
@@ -35,6 +35,7 @@ const mesh=(parent,geo,color,x=0,y=0,z=0)=>{
 function group(parent){const g=new T.Group();parent.add(g);return g}
 const ball=new T.SphereGeometry(1,64,40)
 const sky=mesh(scene,ball,0x838ca5);sky.scale.setScalar(1.6e9);sky.material.side=T.BackSide;sky.rotation.z=.55
+starfield.scale.setScalar(100);sky.scale.multiplyScalar(100);starfield.material.size*=100
 function ring(parent,radius,color,opacity=.5){
  const p=Array.from({length:128},(_,i)=>new V(radius*Math.cos(i*pi/64),0,radius*Math.sin(i*pi/64)))
  const o=new T.LineLoop(new T.BufferGeometry().setFromPoints(p),new T.LineBasicMaterial({color,transparent:true,opacity}))

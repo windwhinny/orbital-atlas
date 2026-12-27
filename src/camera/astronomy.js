@@ -68,12 +68,12 @@ function positionBodies(looking){
  mU.map.value=U.moon?.value??null
  moon.quaternion.copy(observer).multiply(moonFrame)
  const here=onMoon()
- const detailed=here||lens>=10||moon.position.lengthSq()<(20*RM)**2
+ const detailed=here&&orbitPose.depth<.3*D||lens>=10||moon.position.lengthSq()<(20*RM)**2
  moon.geometry=detailed?moon.userData.high:ball
  mU.terrain.value=+(detailed&&!!mU.relief.value)
  // The lunar orbit is visible at its physical scale on the same dolly.
  const pair=moonOrbitOpacity(orbitPose.depth)
- path.visible=looking&&view===1||pair>0&&layers.markers
+ path.visible=looking&&view===1||pair>0&&markersOn()
  path.material.opacity=looking?.5:.75*pair
  if(path.visible){
   path.position.copy(frame.position);path.scale.setScalar(bodies.moon.length())
@@ -91,16 +91,17 @@ function positionBodies(looking){
  starfield.quaternion.copy(sky.quaternion)
  // Only the optical halo is a billboard. The photosphere is a depth-tested sphere.
  const clear=diskVisible(sunBall.position,RS)&&(!here||otherBodyVisible(sunBall.position,RS,moon.position,RM))
- const names=!here&&!flight?.toEarth&&ready&&layers.markers&&camera.section===2&&!looking&&orbitPose.far<.5
+ const tinyMoon=here&&isOrbitCamera()&&orbitPose.depth>.26*D
+ const names=!atLargeScale()&&(!here||tinyMoon)&&!flight?.toEarth&&ready&&markersOn()&&camera.section===2&&!looking&&orbitPose.far<.5
  const overlap=names&&moon.position.angleTo(sunBall.position)<.068
  bodyNames.update(bodyNames.sunTag,sunBall.position,names&&clear&&!overlap)
  const moonClear=orbitPose.depth<5*D||moon.position.angleTo(frame.position)>.057
  const trackMoon=names&&moonClear&&diskVisible(moon.position,RM)
- const locateMoon=pair>0
+ const locateMoon=tinyMoon||pair>0
  bodyNames.update(bodyNames.moonTag,moon.position,trackMoon&&!locateMoon)
  bodyNames.update(bodyNames.moonMark,moon.position,trackMoon&&locateMoon)
- bodyNames.update(bodyNames.earthMark,frame.position,names&&!layers.axis&&orbitPose.depth>55*RE&&orbitPose.depth<=15*D)
- if(here){
+ bodyNames.update(bodyNames.earthMark,frame.position,names&&(here||!layers.axis)&&orbitPose.depth>(here?1.15*D:55*RE)&&orbitPose.depth<=15*D)
+ if(here&&orbitPose.depth<1.15*D){
   const pixel=-frame.position.z*Math.tan(cam.fov*rad*.5)*2/H
   const show=layers.moonMarkers&&frame.position.z<0&&otherBodyVisible(frame.position,RE,moon.position,RM)
   bodyNames.update(bodyNames.earthTag,frame.position,show)

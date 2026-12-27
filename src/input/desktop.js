@@ -12,7 +12,7 @@ function glide(dt){
  vx*=decay;vy*=decay
  if(Math.abs(vx)+Math.abs(vy)<.015)stopInertia()
 }
-if(preview.get('body')==='moon')selectBody('moon')
+if(['sun','moon'].includes(preview.get('body')))selectBody(preview.get('body'))
 const gap=()=>{let [a,b]=pts.values();return Math.hypot(a.x-b.x,a.y-b.y)}
 board.onpointerdown=e=>{
  if(e.button!==0)return

@@ -1,7 +1,8 @@
 function renderWorld(dt){
  const {focus,view,nearby,lens,section}=camera
- const here=onMoon(),looking=!here&&section===2&&focus===2
- if(!here&&lunarFov&&!flight?.toEarth){setFov(48);lunarFov=false}
+ if(camera.body!=='sun'||zoomTravel()>=stops.pair.stop)leavingMoon=false
+ const here=onMoon()||leavingMoon,looking=!here&&section===2&&focus===2
+ if((!here||isOrbitCamera()&&zoomTravel()>.24)&&lunarFov&&!flight?.toEarth){setFov(48);lunarFov=false}
  U.mag.value=magnify.value=1;targets.forEach(x=>x.visible=false)
  visitor.visible=nearby&&section===2
  if(visitor.visible)visitor.scale.setScalar(1)
@@ -14,7 +15,9 @@ function renderWorld(dt){
  earthBasis();lunarBasis()
  space()
  orbitPose.reset()
- if(here)lunarCamera()
+ if(!here||zoomTravel()<=.24||!isOrbitCamera())lunarTwist=null
+ if(here&&(!isOrbitCamera()||zoomTravel()<=.24||flight?.lunar))lunarCamera()
+ else if(here)placeOrbitCamera(true)
  else if(isOrbitCamera())placeOrbitCamera()
  else if(looking)astronomy()
  else orbitObserver()

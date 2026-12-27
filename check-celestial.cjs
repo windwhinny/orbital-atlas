@@ -105,7 +105,7 @@ const {pathToFileURL}=require('url'),path=require('path')
      if(!view&&kind===5)check(sunBall.position.angleTo(moon.position)<1e-7,'total eclipse misaligned')
     }
    }
-   Object.assign(camera,{focus:0,view:0,lens:1,zoom:minZoom});draw();invariant()
+   Object.assign(camera,{focus:0,view:0,lens:1,zoom:yearZoom});draw();invariant()
    const mix=beam.halo.material.uniforms.wide
    check(beam.halo.visible&&beam.link.visible&&!beam.node.visible&&mix.value===1,'wide solar radiation')
    const link=beam.link.geometry.attributes.position
@@ -136,7 +136,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    layers.axis=true
    for(const year of [false,true])for(const day of [0,78,171,265,355]){
     motion.day=day
-    Object.assign(camera,{zoom:year?minZoom:1,yaw:day*.011,pitch:.1})
+    Object.assign(camera,{zoom:year?yearZoom:1,yaw:day*.011,pitch:.1})
     draw()
     const {root,plane,vertical,foot,corner,base,axisArc,track,crossing,labelAnchor,alongNormal,alongTangent}=ecliptic
     check(root.visible&&axisArc.visible&&track.visible!==year,'axis geometry visibility')
@@ -173,7 +173,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    // A screen-facing square would pass the 3D orthogonality test alone.
    // Project the actual corners from two fixed camera poses, with the date held still.
    function projectedAngle(year,yaw,pitch){
-    Object.assign(camera,{zoom:year?minZoom:1,yaw,pitch})
+    Object.assign(camera,{zoom:year?yearZoom:1,yaw,pitch})
     motion.day=171
     draw()
     const {corner,labelAnchor,angle}=ecliptic
@@ -200,7 +200,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    check(saved===JSON.stringify([motion,camera]),'layers mutated simulation')
    const before=observer.clone()
    rotateCamera(.38,-.31);zoomBy(1.12);advanceZoom(1/60);draw()
-   check(before.angleTo(observer)>.1&&camera.zoom>minZoom,'orbit camera controls')
+   check(before.angleTo(observer)>.1&&camera.zoom>yearZoom,'orbit camera controls')
    check(motion.day===355,'year camera changed date')
    return {count,angles}
   })

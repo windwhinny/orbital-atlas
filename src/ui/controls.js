@@ -26,6 +26,7 @@ function breadcrumb(){
   cursor+=w+20
   if(i<section){label('›',cursor,90,22,'#ffffff89');cursor+=20}
  })
+ zoomRail()
  if(!r.xr.isPresenting){
   rect(W-146,25,116,40,hover==='vr'?'#e0efff':'#d7e8f9',20,'#ffffff9c')
   icon('vr',W-122,45,20,ink);label('进入 VR',W-77,45,16,ink,'center',650)
@@ -52,7 +53,6 @@ function sidebars(){
  const h=camera.focus===2?238:204,x=26,y=(H-h)/2,w=158
  glass(x,y,w,h,23)
  label('视角',x+20,y+23,17,white,'left',600)
- if(scaleLabel&&isOrbitCamera())label(scaleLabel,x+w-18,y+23,14,cyan,'right')
  cams.forEach((name,i)=>{
   const id='camera'+i,top=y+40+i*39,active=i===camera.focus&&!camera.view&&!camera.nearby
   pill(id,x+9,top+2,w-18,35,active)
@@ -63,7 +63,7 @@ function sidebars(){
  divider(x+8,y+160,w-16)
  if(camera.focus===2){
   tool('pair',x+8,y+165,70,32,'地月',()=>setCamera({view:camera.view===1?0:1}),camera.view===1,15)
-  tool('system',x+80,y+165,70,32,'日地',()=>setCamera({view:camera.view===2?0:2}),camera.view===2,15)
+  tool('system',x+80,y+165,70,32,'地日',()=>setCamera({view:camera.view===2?0:2}),camera.view===2,15)
   tool('lens',x+8,y+197,142,34,'望远镜   '+Number(camera.lens.toFixed(1))+'×',()=>setCamera({view:0,lens:camera.lens<10?10:camera.lens<50?50:1}),!camera.view&&camera.lens!==1,15)
  }else{
   tool('closeup',x+9,y+164,140,34,camera.nearby?'退出近景':'飞近天宫',()=>setCamera({nearby:!camera.nearby}),camera.nearby,15)
@@ -180,4 +180,29 @@ function legend(){
  ;['#203766','#267fc2','#72d5eb','#a0e1f9','#67cfa8','#ffc34c','#e2472a'].forEach((c,i)=>g.addColorStop(i/6,c))
  rect(x+12,y+10,120,6,g,3)
  label('−30°',x+11,y+30,14,white,'left');label('0°',x+72,y+30,14);label('30°C',x+132,y+30,14,white,'right')
+}
+
+// The breadcrumb selects a body. This rail selects a range on that body's path.
+function zoomRail(){
+ const path=zoomTree.path(camera.body),active=currentScale()
+ const width=path.length===2?136:262
+ let x=W-(r.xr.isPresenting?28:158)-width
+ glass(x,24,width,42,21)
+ x+=6
+ for(const id of path){
+  const name=stops[id].name,span=name.length===3?(path.length===2?62:59):44
+  const key='range-'+id,on=id===active
+  pill(key,x,29,span,32,on)
+  label(name,x+span/2,45,14,on?ink:muted,'center',on?600:450)
+  zone(key,x,23,span,44,()=>flyToScale(id))
+  x+=span
+ }
+}
+function outerPanels(){
+ const galaxy=currentScale()==='galaxy'
+ const title=galaxy?'银河系':'太阳系'
+ const text=galaxy?'旋臂结构示意  ·  太阳系距银心约 2.6 万光年':'八大行星轨道  ·  亮点为位置标记'
+ label(title,W/2,45,21,white,'center',600)
+ glass(W/2-221,H-80,442,54,27)
+ label(text,W/2,H-53,16,white)
 }

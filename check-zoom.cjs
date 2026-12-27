@@ -34,7 +34,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    if(!ok)throw Error('Moon framing or settings after camera '+focus)
    // Just past the trigger. End the gesture here, before the solar distance.
    await page.mouse.wheel({deltaY:1000})
-   await page.waitForFunction('orbitPose.center===1&&zoomGoal===null&&scaleLabel==="日地"')
+   await page.waitForFunction('orbitPose.center===1&&zoomGoal===null&&scaleLabel==="地日"')
   }
   const result=await page.evaluate(()=>{
    r.setAnimationLoop(null)
@@ -58,7 +58,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    zoomBy(1.23);settle()
    check(orbitPose.center===0,'return to Earth focus')
    for(const preset of [{focus:1},{nearby:true},{focus:2},{focus:2,lens:10},{focus:2,view:1},{focus:2,view:2}]){
-    Object.assign(camera,earthView,{zoom:minZoom},preset)
+    Object.assign(camera,earthView,{zoom:yearZoom},preset)
     flight=null;renderWorld(0)
     if(preset.lens){
      zoomBy(.2);settle()

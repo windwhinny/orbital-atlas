@@ -29,7 +29,7 @@ function updateTeaching(t,xr,dt){
  }
  age+=dt
  pointerLine.hide();secondaryMark.hide()
- const active=note&&!onMoon()&&camera.section===2&&ready
+ const active=note&&!atLargeScale()&&!onMoon()&&camera.section===2&&ready
  const showAxis=!!active&&note.anchor.startsWith('earth.axis')&&camera.focus===0&&!remote()&&!camera.nearby&&!flight
  guideAxis(showAxis&&!layers.axis,showAxis?calendar(motion.day).longitude:0,layers.axis)
  U.region.value.w=2

@@ -39,10 +39,13 @@ const orbitPose={
 }
 let heading=0,priorLongitude=0,priorBlend=0
 const oblique=new T.Quaternion(),orbitPole=new V(),obliqueEuler=new T.Euler()
-function placeOrbitCamera(){
+const moonShift=new V()
+let lunarTwist=null
+function placeOrbitCamera(fromMoon=false){
  const {longitude}=calendar(motion.day)
  const {zoom,yaw,pitch}=camera
- const depth=orbitPose.depth=zoomDistance(zoom)
+ if(!fromMoon||-Math.log(zoom)>=.76)lunarTwist=null
+ const depth=orbitPose.depth=fromMoon?moonDistance(zoom):zoomDistance(zoom)
  const k=T.MathUtils.smootherstep(Math.log(depth/RE),Math.log(16),Math.log(.14*AU/RE))
  const center=orbitPose.center=T.MathUtils.smootherstep(depth,solarStart,solarEnd)
  orbitPose.far=T.MathUtils.smootherstep(depth/AU,.19,1.12)
@@ -69,13 +72,37 @@ function placeOrbitCamera(){
  frame.position.set(0,depth*.075,-depth)
  orbitPole.set(1,0,0).applyQuaternion(observer)
  frame.position.addScaledVector(orbitPole,-AU*center)
+ if(fromMoon&&-Math.log(zoom)<stops.pair.stop){
+  // Turn while the observer is still close to the Moon, then shift
+  // the pivot when both bodies fit. Keep their separation unchanged.
+  const tilt=T.MathUtils.smootherstep(-Math.log(zoom),.24,.76)
+  const pivot=T.MathUtils.smootherstep(depth/D,1.18,3.65)
+  if(tilt<1){
+   // Factor out the shared yaw before blending. Interpolating complete
+   // quaternions would reverse the short arc at half a lunar revolution.
+   const local=moonShift.copy(bodies.moon).applyQuaternion(scratchRotation.copy(bodies.orbitTilt).invert())
+   const twist=Math.atan2(local.y,local.x)+pi/2+heading
+   const previous=lunarTwist??0
+   lunarTwist=previous+Math.atan2(Math.sin(twist-previous),Math.cos(twist-previous))
+   const roll=Math.atan2(normalEcl.z,normalEcl.y)
+   const inc=2*Math.atan2(bodies.orbitTilt.y,bodies.orbitTilt.w)
+   observer.setFromEuler(obliqueEuler.set(pitch+(.39+.49*k)*tilt,yaw+heading+pi-(1-tilt)*lunarTwist,0,'XYZ'))
+   observer.multiply(oblique.setFromAxisAngle(eX,-roll*(1-k)*tilt))
+    .multiply(oblique.setFromAxisAngle(eZ,inc*(1-tilt)))
+    .multiply(oblique.setFromAxisAngle(eX,-pi/2))
+  }
+  axis.rotation.z*=tilt
+  frame.quaternion.copy(observer).multiply(oblique.copy(orbitBasis).invert()).multiply(oblique.copy(axis.quaternion).invert())
+  frame.position.set(0,T.MathUtils.lerp(Math.sin(.044),.075,pivot),-T.MathUtils.lerp(Math.cos(.044),1,pivot)).multiplyScalar(depth)
+  frame.position.addScaledVector(moonShift.copy(bodies.moon).applyQuaternion(observer),pivot-1)
+ }
 }
 function syncOrbitPose(longitude){
  const {path,depth}=orbitPose
  path.position.copy(sunBall.position)
  path.quaternion.copy(observer).multiply(oblique.setFromAxisAngle(eX,pi/2))
   .multiply(oblique.setFromAxisAngle(eY,-longitude-pi/2))
- if(layers.axis&&depth>10*RE){
+ if(!onMoon()&&layers.axis&&depth>10*RE){
   northArrow.visible=true;northArrow.position.copy(frame.position)
   northArrow.setDirection(orbitPole.set(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion))
   const length=-frame.position.z*.112
