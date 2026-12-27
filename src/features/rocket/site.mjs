@@ -146,32 +146,3 @@ export function buildSky(T,parent){
  sky.frustumCulled=false;sky.renderOrder=1
  return {sky,uniforms}
 }
-
-// Depth-writing sea at the impact site clips the capsule at the waterline.
-export function buildSea(T,parent){
- const geo=new T.PlaneGeometry(3,3)
- geo.rotateX(-Math.PI/2)
- const mat=new T.ShaderMaterial({uniforms:{age:{value:0}},vertexShader:`
-  #include <common>
-  #include <logdepthbuf_pars_vertex>
-  varying vec2 local;
-  void main(){
-   local=position.xz*1000.;
-   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-   #include <logdepthbuf_vertex>
-  }`,fragmentShader:`
-  #include <logdepthbuf_pars_fragment>
-  uniform float age;
-  varying vec2 local;
-  void main(){
-   #include <logdepthbuf_fragment>
-   vec2 p=local;
-   float waves=sin(p.y*1.5+cos(p.x*.85)+sin(p.y*.52)+age)*.4+.6*sin(p.y*.45+sin(p.x*.46)+age*.8);
-   float r=length(p)+waves*1.2;
-   float foam=smoothstep(-.2,.2,age)*(1.-smoothstep(1.,3.,abs(r-6.*age)))+.3*smoothstep(.78,1.,waves);
-   vec3 sea=mix(vec3(.04,.28,.4),vec3(.24,.56,.67),.5+.5*waves);
-   sea=mix(sea,vec3(.85,.93,.98),foam);
-   gl_FragColor=vec4(mix(sea,vec3(.68,.8,.87),smoothstep(70.,330.,r)),1.);
-  }`})
- return attach(T,parent,geo,mat)
-}

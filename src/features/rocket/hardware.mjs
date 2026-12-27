@@ -148,7 +148,7 @@ function stage(T,root,y,h,r,first,shared){
  lamp.scale.set(r*1.16,1.55,r*1.16);lamp.position.y=1.1
  function update(p,mode){
   const fuel=first?p.fuel1:p.fuel2,on=p.engine===(first?1:2)
-  const cutoff=first?144:p.orbit?510:220
+  const cutoff=first?144:510
   mat.uniforms.tail.value=on?.96:p.t>cutoff?.68*(1-ramp(p.t,cutoff,cutoff+32)):.08*fuel
   mat.uniforms.hot.value=p.heat*(first?.25:.55)
   tanks.visible=mode===2
@@ -208,13 +208,10 @@ export function buildRocket(T,parent){
    o.visible=eject<25;o.position.set(sign*spread,54-spread*.4,0)
    o.rotation.z=-sign*p.open*.69
   })
-  upper.group.position.y=37-48*p.detached
-  upper.group.rotation.z=.23*p.detached
-  sat.root.visible=p.orbit
   sat.root.position.y=58+p.release*16+Math.min(60,Math.max(0,eject-20))*1.2
   sat.root.rotation.z=1.2*p.release
   sat.wings.forEach(o=>{o.visible=p.wings>.01;o.scale.x=Math.max(.01,p.wings)})
-  upper.group.visible=eject<70&&p.detached<1
+  upper.group.visible=eject<70
   shock.visible=mode===1&&p.h<95&&p.heat>.01
   shock.material.opacity=.32*p.heat*(1-ramp(p.h,55,95))
  }

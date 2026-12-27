@@ -1,5 +1,5 @@
 import {launchPanels} from './launch.js'
-import {duration,clamp01} from '../motion/launch.mjs'
+import {launchDuration,clamp01} from '../motion/launch.mjs'
 import {craftMotion,parentMotion} from './orbit.js'
 import {stops} from '../camera/ranges.js'
 import {setDay,setLunarPhase} from '../runtime/motion.js'
@@ -54,7 +54,7 @@ function seek(x){
  if(!slide)return
  if(slide.launch){
   const m=motion.launch
-  m.elapsed=clamp01((x-slide.x)/slide.w)*duration(m.orbit)
+  m.elapsed=clamp01((x-slide.x)/slide.w)*launchDuration
   invalidate();return
  }
  if(slide.lunar){setLunarPhase((x-slide.x)/slide.w*8);return}

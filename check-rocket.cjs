@@ -29,9 +29,17 @@ const {pathToFileURL}=require('url'),path=require('path')
   const [x,y,w]=slidePoint
   await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+w*.5,y,{steps:6});await p.mouse.up()
   await p.waitForFunction('Math.abs(motion.launch.elapsed-41)<.2')
-  await click('launchRoute0');await click('launchJump34')
-  await wait("!motion.launch.orbit&&motion.launch.elapsed===34&&layers.launchMode===2&&camera.launchView===1")
-  await click('launchRoute1');await click('launchReset')
+  const controls=await p.evaluate(()=>actions.map(a=>a.id))
+  if(controls.some(id=>id.startsWith('launchRoute'))||await p.evaluate(()=> 'orbit' in motion.launch))throw Error('obsolete route selector')
+  if(controls.filter(id=>id.startsWith('launchJump')).join()!=='launchJump0,launchJump19,launchJump37,launchJump43,launchJump53,launchJump82')throw Error('wrong mission timeline')
+  await click('launchJump43')
+  await wait("motion.launch.elapsed===43&&!motion.launch.playing&&layers.launchMode===2&&camera.launchView===1")
+  await click('launchJump82')
+  await wait("motion.launch.elapsed===82&&launchCamera.sample.phase==='卫星在轨'")
+  await click('launchPlay')
+  await wait("motion.launch.playing&&motion.launch.elapsed<5")
+  await click('launchReset')
+  await wait("motion.launch.elapsed===0&&!motion.launch.playing")
   await click('launchCam0')
   await p.mouse.move(740,400);await p.mouse.wheel({deltaY:3200})
   await wait("currentScale()==='earth'&&!pad.root.visible&&!rocket.root.visible")
@@ -96,29 +104,32 @@ const {pathToFileURL}=require('url'),path=require('path')
    m.elapsed=54;draw();test(rocket.sat.wings.every(w=>w.visible)&&launchCamera.sample.h===400,'wings')
    const saved=JSON.stringify([motion,layers])
    camera.launchView=2;frames.orbit=draw()
-   test(saved===JSON.stringify([motion,layers])&&!rocket.root.visible&&paths[1].root.visible,'overview')
-   layers.launchPath=false;draw();test(!paths[1].root.visible,'path toggle')
+   test(saved===JSON.stringify([motion,layers])&&!rocket.root.visible&&launchPath.root.visible,'overview')
+   layers.launchPath=false;draw();test(!launchPath.root.visible,'path toggle')
    layers.launchPath=true
-   for(const orbit of [false,true]){
+   for(const rate of [.25,1,2,5]){
     let last=-1,a=1,b=1
-    for(let i=0;i<=duration(orbit)*10;i++){
-     const p=launchPose(i/10,orbit)
+    const task={playing:true,elapsed:0,rate}
+    for(let i=0;i<=Math.ceil(launchDuration*10/rate);i++){
+     const p=launchPose(task.elapsed)
      test(p.h>=0&&p.t>=last&&Number.isFinite(p.v)&&p.v>=0,'motion')
      test(p.fuel1<=a&&p.fuel2<=b&&p.fuel1>=0&&p.fuel2>=0,'monotone fuel')
      last=p.t;a=p.fuel1;b=p.fuel2
+     advanceLaunch(task,.1,false)
     }
+    test(!task.playing&&task.elapsed===82&&launchPose(task.elapsed).phase==='卫星在轨','mission endpoint '+rate)
    }
-   const start=launchPose(54,true),end=launchPose(82,true)
+   const start=launchPose(54),end=launchPose(82)
    test(Math.abs(end.angle-start.angle-2*Math.PI)<1e-7&&Math.abs(end.v-7.67)<.01,'circular orbit')
-   Object.assign(m,{orbit:false,elapsed:55})
-   camera.launchView=0;frames.splash=draw()
-   test(seaSurface.visible&&!rocket.root.visible&&!pad.root.visible&&launchCamera.sample.h===0,'impact')
+   m.elapsed=launchDuration
+   camera.launchView=0;frames.complete=draw()
+   test(rocket.sat.wings.every(w=>w.visible)&&rocket.root.visible&&!pad.root.visible&&launchCamera.sample.h===400,'orbital finish')
    m.elapsed=0;draw();test(rocket.lower.group.visible&&rocket.lower.group.position.y===0&&pad.root.visible,'rewind')
    // Exercise the actual focus, overview and fixed-pad paths. Measure relative
    // apparent size rather than zoom, which is constant between local presets.
    const arrivals={}
-   function approach(name,from,to,elapsed,orbit,close,hz){
-    Object.assign(m,{elapsed,orbit})
+   function approach(name,from,to,elapsed,close,hz){
+    m.elapsed=elapsed
     Object.assign(camera,{pitch:-.12,yaw:-2,launchView:from<0?to:from})
     if(from<0){
      Object.assign(camera,{body:'earth',zoom:1});renderWorld(5);selectBody('rocket')
@@ -159,14 +170,14 @@ const {pathToFileURL}=require('url'),path=require('path')
     test(before===JSON.stringify([layers,motion]),name+' changed layer or motion')
     if(name==='earth')test(pixels>200,'sky obscures pad '+pixels)
    }
-   approach('earth',-1,0,0,true,.142,60)
-   approach('fixed',-1,3,0,true,.159,24)
-   approach('follow',2,0,0,true,.142,30)
-   approach('stage',2,1,32,true,.082,24)
-   approach('payload',2,1,60,true,.02952,60)
-   approach('arc',2,1,34,false,.082,30)
-   approach('padToStage',3,1,32,true,.082,60)
-   Object.assign(m,{orbit:false,elapsed:0})
+   approach('earth',-1,0,0,.142,60)
+   approach('fixed',-1,3,0,.159,24)
+   approach('follow',2,0,0,.142,30)
+   approach('stage',2,1,32,.082,24)
+   approach('payload',2,1,60,.02952,60)
+   approach('deployed',2,1,54,.02952,30)
+   approach('padToStage',3,1,32,.082,60)
+   m.elapsed=0
    camera.launchView=0;cancelZoom();renderWorld(5)
    for(const view of [0,1,2,3]){
     camera.launchView=view

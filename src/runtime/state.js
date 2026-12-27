@@ -10,7 +10,7 @@ const layers={...baseLayers,moonMarkers:true,launchMode:0,launchPath:true}
 const preview=new URLSearchParams(location.search)
 if(preview.get('axis')==='1')layers.axis=true
 const motion={
- launch:{playing:false,elapsed:0,rate:1,orbit:true},
+ launch:{playing:false,elapsed:0,rate:1},
  spinning:true,spinSpeed:1,angle:-1.55,orbiting:false,orbitSpeed:1,day:0,
  lunarKind:4,phasePlayback:'step',phase:1,stage:1,auto:false,timer:0,lunarSpeed:1,
  satelliteRunning:true,satelliteSpeed:1,orbitTime:0,satellites:satelliteClocks()

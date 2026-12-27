@@ -1,5 +1,5 @@
 import {camera,layers,motion} from '../runtime/state.js'
-import {launchPose,duration} from '../motion/launch.mjs'
+import {launchPose,launchDuration} from '../motion/launch.mjs'
 import {flyToScale} from '../camera/zoom.js'
 import {H,W} from './layout.js'
 import {glass} from './glass.js'
@@ -64,15 +64,15 @@ function layerKey(p){
  }
 }
 export function launchPanels(){
- const m=motion.launch,end=duration(m.orbit),p=launchPose(m.elapsed,m.orbit)
+ const m=motion.launch,end=launchDuration,p=launchPose(m.elapsed)
  list(true,'视角',views,camera.launchView,i=>{
   camera.launchView=i;camera.yaw=-2;camera.pitch=-.12;flyToScale('rocket')
  })
  list(false,'图层',modes,layers.launchMode,i=>layers.launchMode=i)
  telemetry(p);layerKey(p)
- const x=W/2-377,y=H-140
- parentMotion(377)
- glass(x,y,754,117,23)
+ const x=W/2-353,y=H-140
+ parentMotion(353)
+ glass(x,y,706,117,23)
  const done=m.elapsed>=end
  tool('launchPlay',x+13,y+9,100,40,m.playing?'暂停':done?'重新发射':m.elapsed?'继续':'点火发射',()=>{
   if(done)m.elapsed=0
@@ -80,15 +80,13 @@ export function launchPanels(){
  },true)
  icon('reset',x+137,y+29,18,cyan)
  zone('launchReset',x+117,y+8,40,42,()=>{m.playing=false;m.elapsed=0})
- for(let i=0;i<2;i++)tool('launchRoute'+i,x+175+i*110,y+10,108,38,i?'入轨释放':'亚轨道落海',()=>{
-  if(m.orbit!==!!i)Object.assign(m,{orbit:!!i,elapsed:0,playing:false})
- },m.orbit===!!i,15)
- ;[.25,1,2,5].forEach((v,i)=>tool('launchRate'+i,x+487+i*63,y+11,61,36,v+'×',()=>m.rate=v,m.rate===v,15))
- const start=x+34,span=686,u=m.elapsed/end
+ label('入轨释放',x+211,y+29,16,white,'center',600)
+ label('演示速度',x+422,y+29,14,muted,'right')
+ ;[.25,1,2,5].forEach((v,i)=>tool('launchRate'+i,x+439+i*63,y+11,61,36,v+'×',()=>m.rate=v,m.rate===v,15))
+ const start=x+34,span=638,u=m.elapsed/end
  rect(start,y+68,span,4,'#d8e6fa50',2)
  if(u)rect(start,y+68,span*u,4,cyan,2)
- const stops=m.orbit?[[0,'点火'],[19,'一级分离'],[37,'入轨开舱'],[43,'释放'],[53,'展翼'],[82,'绕行一周']]:
-  [[0,'点火'],[19,'一级分离'],[28,'关机分离'],[34,'最高点'],[42,'再入'],[56,'落海']]
+ const stops=[[0,'点火'],[19,'一级分离'],[37,'入轨开舱'],[43,'释放'],[53,'展翼'],[end,'绕行一周']]
  for(const [t,name] of stops){
   const pos=start+t/end*span
   rect(pos-2,y+66,4,8,white,2)
@@ -97,13 +95,13 @@ export function launchPanels(){
  }
  rect(start+span*u-7,y+63,14,14,white,7)
  setSlider({launch:true,x:start,w:span,y:y+49})
- const ax=x+770
+ const ax=x+722
  glass(ax,H-115,282,92,22)
- label('近地速度参考',ax+16,H-94,14,cyan,'left',600)
- label('第一宇宙速度   7.9 km/s · 环绕',ax+16,H-68,15,white,'left')
- label('第二宇宙速度 11.2 km/s · 逃逸',ax+16,H-45,15,white,'left')
- const tip=camera.launchView===3&&p.h>.04?'火箭已离开发射台上空，切换「升空跟拍」或「轨迹总览」继续观察。':p.splash?'试验舱落海。对比入轨路线，观察横向加速的作用。':p.release>.9?'卫星以约 7.67 km/s 横向飞行，在 400 km 高度绕地球运行。':
-  !p.orbit&&p.t>=220?'横向速度不足，轨迹与地表相交，试验舱将落入海中。':
+ label('第二宇宙速度 · 参考',ax+16,H-94,14,cyan,'left',600)
+ label('约 11.2 km/s',ax+16,H-69,17,white,'left',600)
+ label('从地球表面逃逸所需的最低速度',ax+16,H-44,14,muted,'left')
+ const tip=camera.launchView===3&&p.h>.04?'火箭已离开发射台上空，切换「升空跟拍」或「轨迹总览」继续观察。':
+  p.release>.9?'卫星以约 7.67 km/s 横向飞行，在 400 km 高度绕地球运行。':
   p.t<10?'向上飞能升高，向前加速才能入轨。拖动时间轴可回看分离。':
   p.t<145?'一级燃烧推进剂，火箭逐渐转向，积累横向速度。':
   p.t<155?'一级耗尽后脱落，减轻二级继续加速时的负担。':

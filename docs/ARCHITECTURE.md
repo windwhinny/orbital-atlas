@@ -1,4 +1,4 @@
-# 架构与决策 · 星野 0.13.4
+# 架构与决策 · 星野 0.13.5
 
 [产品规则](PRODUCT.md) · [需求演化](REQUIREMENTS.md) · [视觉规范](../UI.md) · [性能规范](PERFORMANCE.md) · [开发说明](../DEVELOPMENT.md)
 
@@ -92,10 +92,10 @@ build.mjs 从 main.js 构建显式 ES 模块依赖图，虚拟入口 atlas:scene
 
 ## 变高度航天器与可见性 · CORE-013、TECH-007
 
-1. `motion/clock.mjs` 推进 `motion.launch`。纯函数 `launchPose(elapsed,orbit,out)` 把演示进度映射到模拟秒，按高度和沿程距离的分段 Hermite 曲线重建状态。入轨后用圆轨道解析角速度。模型、轨迹和读数复用同一采样器，回拖无需重放历史事件。
+1. `motion/clock.mjs` 推进 `motion.launch`。纯函数 `launchPose(elapsed,out)` 把演示进度映射到模拟秒，按高度和沿程距离的分段 Hermite 曲线重建状态。入轨后用圆轨道解析角速度。模型、轨迹和读数复用同一采样器，回拖无需重放历史事件。
 2. `camera/launch.js` 在双精度地心坐标下求观察基底和局部竖直，先完成镜头平移再提交米级模型。相机过渡独立于任务时钟。飞行远景复用缩放树，离开局部范围恢复普通天体渲染。
 3. `rendering/footprint.mjs` 每帧在相机解算后一次绑定视场与绘制缓冲尺寸。地球、月球、太阳用 gate 控制网格通道。场地、火箭、卫星和天宫在建模前用 allows 筛选，结合球体遮挡和当前作用域。UI-015 定位、光源和模拟状态继续独立计算。
-4. `layers/launch.js` 管可见性和生命周期。`features/rocket/` 中 site 为发射场、天空与海面，geometry 为实例合批，hardware 为两级箭体、开舱、热色和透视，smoke 为粒子，route 为轨迹。轨迹按路线缓存。UI 通过 `camera.launchView`、`motion.launch`、`layers.launchMode` 和 `layers.launchPath` 写入现有三组状态。
+4. `layers/launch.js` 管可见性和生命周期。`features/rocket/` 中 site 为发射场、天空与海面，geometry 为实例合批，hardware 为两级箭体、开舱、热色和透视，smoke 为粒子，route 为轨迹。按 SCENE-013 只缓存一条轨迹。时间轴、任务推进和轨迹采样共用由最后一个关键帧导出的 launchDuration。UI 通过 `camera.launchView`、`motion.launch`、`layers.launchMode` 和 `layers.launchPath` 写入现有三组状态。
 
 ## 航天器飞近 · CORE-014、UI-017
 
