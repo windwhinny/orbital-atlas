@@ -20,35 +20,8 @@ export function createEcliptic({T,scene,RE,AU,obliquity}){
  const route=[]
  for(let k=-384;k<=384;k++)route.push(circle(Math.PI*Math.sign(k)*(Math.abs(k)/384)**3))
  const track=stroke(root,route,blue,.92,true)
- const overview={value:0}
- const plane=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-  side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{overview},
-  vertexShader:`
-   #include <common>
-   #include <logdepthbuf_pars_vertex>
-   varying vec2 at;
-   void main(){
-    at=position.xy;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-    #include <logdepthbuf_vertex>
-   }`,
-  fragmentShader:`
-   #include <logdepthbuf_pars_fragment>
-   varying vec2 at;
-   uniform float overview;
-   void main(){
-    #include <logdepthbuf_fragment>
-    float r=length(at);
-    vec2 q=at*7.;
-    vec2 dist=abs(fract(q+.5)-.5)/max(fwidth(q),vec2(.0001));
-    float grid=1.-smoothstep(.1,1.05,min(dist.x,dist.y));
-    float fade=1.-smoothstep(.72,1.,r);
-    float rim=1.-smoothstep(0.,max(.001,fwidth(r)*1.2),abs(r-.97));
-    float offset=abs(r-1./1.29)/max(fwidth(r),.0001);
-    float highlight=smoothstep(.97,1.,overview)*(1.-smoothstep(0.,2.,offset));
-    gl_FragColor=vec4(.37,.69,1.,(.09+.14*grid)*fade+.14*rim*(1.-overview)+.73*highlight);
-   }`
- }))
+ const plane=referenceGrid(T)
+ const {overview,highlightOrbit}=plane.material.uniforms
  plane.renderOrder=1;root.add(plane)
  const length=1.15
  const vertical=stroke(diagram,[new V(0,0,-length),new V(0,0,length)],mint,1,false,true)
@@ -138,15 +111,23 @@ export function createEcliptic({T,scene,RE,AU,obliquity}){
   }
   if(score<Infinity)text(nameO,best,0,22)
  }
- function sync(enabled,far,observer,earth,axis,longitude,calendarVisible){
+ function sync(enabled,far,observer,earth,axis,longitude,calendarVisible,flags){
   root.visible=enabled
   for(const tag of tags)tag.visible=false
   if(!enabled)return
   root.position.copy(earth.position);root.quaternion.copy(observer)
   const scale=Math.max(RE,-.104*earth.position.z)
   diagram.scale.setScalar(scale)
+  const {axis:showAxis,ecliptic,solarOrbit}=flags
   overview.value=far
-  crossing.visible=track.visible=far<1
+  highlightOrbit.value=+solarOrbit
+  plane.visible=ecliptic||solarOrbit&&far>.97
+  plane.material.uniforms.showGrid.value=+ecliptic
+  vertical.visible=ecliptic
+  axisArc.visible=showAxis&&ecliptic
+  corner.visible=ecliptic&&solarOrbit
+  for(const tip of arrows)tip.visible=solarOrbit
+  crossing.visible=track.visible=solarOrbit&&far<1
   track.material.opacity=.92*(1-T.MathUtils.smoothstep(far,.97,1))
   plane.position.x=far*AU
   plane.rotation.z=-longitude
@@ -169,7 +150,7 @@ export function createEcliptic({T,scene,RE,AU,obliquity}){
   if(u.x<0)u.negate()
   const side=pole.x<n.x?1:-1
   direction.copy(pole).applyQuaternion(inv)
-  if(previous.distanceToSquared(direction)>1e-12){
+  if(axisArc.visible&&previous.distanceToSquared(direction)>1e-12){
    previous.copy(direction)
    const attr=axisArc.geometry.attributes.position
    for(let i=0;i<=32;i++){
@@ -179,8 +160,8 @@ export function createEcliptic({T,scene,RE,AU,obliquity}){
    attr.needsUpdate=true
   }
   const center=earth.position
-  text(nameN,p.copy(center).addScaledVector(n,scale*.72),side*57,0)
-  text(nameA,p.copy(center).addScaledVector(pole,scale*.76),-side*56,0)
+  if(ecliptic)text(nameN,p.copy(center).addScaledVector(n,scale*.72),side*57,0)
+  if(showAxis)text(nameA,p.copy(center).addScaledVector(pole,scale*.76),-side*56,0)
   corner.scale.setScalar(.185+.045*far)
   // Only the glyph stays upright. Its attachment point is the outer 3D vertex.
   labelAnchor.getWorldPosition(p)
@@ -188,15 +169,51 @@ export function createEcliptic({T,scene,RE,AU,obliquity}){
   const radius=Math.hypot(dx,dy)
   if(radius>1e-5)text(angle,p,25*dx/radius,18*dy/radius)
   else text(angle,p,24,14)
+  angle.visible=angle.visible&&corner.visible
   nameP.material.opacity=T.MathUtils.smoothstep(Math.abs(far-.65),0,.19)
   if(far>.65){
    const sun=w.set(AU,0,0).applyQuaternion(observer).add(center)
-   text(nameP,sun,0,-54)
-   if(!calendarVisible)text(nameO,p.copy(sun).addScaledVector(u,center.x>0?-AU:AU),0,19)
+   if(ecliptic)text(nameP,sun,0,-54)
+   if(solarOrbit&&!calendarVisible)text(nameO,p.copy(sun).addScaledVector(u,center.x>0?-AU:AU),0,19)
   }else{
-   text(nameP,p.copy(center).addScaledVector(u,1.42*scale),0,-22)
-   if(!calendarVisible)labelOrbit(center,observer)
+   if(ecliptic)text(nameP,p.copy(center).addScaledVector(u,1.42*scale),0,-22)
+   if(solarOrbit&&!calendarVisible)labelOrbit(center,observer)
   }
  }
  return {tags,nameO,root,diagram,track,crossing,plane,vertical,corner,foot,base,alongNormal,alongTangent,labelAnchor,angle,axisArc,sync}
+}
+
+// Shared anti-aliased grid. Only Earth's circular orbit can be drawn in this shader.
+export function referenceGrid(T){
+ const overview={value:0}
+ const plane=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{overview,showGrid:{value:1},highlightOrbit:{value:0}},
+  vertexShader:`
+   #include <common>
+   #include <logdepthbuf_pars_vertex>
+   varying vec2 at;
+   void main(){
+    at=position.xy;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    #include <logdepthbuf_vertex>
+   }`,
+  fragmentShader:`
+   #include <logdepthbuf_pars_fragment>
+   varying vec2 at;
+   uniform float overview,highlightOrbit,showGrid;
+   void main(){
+    #include <logdepthbuf_fragment>
+    float r=length(at);
+    vec2 q=at*7.;
+    vec2 dist=abs(fract(q+.5)-.5)/max(fwidth(q),vec2(.0001));
+    float grid=1.-smoothstep(.1,1.05,min(dist.x,dist.y));
+    float fade=1.-smoothstep(.72,1.,r);
+    float rim=1.-smoothstep(0.,max(.001,fwidth(r)*1.2),abs(r-.97));
+    float offset=abs(r-1./1.29)/max(fwidth(r),.0001);
+    float highlight=smoothstep(.97,1.,overview)*(1.-smoothstep(0.,2.,offset));
+    gl_FragColor=vec4(.37,.69,1.,showGrid*((.09+.14*grid)*fade+.14*rim*(1.-overview))+.73*highlight*highlightOrbit);
+   }`
+ }))
+ plane.forceSinglePass=true
+ return plane
 }

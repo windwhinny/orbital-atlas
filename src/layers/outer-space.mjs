@@ -11,7 +11,7 @@ export function createOuterSpace({T,scene,AU,bodyNames,byName}){
   const [name,,a]=row
   const body=pointOfInterest(name)
   const entry=byName.get(name)
-  body.pos=entry.center
+  body.id=entry.model.id;body.pos=entry.center
   if(!a)return body
   const {point}=entry.orbit
   const geo=new T.BufferGeometry().setFromPoints(Array.from({length:256},(_,i)=>point(new V(),Math.PI*i/128)))
@@ -62,7 +62,7 @@ export function createOuterSpace({T,scene,AU,bodyNames,byName}){
   return disk
  }
  const galPose=new T.Euler(),offset=new V(),north=new V(0,0,1)
- function update({s,stops,sun,observer,longitude,yaw,pitch,H,markers}){
+ function update({s,stops,sun,observer,longitude,yaw,pitch,H,markers,highlighted}){
   const smooth=T.MathUtils.smootherstep
   const galaxy=smooth(s,stops.system.stop,stops.galaxy.stop)
   const fade=smooth(s,stops.system.stop+.04,stops.galaxy.stop-.32)
@@ -72,7 +72,10 @@ export function createOuterSpace({T,scene,AU,bodyNames,byName}){
    system.position.copy(sun.position)
    system.quaternion.copy(observer).multiply(rot.setFromAxisAngle(north,-longitude))
    for(const o of objects){
-    if(o.ring)o.ring.material.opacity=alpha*(o.name==='地球'?.85:.44)
+    if(o.ring){
+     o.ring.visible=o.id!==highlighted
+     o.ring.material.opacity=alpha*(o.name==='地球'?.85:.44)
+    }
     if(markers&&s>=stops.system.enter)bodyNames.add(o.mark,o.pos,0,alpha)
    }
   }

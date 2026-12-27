@@ -4,7 +4,7 @@ import {stops} from '../camera/ranges.js'
 import {bodyNames} from './guides.js'
 import {T,U,scene,$} from '../runtime/setup.js'
 import {loadTexture} from '../runtime/entities.js'
-import {camera} from '../runtime/state.js'
+import {camera,motion} from '../runtime/state.js'
 import {glassProxy} from '../ui/glass.js'
 import {planets} from '../motion/planets.mjs'
 
@@ -53,6 +53,7 @@ export function drawPortrait(){
   }
   mesh.visible=true
   mesh.position.copy(p.center);mesh.quaternion.copy(p.rotation)
+  mesh.rotateY(motion.spins[model.index].spinAngle)
   mesh.scale.set(model.radius,model.polar,model.radius)
   const u=mesh.material.uniforms
   u.kind.value=model.index;u.sunward.value.copy(p.light).applyQuaternion(p.rotation)

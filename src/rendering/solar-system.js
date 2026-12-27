@@ -34,11 +34,19 @@ function sampleSolar(m){
   if(!p.orbit||p.model.id==='earth')continue
   const {model,offset,basis}=p
   p.orbit.at(offset,day).applyAxisAngle(z,-lon).multiplyScalar(AU)
-  const tilt=model.tilt*rad,isRing=p===satPose
-  north.set(Math.sin(tilt),0,Math.cos(tilt)).applyAxisAngle(z,isRing?3.31-lon:Math.atan2(offset.y,offset.x)+1.47)
-  right.copy(offset).projectOnPlane(north).normalize()
-  back.crossVectors(right,north)
-  basis.setFromRotationMatrix(matrix.makeBasis(right,north,back)).multiply(inv.setFromAxisAngle(y,isRing?-.53:-.94))
+  if(!p.inertial){
+   // Choose a fixed initial meridian. Tilt from the *orbital* pole, not
+   // ecliptic north. The star direction may change without spinning the map.
+   const tilt=model.tilt*rad,isRing=p===satPose,pole=p.orbit.normal
+   const reference=p.orbit.at(new V(),0)
+   north.set(1,0,0).applyAxisAngle(z,isRing?3.31:Math.atan2(reference.y,reference.x)+1.47)
+    .projectOnPlane(pole).normalize().multiplyScalar(Math.sin(tilt)).addScaledVector(pole,Math.cos(tilt))
+   right.copy(reference).projectOnPlane(north).normalize()
+   back.crossVectors(right,north)
+   p.inertial=new T.Quaternion().setFromRotationMatrix(matrix.makeBasis(right,north,back))
+    .multiply(inv.setFromAxisAngle(y,isRing?-.53:-.94))
+  }
+  basis.setFromAxisAngle(z,-lon).multiply(p.inertial)
   p.light.copy(offset).normalize().negate().applyQuaternion(inv.copy(basis).invert())
  }
 }

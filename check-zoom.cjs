@@ -12,7 +12,7 @@ const {pathToFileURL}=require('url'),path=require('path')
   await page.waitForFunction('ready')
   await page.evaluate(()=>{
    motion.satellites.forEach(sat=>sat.playing=false)
-   motion.spinning=motion.satelliteRunning=false
+   motion.saturn.spin=motion.spinning=motion.satelliteRunning=false
    window.beforeZoom=JSON.stringify([layers,motion])
   })
   async function click(id){
@@ -94,7 +94,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    zoomBy(Math.exp(-1.12)/camera.zoom);settle()
    layers.markers=false;renderWorld(0)
    check(!path.visible&&!bodyNames.moonTag.visible&&!bodyNames.earthTag.visible,'marks hidden')
-   layers.markers=layers.axis=true;renderWorld(0)
+   layers.markers=layers.solarOrbit=layers.axis=true;renderWorld(0)
    check(path.visible&&orbitCalendar.root.visible,'independent axis')
    r.render(scene,cam)
    check(!r.getContext().getError(),'WebGL error')

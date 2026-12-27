@@ -20,7 +20,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    catch{throw Error('waiting for '+expr+' at '+await p.evaluate(()=>[camera.body,camera.zoom,currentScale(),vehicles.id]))}
   }
   await p.evaluate(()=>{
-   motion.orbitTime=0;motion.spinning=motion.satelliteRunning=false
+   motion.orbitTime=0;motion.saturn.spin=motion.spinning=motion.satelliteRunning=false
    motion.satellites.forEach(s=>{s.angle=0;s.playing=false})
    window.saved=JSON.stringify([motion,layers])
    const x=id=>actions.find(a=>a.id===id).x

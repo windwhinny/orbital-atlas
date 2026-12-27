@@ -28,7 +28,7 @@ const {pathToFileURL}=require('url'),path=require('path')
   }
   await p.evaluate(()=>{
    motion.satellites.forEach(sat=>sat.playing=false)
-   motion.satelliteRunning=motion.spinning=false
+   motion.saturn.spin=motion.satelliteRunning=motion.spinning=false
    layers.satellites=layers.axis=layers.heat=true
    window.saved=JSON.stringify([camera,motion,layers])
    refresh()

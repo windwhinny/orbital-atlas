@@ -30,8 +30,8 @@ const {pathToFileURL}=require('url'),path=require('path')
    check(actions.every(a=>a.y>=70||a.id==='vr'||a.id.startsWith('level')),'empty header hit area')
    check(registry.list('earth').length===6,'preserve internal Earth presets')
    check(actions.filter(a=>a.id.startsWith('motion')).every(a=>a.y>H-90),'bottom controls')
-   const layerKeys=['heat','satellites','axis','field','wind','rays','geography']
-   check(earthLayerRows.length===7&&actions.filter(a=>a.id.startsWith('layer')).length===7,'compact layers')
+   const layerKeys=['heat','satellites','axis','field','wind','rays','geography','ecliptic','solarOrbit']
+   check(earthLayerRows.length===9&&actions.filter(a=>a.id.startsWith('layer')).length===9,'compact layers')
    check(!actions.some(a=>['layer0','teach'].includes(a.id)),'removed controls')
    check(!('night' in layers||'clouds' in layers||'nightOn' in U||'cloudsOn' in U),'permanent lighting and clouds')
    // Turn the globe all the way around and tip it to see both polar regions.

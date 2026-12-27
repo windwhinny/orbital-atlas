@@ -133,7 +133,7 @@ const {pathToFileURL}=require('url'),path=require('path')
     lastMix=mix.value
    }
    check(blends>15&&lastMix===0&&!beam.halo.visible,'near return')
-   layers.axis=true
+   layers.solarOrbit=layers.ecliptic=layers.axis=true
    for(const year of [false,true])for(const day of [0,78,171,265,355]){
     motion.day=day
     Object.assign(camera,{zoom:year?yearZoom:1,yaw:day*.011,pitch:.1})
@@ -195,7 +195,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    }
    motion.day=355;camera.yaw=0;draw()
    const saved=JSON.stringify([motion,camera])
-   layers.rays=layers.axis=false;draw()
+   layers.rays=layers.solarOrbit=layers.ecliptic=layers.axis=false;draw()
    check(!beam.node.visible&&!beam.halo.visible&&!ecliptic.root.visible&&!northArrow.visible,'hidden geometry')
    check(saved===JSON.stringify([motion,camera]),'layers mutated simulation')
    const before=observer.clone()

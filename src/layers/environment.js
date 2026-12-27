@@ -1,3 +1,4 @@
+import {syncPlanetGuides} from './planet-guides.js'
 import {byName} from '../rendering/solar-system.js'
 import {footprint} from '../rendering/footprint.mjs'
 import {closeCraft} from '../camera/approach.js'
@@ -70,12 +71,15 @@ function syncLayers(dt){
  const {depth,far,path}=orbitPose
  const orbital=!planetary&&depth>0&&s<stops.year.stop+.29&&frame.position.z<-RE
  if(orbital)syncOrbitPose(longitude)
- ecliptic.sync(!here&&layers.axis&&orbital,far,observer,frame,axis,longitude,layers.markers)
- if(orbital&&markersOn()&&(!here&&layers.axis||depth>15*D)){
+ const flags=layers.planetLayers[camera.body]
+ syncPlanetGuides(camera.body,flags,observer,sunBall.position,longitude,motion,s,stops)
+ const earthGuides=!here&&orbital&&(layers.axis||layers.ecliptic||layers.solarOrbit)
+ ecliptic.sync(earthGuides,far,observer,frame,axis,longitude,layers.markers,layers)
+ if(orbital&&markersOn()&&(!here&&layers.solarOrbit||depth>15*D)){
   if(!orbitCalendar)orbitCalendar=createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt})
   const bottom=here?145:tab===1||tab===2?248:tab===0||tab===3?166:95
   orbitCalendar.update({path,frame,month,longitude,height:H,width:W,fov:cam.fov,depth,far,
-   axisLabels:!here&&layers.axis?ecliptic.tags:null,bottom:bottom-H/2,
+   guideKey:earthGuides?4*layers.axis+2*layers.ecliptic+Number(layers.solarOrbit):0,axisLabels:earthGuides?ecliptic.tags:null,bottom:bottom-H/2,
    card:here&&!bodyMenu?null:avoid,hover})
  }else if(orbitCalendar)orbitCalendar.root.visible=false
  const rays=!planetary&&!closeCraft()&&layers.rays&&!here&&s<stops.year.stop+.29&&(surface||orbital||section===2&&camera.view!==0)
@@ -95,7 +99,7 @@ function syncLayers(dt){
  if(s>stops.year.stop&&!outerSpace)prepareOuterSpace()
  if(outerSpace&&(s>stops.year.stop||outerSpace.system.visible||outerSpace.galacticDisk.visible)){
   const fade=outerSpace.update({s,stops,sun:sunBall,observer,longitude,
-   yaw:camera.yaw,pitch:camera.pitch,H,markers:planetary||markersOn()||camera.body==='sun'})
+   highlighted:flags?.solarOrbit?camera.body:null,yaw:camera.yaw,pitch:camera.pitch,H,markers:planetary||markersOn()||camera.body==='sun'})
   sky.material.color.setHex(0x838ca5).multiplyScalar(1-.97*fade)
   starfield.material.opacity=.6-.54*fade
   if(fade>=1)frame.visible=lunar.visible=false

@@ -27,6 +27,14 @@ export function createEllipse(T,[,,a,e,inc,L,peri,node]){
   .multiply(new T.Quaternion().setFromAxisAngle(z,(peri-node)*rad))
  const b=a*Math.sqrt(1-e*e)
  const point=(p,E)=>p.set(a*(Math.cos(E)-e),b*Math.sin(E),0).applyQuaternion(rot)
- return {point,at:(p,day)=>point(p,eccentricAnomaly(a,e,L,peri,day))}
+ const anomaly=day=>eccentricAnomaly(a,e,L,peri,day)
+ // Columns of a centred conic. At delta=0 both coefficients vanish,
+ // so the local arc passes exactly through the body even at Pluto.
+ function columns(day,u,v){
+  const E=anomaly(day),c=Math.cos(E),s=Math.sin(E)
+  u.set(a*c,b*s,0).applyQuaternion(rot)
+  v.set(-a*s,b*c,0).applyQuaternion(rot)
+ }
+ return {point,columns,normal:z.applyQuaternion(rot),a,e,at:(p,day)=>point(p,anomaly(day))}
 }
 export function orbitalDay(m){return (m.elapsedYears??0)*365+m.day}

@@ -1,8 +1,11 @@
+import {advanceSpin} from './rotation.mjs'
 import {advanceRings} from './saturn.mjs'
 import {advanceLaunch} from './launch.mjs'
 // Owns elapsed time only. Input may hold one channel while the others keep running.
 export function advanceMotion(m,dt,rates,heldChannel){
  const {periods,years,lunarSteps,satPeriods}=rates
+ if(m.spins)for(const clock of m.spins)advanceSpin(clock,dt)
+ if(m.saturn)advanceSpin(m.saturn,dt)
  if(m.saturn&&(rates.saturnActive||m.saturn.playing))advanceRings(m.saturn,dt,heldChannel==='rings')
  if(m.launch)advanceLaunch(m.launch,dt,heldChannel==='launch')
  if(m.spinning)m.angle+=2*Math.PI*dt/periods[m.spinSpeed]

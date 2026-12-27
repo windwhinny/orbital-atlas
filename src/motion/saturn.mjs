@@ -1,13 +1,13 @@
+import {spinClock} from './rotation.mjs'
 // km, seconds of lesson playback. This is a tidal disruption hypothesis,
 // not an ephemeris or an integration of the original satellite's orbit.
 export const saturnRadius=60268,polarRadius=54364,ringRadius=128400
 export const saturnRange=303000,formationEnd=44,iceRadius=.012
 export const stages=[[0,'卫星绕行'],[9,'潮汐拉伸'],[16,'解体'],[27,'剪切成带'],[formationEnd,'星环形成']]
 export function ringState(){
- return {elapsed:formationEnd,playing:false,rate:1,spin:true,spinAngle:0,drifting:true,drift:0}
+ return {elapsed:formationEnd,playing:false,rate:1,...spinClock('saturn',true),drifting:true,drift:0}
 }
 export function advanceRings(m,dt,held){
- if(m.spin)m.spinAngle=(m.spinAngle+dt*.093)%(2*Math.PI)
  if(m.playing&&!held){
   m.elapsed=Math.min(formationEnd,m.elapsed+dt*m.rate)
   if(m.elapsed>=formationEnd)m.playing=false

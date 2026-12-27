@@ -13,7 +13,7 @@ const {pathToFileURL}=require('url'),path=require('path')
   await page.waitForFunction('ready && orbitCalendar?.root.visible && motion.orbiting && motion.day>0')
   await page.evaluate(()=>{
    motion.satellites.forEach(sat=>sat.playing=false)
-   motion.orbiting=motion.spinning=motion.satelliteRunning=false;setDay(0);refresh();renderWorld(0)
+   motion.orbiting=motion.saturn.spin=motion.spinning=motion.satelliteRunning=false;setDay(0);refresh();renderWorld(0)
    const labels=orbitCalendar.slots
    if([11,0,1].some(i=>labels[i].z>=0)||actions.some(a=>a.id==='yearView'))throw Error('default orbit labels')
    window.initialState=JSON.stringify([layers,motion,camera.focus,camera.section])
@@ -44,7 +44,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    function draw(){renderWorld(0);updateTeaching(500,false,0);r.render(scene,cam)}
    const model=orbitCalendar,worldPoint=v=>model.scale.localToWorld(v.clone())
    for(const axis of [false,true]){
-    layers.axis=axis
+    layers.solarOrbit=layers.ecliptic=layers.axis=axis
     for(let i=0;i<12;i++){
      camera.yaw=i*.39;camera.pitch=i*.19-1.05
      setDay(starts[i]);draw()
@@ -65,7 +65,7 @@ const {pathToFileURL}=require('url'),path=require('path')
     }
    }
    Object.assign(camera,{yaw:-2,pitch:-.12,zoom:yearZoom})
-   layers.axis=false;motion.orbiting=true
+   layers.solarOrbit=layers.ecliptic=layers.axis=false;motion.orbiting=true
    motion.day=364.99;tickMotion(.02);draw()
    check(model.active===0,'December to January')
    const boundary=worldPoint(model.boundaries[3])
@@ -79,7 +79,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    check(boundary.distanceTo(worldPoint(model.boundaries[3]))<.001,'month drift during playback')
    layers.markers=false;draw()
    check(!model.root.visible&&model.pick(0,0)===-1,'markers toggle')
-   layers.markers=layers.axis=true;motion.orbiting=false
+   layers.markers=layers.solarOrbit=layers.ecliptic=layers.axis=true;motion.orbiting=false
    const stable=JSON.stringify([layers,motion])
    zoomBy(1/yearZoom)
    let prior=1,steps=0
@@ -112,7 +112,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    const before=observer.clone()
    setDay(0);renderWorld(0)
    check(observer.angleTo(before)<.001,'year seam')
-   camera.zoom=1;layers.axis=false;draw()
+   camera.zoom=1;layers.solarOrbit=layers.ecliptic=layers.axis=false;draw()
    check(!model.root.visible,'axis off near Earth')
    function settle(){for(let i=0;zoomGoal!==null&&i<540;i++){advanceZoom(1/60);renderWorld(0)}draw()}
    navigate(1);settle()

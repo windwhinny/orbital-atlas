@@ -6,7 +6,8 @@ import {selectBody} from '../runtime/targets.js'
 import {formationEnd,stages,sampleRings} from '../motion/saturn.mjs'
 import {glass} from './glass.js'
 import {cyan,muted,white,icon,label,rect,ctx} from './drawing.js'
-import {tool,zone,ink,pill} from './controls.js'
+import {choices,planetPanel,spinTools} from './planet.js'
+import {tool,zone} from './controls.js'
 import {H,W} from './layout.js'
 import {setSlider} from './session.js'
 
@@ -17,17 +18,6 @@ const explanations=[
  '内侧碎片绕行更快，外侧更慢。它们逐渐拉成环带，碰撞使环带变薄。',
  '星环主要由水冰颗粒组成。点击环带，跟随模拟中最大的冰块。'
 ]
-function choices(x,title,rows){
- const y=H*.5-94
- glass(x,y,152,54+39*rows.length,21)
- label(title,x+20,y+23,16,muted,'left',550)
- rows.forEach(([id,text,glyph,selected,fn],i)=>{
-  const t=y+43+i*39,col=selected?ink:white
-  pill(id,x+9,t,134,35,selected,14);icon(glyph,x+31,t+17,18,col)
-  label(text,x+49,t+17,16,col,'left',selected?600:480)
-  zone(id,x+6,t-1,140,38,fn)
- })
-}
 export function saturnPanels(){
  const m=motion.saturn,ring=camera.body==='rings',index=sampleRings(m).phaseIndex
  choices(26,'聚焦',[
@@ -35,7 +25,7 @@ export function saturnPanels(){
   ['ringFocus',m.elapsed<17?'母卫星':'星环','rings',ring,()=>selectBody('rings')],
   ...ring?[]:[['frameSun','看太阳','solar',false,()=>{selectBody('saturn');frameSun()}]]
  ])
- choices(W-178,'图层',[
+ planetPanel(camera.body,[
   ['ringLabels','标记','sight',layers.ringLabels,()=>layers.ringLabels=!layers.ringLabels],
   ['ringGuide','焦点轨道','axis',layers.ringGuide,()=>layers.ringGuide=!layers.ringGuide]
  ])
@@ -61,13 +51,13 @@ export function saturnPanels(){
  }
  rect(l+span*u-7,y+66,14,14,white,7)
  setSlider({rings:true,x:l,w:span,y:y+54})
- const a=x-208
- glass(a,y+29,192,97,21)
- label('土星自转',a+18,y+56,16,white,'left')
- tool('spinSaturn',a+108,y+40,69,32,m.spin?'暂停':'开启',()=>m.spin=!m.spin,false,15)
- label('环粒绕行',a+18,y+99,16,white,'left')
- if(!done)label('随演化',a+143,y+99,14,muted)
- else tool('driftIce',a+108,y+83,69,32,m.drifting?'暂停':'开启',()=>m.drifting=!m.drifting,false,15)
+ const a=x-338
+ glass(a,y,326,126,21)
+ label('土星自转',a+17,y+25,16,white,'left',560)
+ spinTools(m,a+8,y+38,310,'spinSaturn')
+ label('环粒绕行',a+17,y+100,16,white,'left')
+ if(!done)label('随演化',a+285,y+100,14,muted)
+ else tool('driftIce',a+250,y+83,69,34,m.drifting?'暂停':'开启',()=>m.drifting=!m.drifting,false,15)
  if(ringInsetVisible){
   const left=x+748
   glass(left,y-8,232,134,21)

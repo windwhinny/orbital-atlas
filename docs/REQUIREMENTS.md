@@ -23,6 +23,7 @@
 | CORE-013 | 0.13 | 生效 | 火箭沿用关注点、视角、运动、图层三组控制 | 火箭在地球第四级。播放、变速、回拖和复位只影响任务时钟。切机位、换图层保留进度 | universe/catalog、motion/launch、camera/launch | check-rocket |
 | CORE-014 | 0.13.1 | 生效 | 从地球飞向天宫时地平线先停，空间站随后突然放大 | 继承 CORE-011。由 CORE-015 扩展到火箭，后续统一由 TECH-008 约束。天宫与编号卫星共用接近曲线，转向、推进、收速同步，保留模型比例、最终距离和手动接管 | camera/vehicle、camera/zoom | check-vehicles 逐帧验证 |
 | CORE-015 | 0.13.2 | 生效 | 火箭也有镜头先停、模型突然放大的问题 | 继承 CORE-014，缩放入口合并见 TECH-008。飞向发射台、从总览返回箭体与载荷时同步推进和转向。天空不能遮住发射台，沿用 UI-017 标记渐隐 | camera/approach、camera/launch、layers/launch | check-rocket 逐帧与像素检查、check-vehicles |
+| CORE-016 | 0.17.0 | 生效 | 九颗天体都可以单独控制自转 | 扩展 SCENE-015。各自保存播放、速度和相位。逆行有符号，独立于公转、相机和星环形成 | motion/rotation、clock、layers/portrait | check-rotation 四档速度、方向与暂停 |
 
 ## UI · 布局、视觉与图形语言
 
@@ -47,9 +48,10 @@
 | UI-017 | 0.13.1 | 生效 | 飞近时保持小目标可辨认 | 继承 UI-015，标记开启时跟随选中航天器的轨道锚点，近处淡出，受地球遮挡时隐藏，不开启轨道图层 | camera/vehicle、layers/body-names | check-vehicles 的标记交接与关闭检查 |
 | UI-018 | 0.13.4 | 生效 | 火箭上的字被压扁 | 继承 UI-016。一级和二级按各自圆柱展开尺寸绘制，中文和编号保持比例，避开金属箍与色带 | features/rocket/hardware.mjs | check-rocket 两级正反面像素检查和近景核对 |
 | UI-019 | 0.14.0 | 生效 | 观察星环的形成与近景颗粒 | 配合 SCENE-014，五段可拖动时间轴、初期同步放大、四档速度。延续 UI-015，标记与焦点轨道独立 | ui/saturn、layers/saturn、features/saturn/detail | check-saturn 放大窗、拖动与拾取 |
-| UI-020 | 0.15.0 | 生效 | 简洁浏览九颗天体外观 | 配合 SCENE-015，距日顺序菜单和相邻切换，标注冥王星为矮行星。无新增图层和轨迹面板 | ui/portraits、ui/navigation | check-planets 菜单、全景拾取与近看 |
+| UI-020 | 0.15.0 | 部分生效 | 简洁浏览九颗天体外观 | 配合 SCENE-015，距日顺序菜单和相邻切换，标注冥王星为矮行星。原无新增图层和轨迹面板。自转与图层部分由 UI-023 更新 | ui/portraits、ui/navigation | check-planets 菜单、全景拾取与近看 |
 | UI-021 | 0.16 | 生效 | 土星视角找不到太阳，要求看清解体与近景交接 | 延续 UI-019，定位真实太阳，保持几何角径，加入取景动作和遮挡验证 | ui/saturn、camera/planet | check-saturn 太阳与遮挡 |
 | UI-022 | 0.16.1 | 生效 | 天体选择面板移除整组编号卫星 | 细化 UI-014、UI-020。保留月球、天宫、火箭和全部卫星轨道，编号卫星继续支持画面点选与直达 | features/orbit/fleet、ui/navigation | check-axis、check-planets、check-vehicles |
+| UI-023 | 0.17.0 | 生效 | 九颗天体底部调自转，右侧独立开关自转轴、黄道面、环日轨道 | 扩展 UI-020，配合 CORE-016。保留 UI-005 三维直角和月份。倾斜轨道的近景标明平行参考 | features/planets/controls、ui/planet、layers/planet-guides | check-rotation、check-celestial、check-months |
 
 ## SCENE · 教学与天体拓展
 
@@ -69,7 +71,7 @@
 | SCENE-012 | 0.13 | 部分生效 | 从发射场升空，分级，分别演示落海与入轨开舱放星 | 双路线由 SCENE-013 取代。原版保留两种结局，修正原先用第一、第二宇宙速度命名的误解。亚轨道落海，圆轨道入轨，第二宇宙速度为逃逸参考 | motion/launch、features/rocket | 轨迹、分离、燃料、热量、落点、绕行一周 |
 | SCENE-013 | 0.13.5 | 生效 | 按截图只保留第二个演示「入轨释放」 | 继承 SCENE-012 的分级与放星，移除亚轨道落海、路线选择和第一宇宙速度提示。第二宇宙速度只作逃逸参考 | motion/launch、features/rocket、ui/launch | check-rocket 六个时间节点、四档播放、重播和圆轨道闭合 |
 | SCENE-014 | 0.14.0 | 生效 | 土星昼夜、环上投影、卫星解体成环，聚焦第四级星环中的最大碎块 | 承接 SCENE-008。演化归运动控制，潮汐解体标为假说。沿用 TECH-008，近景跟随模拟冰块，交互见 UI-019 | motion/saturn、features/saturn、camera/saturn | check-saturn 成环时序、投影像素与跨尺度导航 |
-| SCENE-015 | 0.15.0 | 生效 | 做齐传统九颗天体静态近景，保留绕日轨道 | 承接 SCENE-008，保留地球和土星，新增其余七颗，共用行星相机、日心椭圆与细节裁剪。见 UI-020 | features/planets、motion/planets、camera/planet | check-planets 七颗天体、明暗像素、跨年与状态隔离 |
+| SCENE-015 | 0.15.0 | 部分生效 | 做齐传统九颗天体静态近景，保留绕日轨道 | 承接 SCENE-008，保留地球和土星，新增其余七颗，共用行星相机、日心椭圆与细节裁剪。静态范围由 CORE-016、UI-023 扩展 | features/planets、motion/planets、camera/planet | check-planets 七颗天体、明暗像素、跨年与状态隔离 |
 | SCENE-016 | 0.16 | 生效 | 原卫星逐层剥离，远景丝带过渡到局部碎块，土星使用贴图 | 细化 SCENE-014，分层破碎、云顶图、按像素交接，沿用 TECH-008 | features/saturn、motion/saturn | check-saturn、分段回放 |
 
 ## TECH · 工程与性能

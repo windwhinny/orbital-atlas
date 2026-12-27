@@ -1,3 +1,4 @@
+import {spinRates} from '../features/planets/controls.mjs'
 import {cams,earthLayerRows} from '../features/earth/controls.mjs'
 import {setDay} from '../runtime/motion.js'
 import {currentScale} from '../camera/zoom.js'
@@ -59,8 +60,8 @@ function sidebars(){
  label('图层',left+19,top+23,17,white,'left',600)
  icon('reset',left+width-26,top+23,16,hover==='clear'?white:muted)
  zone('clear',left+width-49,top+3,43,38,()=>Object.assign(layers,baseLayers))
- earthLayerRows.forEach(([key,name,glyph],i)=>{
-  const id='layer'+(i+1),on=layers[key],y=top+43+i*35
+ earthLayerRows.forEach(([key,name,glyph,index],i)=>{
+  const id='layer'+index,on=layers[key],y=top+43+i*35
   pill(id,left+9,y+2,width-18,31,on)
   icon(glyph,left+30,y+17.5,18,on?ink:muted)
   label(name,left+49,y+17.5,16,on?ink:white,'left',on?580:400)
@@ -102,7 +103,7 @@ function motionBar(){
  })
  if(tab<0)return
  const x=W/2-427,[name,key,speed]=info[tab]
- const rates=[['180 秒','60 秒','20 秒','实时'],['120 秒','48 秒','20 秒','实时'],['6 秒','3 秒','1.5 秒'],['180 秒','60 秒','20 秒','实时']][tab]
+ const rates=[spinRates,['120 秒','48 秒','20 秒','实时'],['6 秒','3 秒','1.5 秒'],['180 秒','60 秒','20 秒','实时']][tab]
  const height=tab===1?137:tab===2?(m.lunarKind===4?145:103):64
  const start=y-height-10
  glass(x,start,854,height,24)
@@ -148,7 +149,7 @@ function motionBar(){
  }
 }
 function legend(){
- const x=W-170,y=H/2+195
+ const x=W-170,y=H/2+215
  glass(x,y,144,47,18)
  const g=ctx.createLinearGradient(x+12,0,x+132,0)
  ;['#203766','#267fc2','#72d5eb','#a0e1f9','#67cfa8','#ffc34c','#e2472a'].forEach((c,i)=>g.addColorStop(i/6,c))
