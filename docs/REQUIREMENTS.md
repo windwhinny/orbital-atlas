@@ -61,6 +61,7 @@
 | UI-027 | 手机适配 | 生效 | 横竖屏触控界面，视角和图层默认收起 | 收纳状态不写入镜头、图层或时钟。保留天体选择、拖动、双指缩放和教学控制 | ui/mobile、ui/layout | check-mobile |
 | UI-028 | VR 球面 | 生效 | 面板面向双眼中心，正前方留给天体 | 替代 UI-024 的平面定位，保留退出、双手交互和侧握召回。文字、玻璃、标注与命中共享球面 | ui/sphere、ui/glass、input/xr | check-xr、check-teaching、check-state |
 | UI-029 | 手机触摸反馈 | 生效 | 点按控件时整屏短暂泛蓝 | 延续 UI-027。关闭全屏交互画布的浏览器点击高亮，保留控件选中态、拖动与捏合 | assets/index.html | check-mobile |
+| UI-030 | 图层默认值 | 生效 | 首次进入时隐藏太阳光线 | 重置图层同样关闭辅助光线。保留手动开关及 UI-025 中的随光线箭头，太阳实体、受光和昼夜阴影不变 | runtime/state、layers/environment | check-celestial、check-mobile |
 
 ## SCENE · 教学与天体拓展
 

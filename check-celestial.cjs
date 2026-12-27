@@ -50,6 +50,11 @@ const {pathToFileURL}=require('url'),path=require('path')
     const volume=cloud[0].dot(cloud[1].clone().cross(cloud[2]))
     check(Math.abs(volume)>.01,'the illuminated footprint is coplanar')
    }
+   // Default illumination is independent of the optional teaching rays.
+   draw();invariant()
+   check(!layers.rays&&!beam.node.visible&&!beam.halo.visible&&!beam.link.visible,'rays visible on startup')
+   const raysButton=actions.find(a=>a.id==='layer6')
+   hit(raysButton.x+raysButton.w/2,raysButton.y+raysButton.h/2)
    draw();invariant();beams()
    check(beam.node.visible&&!beam.halo.visible&&!beam.link.visible,'near rays must hit Earth only')
    // CORE-018. Holding the camera and spin still must also hold the map,

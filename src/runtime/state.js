@@ -9,7 +9,7 @@ import {R0,tau} from '../motion/constants.mjs'
 const camera={body:'earth',launchView:0,focus:0,view:0,lens:1,section:2,zoom:1,pitch:-.12,yaw:-2.00}
 const guides=()=>({axis:false,ecliptic:false,solarOrbit:false})
 const planetLayers=Object.fromEntries([...portraits,{id:'saturn'}].map(({id})=>[id,guides()]))
-const baseLayers={heat:false,satellites:false,...guides(),field:false,wind:false,rays:true,geography:true,heatKind:1,markers:true}
+const baseLayers={heat:false,satellites:false,...guides(),field:false,wind:false,rays:false,geography:true,heatKind:1,markers:true}
 const layers={...baseLayers,planetLayers,moonMarkers:true,ringLabels:true,ringGuide:false,launchMode:0,launchPath:true}
 // A shareable local teaching view. The ordinary startup preset stays unchanged.
 const preview=new URLSearchParams(location.search)
