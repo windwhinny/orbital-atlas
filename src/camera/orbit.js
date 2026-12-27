@@ -33,33 +33,6 @@ function updateSatellites(){
  for(let i=0;i<sats.length;i++)sats[i].a.getWorldPosition(p).toArray(coords,i*3)
  locators.geometry.attributes.position.needsUpdate=true
 }
-// A single wheel coordinate covers both scales. Keep fine control at each
-// end and cross the empty space between Earth and its orbit more quickly.
-const zoomExtra=7.4,baseDistance=4.14*RE
-const minZoom=baseDistance*Math.exp(zoomExtra)/(4.35*AU)
-function isOrbitCamera(){
- return camera.section===1||camera.section===2&&!camera.focus&&!camera.nearby&&!camera.view
-}
-let zoomGoal=null
-function cancelZoom(){zoomGoal=null}
-function queueZoom(factor){
- // Reversing the wheel cancels any queued travel in the old direction.
- if(zoomGoal!==null&&(factor-1)*(zoomGoal-camera.zoom)<0)cancelZoom()
- zoomGoal=T.MathUtils.clamp((zoomGoal??camera.zoom)*factor,minZoom,1.75)
-}
-function advanceZoom(dt){
- if(zoomGoal===null)return
- if(!isOrbitCamera()){cancelZoom();return}
- const gap=Math.log(zoomGoal/camera.zoom)
- // If time passed in the distant frame, keep the acquired bearing as
- // we come back. Unwinding it here can spin the sky by half a turn.
- if(gap>0&&heading){camera.yaw+=heading;heading=0}
- // Integrate on the render clock, limiting jumps from coarse mouse wheels.
- const speed=1.68-.9*T.MathUtils.smoothstep(-Math.log(camera.zoom),1.45,1.99)
- const step=Math.min(.045,dt)*speed
- camera.zoom*=Math.exp(T.MathUtils.clamp(gap*(-Math.expm1(-dt*13)),-step,step))
- if(Math.abs(gap)<.00015){camera.zoom=zoomGoal;cancelZoom()}
-}
 const orbitPose={
  path:new T.Object3D(),depth:0,far:0,center:0,
  reset(){this.depth=this.far=this.center=0}
@@ -69,10 +42,9 @@ const oblique=new T.Quaternion(),orbitPole=new V(),obliqueEuler=new T.Euler()
 function placeOrbitCamera(){
  const {longitude}=calendar(motion.day)
  const {zoom,yaw,pitch}=camera
- const extra=zoomExtra*T.MathUtils.smootherstep(-Math.log(zoom),0,2.03)
- const depth=orbitPose.depth=baseDistance*Math.exp(extra)/zoom
+ const depth=orbitPose.depth=zoomDistance(zoom)
  const k=T.MathUtils.smootherstep(Math.log(depth/RE),Math.log(16),Math.log(.14*AU/RE))
- const center=orbitPose.center=T.MathUtils.smootherstep(depth/AU,1.05,4.22)
+ const center=orbitPose.center=T.MathUtils.smootherstep(depth,solarStart,solarEnd)
  orbitPose.far=T.MathUtils.smootherstep(depth/AU,.19,1.12)
  // Carry only the change in longitude while pulling back. A paused
  // calendar never rotates the camera in azimuth, whatever the date.

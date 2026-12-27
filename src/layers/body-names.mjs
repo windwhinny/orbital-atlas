@@ -1,7 +1,7 @@
 // Angular-size labels are optional. The textured lunar sphere and solar disk
 // retain their physical sizes and remain visible when labels are switched off.
 export function createBodyNames({T,scene}){
- function label(text,tint){
+ function label(text,tint,locate=false){
   const canvas=document.createElement('canvas')
   canvas.width=256;canvas.height=192
   const g=canvas.getContext('2d')
@@ -11,6 +11,11 @@ export function createBodyNames({T,scene}){
   for(let i=0;i<4;i++){
    const a=i*Math.PI/2
    g.beginPath();g.arc(64,48,14,a-.43,a+.43);g.stroke()
+  }
+  if(locate){
+   const light=g.createRadialGradient(64,48,1.6,64,48,12)
+   light.addColorStop(0,tint);light.addColorStop(1,tint+'00')
+   g.fillStyle=light;g.fillRect(52,36,24,24)
   }
   g.textAlign='center';g.textBaseline='middle'
   g.font='500 16px system-ui,sans-serif';g.fillStyle=tint
@@ -22,6 +27,7 @@ export function createBodyNames({T,scene}){
   return sprite
  }
  const moonTag=label('月球','#d3e5ff'),sunTag=label('太阳','#fff0c6')
+ const earthMark=label('地球','#96d7ff',true),moonMark=label('月球','#e0ebfc',true)
  function update(tag,position,visible){
   tag.visible=visible
   if(!visible)return
@@ -29,5 +35,5 @@ export function createBodyNames({T,scene}){
   tag.position.copy(position).multiplyScalar(.98)
   tag.scale.set(128*scale,96*scale,1)
  }
- return {sunTag,moonTag,update}
+ return {sunTag,moonTag,earthMark,moonMark,update}
 }

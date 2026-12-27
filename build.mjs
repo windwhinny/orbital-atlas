@@ -19,7 +19,7 @@ for(const dir of readdirSync('src').sort()){
 }
 const files=`runtime/setup runtime/entities layers/guides runtime/state motion/calendar motion/clock
  ui/drawing ui/glass ui/controls ui/layout runtime/commands camera/flight layers/environment
- camera/horizon camera/orbit camera/astronomy runtime/teaching input/desktop input/xr runtime/frame`
+ camera/horizon camera/zoom camera/orbit camera/astronomy runtime/teaching input/desktop input/xr runtime/frame`
 for(const name of files.split(/\s+/)){
  bundle+='\n// '+name+'\n'+readFileSync('src/'+name+'.js','utf8')+'\n'
  if(name==='runtime/state')bundle+='const scenes=Object.assign({},...['+presets+'].map(make=>make({earthView,lunarView})))\n'

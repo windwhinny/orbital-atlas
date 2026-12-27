@@ -1,0 +1,91 @@
+// One logarithmic travel coordinate. Leave room for fine adjustments near
+// Earth, at lunar distance and at the annual orbit, crossing empty space faster.
+const baseDistance=4.14*RE,zoomExtra=7.1
+const minZoom=baseDistance*Math.exp(zoomExtra)/(4.35*AU)
+function zoomDistance(zoom){
+ const s=-Math.log(zoom)
+ const extra=3*T.MathUtils.smootherstep(s,0,1.04)+(zoomExtra-3)*T.MathUtils.smootherstep(s,1.37,2.45)
+ return baseDistance*Math.exp(s+extra)
+}
+function isOrbitCamera(){
+ return camera.section===1||camera.section===2&&!camera.focus&&!camera.nearby&&!camera.view
+}
+function moonOrbitOpacity(depth){
+ const d=depth/D
+ return T.MathUtils.smoothstep(d,1.15,2.6)*(1-T.MathUtils.smoothstep(d,7,15))
+}
+let scaleLabel=''
+function updateScaleLabel(){
+ const {depth,center}=orbitPose
+ const name=center>=.5?'日地':moonOrbitOpacity(depth)>.5?'地月':''
+ if(name!==scaleLabel){scaleLabel=name;invalidate()}
+}
+
+// Separate entry and release thresholds keep wheel noise from repeatedly
+// flipping the target. Crossing a threshold finishes the ride even at rest.
+const enterSolar=Math.exp(-2.25),leaveSolar=Math.exp(-2.85)
+const solarStart=zoomDistance(enterSolar),solarEnd=zoomDistance(leaveSolar)
+let zoomGoal=null,opticalGoal=null,outward=0
+function cancelZoom(){zoomGoal=opticalGoal=null;outward=0}
+function queueZoom(factor){
+ if(zoomGoal!==null&&(factor-1)*(zoomGoal-camera.zoom)<0)cancelZoom()
+ let goal=T.MathUtils.clamp((zoomGoal??camera.zoom)*factor,minZoom,1.75)
+ if(factor<1&&goal<=enterSolar)goal=minZoom
+ if(factor>1&&camera.zoom<enterSolar&&goal>=leaveSolar)goal=Math.max(goal,enterSolar)
+ zoomGoal=goal
+}
+function zoomBy(factor){
+ if(factor===1||!(factor>0))return
+ if(isOrbitCamera()){queueZoom(factor);return}
+ if(camera.section!==2)return
+ if(camera.focus===2&&!camera.view&&(camera.lens>1||opticalGoal!==null||factor>1)){
+  // Consume the optical range first. Preserve any excess travel below 1×.
+  if(opticalGoal!==null&&(factor-1)*(opticalGoal-camera.lens)<0)opticalGoal=null
+  opticalGoal=Math.min(50,(opticalGoal??camera.lens)*factor)
+  if(factor>1)outward=0
+  return
+ }
+ pullBack(factor)
+}
+function pullBack(factor){
+ const {view}=camera
+ if(factor>1&&!view){outward=0;return}
+ // Ignore a tiny accidental trackpad motion, but accept a wheel notch.
+ const gate=.075
+ outward+=Math.abs(Math.log(factor))
+ if(outward<gate)return
+ const rest=Math.sign(factor-1)*Math.max(0,outward-gate)
+ // The explicit pair and Sun diagrams already start at large distances.
+ // Join the shared path at that distance, never dive to the surface first.
+ const zoom=view===1?Math.exp(-1.04):view===2?enterSolar:1
+ transition(()=>Object.assign(camera,earthView,{zoom}),true)
+ invalidate()
+ if(view===2&&factor<1)queueZoom(factor)
+ else if(rest)queueZoom(Math.exp(rest))
+}
+function advanceZoom(dt){
+ if(opticalGoal!==null){
+  const target=Math.max(1,opticalGoal),gap=Math.log(target/camera.lens)
+  const step=Math.min(dt,.04)*6
+  const prev=camera.lens
+  camera.lens*=Math.exp(T.MathUtils.clamp(gap*(-Math.expm1(-dt*20)),-step,step))
+  if(Math.abs(gap)<.001){
+   const remainder=opticalGoal
+   camera.lens=target;opticalGoal=null
+   if(remainder<1)pullBack(remainder)
+  }
+  if(Math.round(10*prev)!==Math.round(10*camera.lens)||camera.lens===1)invalidate()
+  return
+ }
+ if(zoomGoal===null||flight?.pullback)return
+ if(!isOrbitCamera()){cancelZoom();return}
+ const gap=Math.log(zoomGoal/camera.zoom)
+ // Keep the bearing acquired during orbital playback when returning.
+ if(gap>0&&heading){camera.yaw+=heading;heading=0}
+ const s=-Math.log(camera.zoom)
+ const pair=T.MathUtils.smoothstep(s,.58,.96)*(1-T.MathUtils.smoothstep(s,1.36,1.7))
+ const speed=1.68-.86*pair-.94*T.MathUtils.smoothstep(s,2,2.32)
+ const step=Math.min(.045,dt)*speed
+ camera.zoom*=Math.exp(T.MathUtils.clamp(gap*(-Math.expm1(-dt*13)),-step,step))
+ if(Math.abs(gap)<.00015){camera.zoom=zoomGoal;cancelZoom()}
+}

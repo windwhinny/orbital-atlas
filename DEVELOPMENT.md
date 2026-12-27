@@ -12,6 +12,7 @@ node check-state.cjs
 node check-teaching.cjs
 node check-months.cjs
 node check-celestial.cjs
+node check-zoom.cjs
 ```
 
 Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipalign、apksigner 的工具目录。运行 `bash build.sh` 生成 `.build/Earth.apk`。可以设置 ANDROID_TOOLS 和 ANDROID_JAR，默认使用 W 下的 android-14 和 android-34/android.jar。W 默认指向 .local。本机开发签名位于 W/dev.jks，缺失会自动生成新开发签名。覆盖安装需要原签名。请勿提交开发密钥或将它用于生产发布。
@@ -44,7 +45,9 @@ Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipali
 
 ## 连续缩放与公转月份
 
-`camera/orbit.js` 将滚轮、捏合和摇杆输入合并为一个缩放目标，逐帧在对数尺度上逼近。默认视角与太阳系面包屑共用同一套相机和投影。中间距离逐渐采用黄道面参考系，按黄经增量处理跨年。在 1.05 至 4.22 AU 之间用五次平滑插值将观察中心从地球移向太阳。日地距离、天体半径、播放状态和图层设置均不随缩放改变。
+`camera/zoom.js` 合并滚轮、捏合和摇杆输入。地球望月的光学缩放先退到 1×。近景退出的累计对数阈值为 0.075。`camera/flight.js` 从当前实际姿态插值到默认视角，用时约 1.12 秒。此时保留尚未执行的缩放量，抵达地球后继续。手动切换视角会取消待执行的缩放。
+
+`camera/orbit.js` 用同一台相机计算默认视角和太阳系面包屑。地月距离附近保留细调范围。月球轨道与月球共用姿态、倾角和距离，并随观察距离淡入淡出。拉远到约 1.67 AU 时触发日心取景，反向拉近到约 3.69 AU 时触发地心取景。观察中心沿日地连线做五次平滑插值。触发后可松手，反向滚动可中断。日地距离、天体半径、运动与图层状态不随缩放改变。运行 `check-zoom.cjs` 可验证真实滚轮输入、反向缩放和两种起始视角，支持通过 ATLAS_URL 指定本机预览地址。
 
 `layers/orbit-calendar.mjs` 首次显示月份时加载。近景方向提示的引线连接到相应方向的轨道点。日心轨道基底与 orbitPose.path 保持一致，月份刻度的位置由 `motion/calendar.js` 的 longitudeAt 按月初和月中计算。当前月切换复用预生成的弧段和字形图集，月名、太阳、地球标记共用一个绘制批次。投影与碰撞处理使用面板逻辑像素。桌面命中检测使用最终标签位置。运行 check-months.cjs 时可以设置 ATLAS_URL 以检查本机 HTTP 服务。
 

@@ -51,6 +51,7 @@ function sidebars(){
  const h=camera.focus===2?238:204,x=26,y=(H-h)/2,w=158
  glass(x,y,w,h,23)
  label('视角',x+20,y+23,17,white,'left',600)
+ if(scaleLabel&&isOrbitCamera())label(scaleLabel,x+w-18,y+23,14,cyan,'right')
  cams.forEach((name,i)=>{
   const id='camera'+i,top=y+40+i*39,active=i===camera.focus&&!camera.view&&!camera.nearby
   pill(id,x+9,top+2,w-18,35,active)

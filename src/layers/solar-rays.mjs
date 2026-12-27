@@ -80,6 +80,8 @@ export function createSolarRays({T,frame,scene,RE,RS,AU}){
  const north=new T.Vector3(0,0,1),inverse=new T.Quaternion(),halfTurn=new T.Quaternion().setFromAxisAngle(north,Math.PI)
  function sync(observer,sunPosition,dt,wideMix,longitude){
   // Keep the distribution in the orbital frame while the user orbits the globe.
+  // An arrowhead can fill the viewport while flying past it in low orbit.
+  tips.material.opacity=.86*T.MathUtils.smoothstep(frame.position.length()/RE,1.35,2.75)
   inverse.copy(frame.quaternion).invert()
   node.quaternion.copy(inverse).multiply(observer).multiply(halfTurn)
   if(halo.visible){

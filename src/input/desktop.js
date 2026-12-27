@@ -3,13 +3,6 @@ let held=null,vx=0,vy=0,lastDrag=0
 function rotateCamera(dx,dy){
  camera.yaw+=dx;camera.pitch+=dy
 }
-function zoomBy(factor){
- if(isOrbitCamera())queueZoom(factor)
- else if(camera.focus===2&&!camera.view){
-  camera.lens=T.MathUtils.clamp(camera.lens*factor,1,50)
-  invalidate()
- }else camera.zoom=T.MathUtils.clamp(camera.zoom*factor,.42,1.75)
-}
 function stopInertia(){vx=vy=0}
 function glide(dt){
  if(pts.size||held!==null||(!vx&&!vy))return

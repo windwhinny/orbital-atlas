@@ -21,7 +21,7 @@ function syncLayers(dt){
  const {focus,section}=camera
  const surface=frame.visible&&section===2&&!camera.view
  const {dec,climateMonth,month,longitude}=calendar(motion.day)
- U.closeView.value=+(focus!==0||camera.nearby);U.nightOn.value=+layers.night;U.cloudsOn.value=+layers.clouds
+ U.nightOn.value=+layers.night;U.cloudsOn.value=+layers.clouds
  U.heat.value=layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
  lines.visible=surface&&layers.axis
  directRing.position.y=Math.sin(dec)*1.012;directRing.scale.setScalar(Math.cos(dec)*1.012)
@@ -29,10 +29,10 @@ function syncLayers(dt){
  directRing.visible=latBand.children[1].visible=latBand.children[2].visible=layers.heat
  polar.visible=latBand.children[4].visible=layers.axis&&focus===0
  const {depth,far,path}=orbitPose
- const orbital=depth>0
+ const orbital=depth>0&&frame.position.z<-RE
  if(orbital)syncOrbitPose(longitude)
  ecliptic.sync(layers.axis&&orbital,far,observer,frame,axis,motion.tilt,longitude,layers.markers)
- if(orbital&&layers.markers&&(layers.axis||depth>32*RE)){
+ if(orbital&&layers.markers&&(layers.axis||depth>15*D)){
   if(!orbitCalendar)orbitCalendar=createOrbitCalendar({T,scene,AU,RE,starts,midpoints,longitudeAt})
   const bottom=section===1?113:tab===1||tab===2?248:tab===0||tab===3?166:95
   orbitCalendar.update({path,frame,month,longitude,height:H,width:W,fov:cam.fov,depth,far,

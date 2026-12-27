@@ -28,7 +28,7 @@ function astronomy(){
   magnify.value=lens
   // Eclipse alignment is observed from the subsolar point. For a Moon observation
   // retain the Earth limb and include the parallax of the observer above it.
-  const up=Math.atan((lens===1?.187:.073)/lens)
+  const up=Math.atan(T.MathUtils.lerp(.187,.073,T.MathUtils.smoothstep(lens,1,1.65))/lens)
   aimWorld.set(0,Math.sin(up),-Math.cos(up))
   if(solar)frame.position.copy(aimWorld).multiplyScalar(-(RE+.002))
   else horizon()
@@ -71,7 +71,10 @@ function positionBodies(looking){
  moon.quaternion.copy(observer).multiply(scratchRotation.setFromAxisAngle(eZ,Math.atan2(moonAxis.y,moonAxis.x)))
  moon.quaternion.multiply(scratchRotation.setFromAxisAngle(eY,-Math.asin(moonAxis.z)))
  moon.quaternion.multiply(scratchRotation.setFromAxisAngle(eX,pi/2))
- path.visible=looking&&view===1
+ // The lunar orbit is visible at its physical scale on the same dolly.
+ const pair=moonOrbitOpacity(orbitPose.depth)
+ path.visible=looking&&view===1||pair>0&&layers.markers
+ path.material.opacity=looking?.5:.75*pair
  if(path.visible){
   path.position.copy(frame.position);path.scale.setScalar(bodies.moon.length())
   path.quaternion.copy(observer).multiply(bodies.orbitTilt).multiply(scratchRotation.setFromAxisAngle(eX,pi/2))
@@ -92,7 +95,11 @@ function positionBodies(looking){
  const overlap=names&&moon.position.angleTo(sunBall.position)<.068
  bodyNames.update(bodyNames.sunTag,sunBall.position,names&&clear&&!overlap)
  const moonClear=orbitPose.depth<5*D||moon.position.angleTo(frame.position)>.057
- bodyNames.update(bodyNames.moonTag,moon.position,names&&moonClear&&diskVisible(moon.position,RM))
+ const trackMoon=names&&moonClear&&diskVisible(moon.position,RM)
+ const locateMoon=pair>0
+ bodyNames.update(bodyNames.moonTag,moon.position,trackMoon&&!locateMoon)
+ bodyNames.update(bodyNames.moonMark,moon.position,trackMoon&&locateMoon)
+ bodyNames.update(bodyNames.earthMark,frame.position,names&&!layers.axis&&orbitPose.depth>55*RE&&orbitPose.depth<=15*D)
  lookNormal.copy(sunBall.position).normalize().negate()
  corona.visible=clear
  corona.quaternion.setFromUnitVectors(eZ,lookNormal)

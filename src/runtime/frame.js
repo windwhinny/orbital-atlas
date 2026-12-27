@@ -3,11 +3,13 @@ function renderWorld(dt){
  const looking=section===2&&focus===2
  magnify.value=1;targets.forEach(x=>x.visible=false)
  visitor.visible=nearby&&section===2
+ if(visitor.visible)visitor.scale.setScalar(1)
  frame.visible=!looking||!!view||lens===1
  lunar.visible=ready&&section!==0
  dot.visible=layers.markers&&layers.night&&frame.visible&&focus===0&&section===2&&camera.zoom>.51
  northArrow.visible=glow.visible=corona.visible=false
  U.horizonLight.value=0
+ U.closeView.value=+(focus!==0||nearby)
  bodies.sample(motion)
  earthBasis()
  space()
@@ -17,6 +19,7 @@ function renderWorld(dt){
  else orbitObserver()
  animateCamera(dt)
  positionBodies(looking)
+ updateScaleLabel()
  syncLayers(dt);indicators()
  if(bindings.sync()&&director.note&&!motion.orbiting)invalidate()
 }

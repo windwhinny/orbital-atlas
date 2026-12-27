@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs && node check-state.cjs && node check-teaching.cjs && node check-celestial.cjs && node check-months.cjs",
+    "test": "node build.mjs && node check-state.cjs && node check-teaching.cjs && node check-celestial.cjs && node check-months.cjs && node check-zoom.cjs",
     "apk": "bash build.sh"
   },
   "devDependencies": {
