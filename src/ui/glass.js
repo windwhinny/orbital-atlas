@@ -1,0 +1,142 @@
+// The backdrop contains only world objects. It never samples the interface itself.
+// Share a small cyclopean capture between the two eyes and reproject each eye's rays.
+const frosted=group(scene),panes=[],glassQuad=new T.PlaneGeometry(1,1)
+const envScene=new T.Scene(),envCamera=new T.PerspectiveCamera(48,1,.025,2e9)
+envScene.background=scene.background
+const backdrop=new T.WebGLRenderTarget(288,180,{minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+const proxies=[sky,starfield,globe,haze,moon,sunBall].map(source=>{
+ const copy=source.isPoints?new T.Points(source.geometry,source.material):new T.Mesh(source.geometry,source.material)
+ copy.matrixAutoUpdate=false;envScene.add(copy)
+ return {source,copy}
+})
+const lightDir=new V(-1,0,0),panelEye=new V(),invFrame=new T.Quaternion(),invMat=new T.Matrix4()
+const glassCommon={
+ backgroundMap:{value:backdrop.texture},illumination:{value:lightDir},eyeOffset:{value:panelEye},
+ inversePanel:{value:new T.Matrix3()},immersive:{value:false},screenSize:{value:new T.Vector2()},screenAspect:{value:1.6}
+}
+let paneCount=0,lastCapture=-1,dirtyGlass=true
+const paneVertex=`
+ uniform bool immersive;
+ uniform vec4 bounds;
+ uniform vec2 screenSize;
+ varying vec2 at;
+ varying vec2 screenUV;
+ varying vec3 eyeRay;
+ void main(){
+  at=uv;
+  screenUV=(bounds.xy+uv*bounds.zw)/screenSize;
+  vec4 world=modelMatrix*vec4(position,1.);
+  eyeRay=world.xyz-cameraPosition;
+  gl_Position=immersive?projectionMatrix*viewMatrix*world:vec4(screenUV*2.-1.,0.,1.);
+ }`
+const paneFragment=`
+ uniform sampler2D backgroundMap;
+ uniform vec3 illumination,eyeOffset;
+ uniform vec4 bounds;
+ uniform vec2 screenSize;
+ uniform float curvature,screenAspect;
+ uniform bool immersive;
+ uniform mat3 inversePanel;
+ varying vec2 at,screenUV;
+ varying vec3 eyeRay;
+ void main(){
+  vec2 dim=bounds.zw;
+  vec2 p=(at-.5)*dim;
+  vec2 b=dim*.5-vec2(curvature+2.);
+  vec2 d=abs(p)-b;
+  float edge=length(max(d,0.))+min(max(d.x,d.y),0.)-curvature;
+  float aa=max(.65,.68*fwidth(edge));
+  float alpha=1.-smoothstep(-aa,aa,edge);
+  if(alpha<.001)discard;
+  vec2 n=normalize(max(d,0.)*sign(p)+vec2(.00001));
+  vec2 pUV=screenUV;
+  if(immersive){
+   vec3 v=inversePanel*eyeRay;
+   pUV=.5+v.xy/(vec2(1.6,1.)*max(-v.z,.02));
+  }
+  // Diffuse, bevel and rim share one light vector in the plane's own basis.
+  vec2 center=(bounds.xy+.5*dim)/screenSize-.5;
+  vec2 lateral=illumination.xy+min(illumination.z,0.)*center*vec2(screenAspect,1.)*.84;
+  lateral+=eyeOffset.xy*.13;
+  vec2 L=normalize(lateral+vec2(-.0001,.0002));
+  float inc=clamp(.20+.80*length(lateral),.0,1.);
+  float grad=clamp(.5+dot(p,L)/max(dot(dim,abs(L)),1.),0.,1.);
+  float pool=smoothstep(.04,1.,grad)*inc;
+  // A broad reflected streak crosses the face and continues through the rim.
+  vec2 across=vec2(-L.y,L.x);
+  float glint=exp(-12.*pow(abs(dot(screenUV-.5,across)-.23*illumination.z),2.));
+  float beam=glint*pool;
+  float facing=clamp(dot(n,L),0.,1.);
+  float edgeLift=exp(min(0.,edge)*.12);
+  vec2 refractUV=pUV-n*(edgeLift*3.)/screenSize;
+  vec2 blur=vec2(11.)/screenSize;
+  vec3 skyColor=texture2D(backgroundMap,refractUV).rgb*.2;
+  for(int i=0;i<8;i++){
+   float a=float(i)*2.399963;
+   vec2 q=vec2(cos(a),sin(a))*sqrt(float(i)+1.)*.53;
+   skyColor+=texture2D(backgroundMap,refractUV+q*blur).rgb*.10;
+  }
+  float lum=dot(skyColor,vec3(.2126,.7152,.0722));
+  vec3 base=vec3(.059,.078,.107)+mix(skyColor,vec3(lum),.28)*.68/(1.+lum*1.52);
+  vec3 tint=vec3(.96,.99,1.);
+  base+=tint*(.014+.063*pool+.026*grad)+vec3(1.,.985,.93)*beam*.058;
+  base+=vec3(1.,.972,.89)*edgeLift*(.016+.067*pow(facing,3.)*inc);
+  float grain=fract(52.982*fract(dot(floor(screenUV*screenSize*1.2),vec2(.06711,.00584))));
+  base+=(grain-.5)*.012;
+  float line=1.-smoothstep(.05,.28+aa*.84,abs(edge+.52));
+  float rim=.085+.15*pool+.41*pow(facing,4.)*inc+.04*grad+.26*beam;
+  base=mix(base,tint,clamp(line*rim,0.,.84));
+  gl_FragColor=vec4(base,alpha*.84);
+ }`
+function glass(x,y,w,h,radius=18){
+ let o=panes[paneCount]
+ if(!o){
+  const mat=new T.ShaderMaterial({
+   uniforms:{...glassCommon,bounds:{value:new T.Vector4()},curvature:{value:0}},
+   vertexShader:paneVertex,fragmentShader:paneFragment,transparent:true,depthWrite:false,depthTest:false
+  })
+  o=new T.Mesh(glassQuad,mat);o.frustumCulled=false;o.renderOrder=90
+  panes.push(o);frosted.add(o)
+ }
+ paneCount++
+ const u=o.material.uniforms
+ u.bounds.value.set(x-2,H-y-h-2,w+4,h+4);u.curvature.value=Math.min(radius,h/2)
+ o.position.set(((x+w/2)/W-.5)*2.32,(.5-(y+h/2)/H)*1.45,0)
+ o.scale.set((w+4)/W*2.32,(h+4)/H*1.45,1)
+ o.visible=true
+}
+function illuminate(t,xr){
+ glassCommon.immersive.value=xr
+ glassCommon.screenSize.value.set(W,H);glassCommon.screenAspect.value=W/H
+ frosted.position.copy(panel.position);frosted.quaternion.copy(panel.quaternion)
+ invFrame.copy(xr?panel.quaternion:cam.quaternion).invert()
+ lightDir.copy(bindings.sunlight)
+ lightDir.applyQuaternion(invFrame).normalize()
+ if(xr){
+  panelEye.copy(r.xr.getCamera().position).sub(panel.position).applyQuaternion(invFrame)
+ }else panelEye.set(0,0,0)
+ invMat.makeRotationFromQuaternion(invFrame)
+ glassCommon.inversePanel.value.setFromMatrix4(invMat)
+ if(!dirtyGlass&&t>=lastCapture&&t-lastCapture<(flight?42:xr?105:72))return
+ dirtyGlass=false;lastCapture=t
+ if(xr){
+  envCamera.position.copy(r.xr.getCamera().position);envCamera.quaternion.copy(panel.quaternion)
+  envCamera.fov=53.130102;envCamera.aspect=1.6
+ }else{
+  envCamera.position.copy(cam.position);envCamera.quaternion.copy(cam.quaternion)
+  envCamera.fov=cam.fov;envCamera.aspect=cam.aspect
+ }
+ envCamera.updateProjectionMatrix()
+ for(const {source,copy} of proxies){
+  let visible=true
+  for(let p=source;p;p=p.parent)if(!p.visible){visible=false;break}
+  copy.visible=visible
+  if(visible){source.updateWorldMatrix(true,false);copy.matrix.copy(source.matrixWorld);copy.matrixWorldNeedsUpdate=true}
+ }
+ const wasXR=r.xr.enabled,old=r.getRenderTarget()
+ try{
+  r.xr.enabled=false;r.setRenderTarget(backdrop);r.render(envScene,envCamera)
+ }finally{
+  r.setRenderTarget(old);r.xr.enabled=wasXR
+ }
+}

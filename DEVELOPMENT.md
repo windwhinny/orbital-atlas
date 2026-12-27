@@ -1,0 +1,67 @@
+# 星野 0.9 开发约定
+
+## 本地运行
+
+在仓库根目录运行 `node build.mjs`，然后打开 `assets/index.html`。桌面预览只需 Node 20+ 和浏览器。源码包已附带编译后的脚本。Git 忽略生成文件 `assets/app.js`，每个工作树单独生成，避免多个开发者修改同一个产物。
+
+安装 `puppeteer-core` 后运行以下测试。Mac 默认使用 Google Chrome，其他环境通过 CHROME_BIN 指定路径。
+
+```sh
+node build.mjs
+node check-state.cjs
+node check-teaching.cjs
+```
+
+Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipalign、apksigner 的工具目录。运行 `bash build.sh` 生成 `.build/Earth.apk`。可以设置 ANDROID_TOOLS 和 ANDROID_JAR，默认使用 W 下的 android-14 和 android-34/android.jar。W 默认指向 .local。本机开发签名位于 W/dev.jks，缺失会自动生成新开发签名。覆盖安装需要原签名。请勿提交开发密钥或将它用于生产发布。
+
+## 并行开发
+
+每人使用一个分支和工作树。比如在仓库根目录运行 `git worktree add ../atlas-moon -b feature/moon`。每个工作树有独立的 .build 目录，Android 工具和密钥可通过 W 复用。
+
+| 目录 | 负责内容 | 约定 |
+| --- | --- | --- |
+| src/scenes | 六个场景各一个文件 | 每个工厂返回按编号索引的增量配置。只写需要改的字段，annotation 可省略 |
+| src/lessons | 分步课程、插入问题、恢复 | 课程数据和播放器分开。播放器通过 enter、save、restore 调用运行时 |
+| src/annotation | 锚点、投影、指引线、卡片、校验 | 不改动运动、图层、相机。锚点读取渲染后的世界变换 |
+| src/entities | 地球、日月、卫星与空间站 | 每个实体工厂显式接收 Three.js 与父节点等依赖 |
+| src/camera | 观察位置、望远镜、飞行插值 | 不通过课程名推断视角 |
+| src/motion | 独立计时、日期和帧数据 | 通过 bindings 提供太阳方向和文案读数 |
+| src/layers | 图层与辅助几何 | 复用实体坐标系，太阳风在顶点着色器计算 |
+| src/ui 和 src/input | 面板、命中区、鼠标、触摸和手柄 | 同一套逻辑坐标，玻璃渐变和高光共享光向量 |
+| src/runtime | 持久状态、命令、组装和主循环 | 只在这里接线。常规场景对三组对象分别执行 Object.assign |
+
+`.mjs` 文件导出自包含的命名函数，由构建器自动发现。使用参数传依赖，避免依赖文件级闭包或外部导入。函数名全局唯一。新增场景还需在 ui/drawing、ui/controls 和名称表注册入口。原有渲染流程中的 `.js` 片段仍共享同一脚本作用域，顺序在 build.mjs 里声明。
+
+## 帧更新
+
+输入写状态。每帧推进时钟，更新相机、天体和图层，再取太阳方向并投影当前锚点，最后绘制玻璃和世界。没有为跨模块属性安装监听器。指示线和光点使用一个局部四边形及片元着色器。VR 两眼共用面板，锚点按头部中心视线与面板的交点定位。近距离观察可能有双眼视差，需在设备上评估。
+
+静态卡片缓存换行结果。只移动箭头时不重传 HUD 文字纹理。连续公转时，VR 日期文本每约 110 毫秒更新一次，手动拖动按帧刷新。浏览器软件 WebGL 微基准测得，开启地磁场及太阳风时，syncLayers 的中位单次 CPU 耗时由约 14.6 微秒降至 0.08 微秒。该结果不包含 GPU、合成和头显显示耗时。
+
+## 接入讲解 Agent
+
+页面提供本地 `window.orbitalAtlas`。接入方负责生成结构化数据，应用校验锚点、类型、内容长度和允许绑定的字段。每次显示一条主标注，可附带另一个脉冲目标。外部数据不执行脚本，不提供任意状态写入权限。
+
+```js
+const atlas = window.orbitalAtlas
+atlas.listAnchors()
+atlas.annotate({
+  id: 'explain-earth-tilt',
+  type: 'callout',
+  anchor: 'earth.axis.tilt',
+  placement: 'auto',
+  content: {
+    title: '地轴倾角',
+    value: '{{earth.axialTilt}}°',
+    description: '观察地轴与公转轨道面垂线之间的角度。'
+  },
+  highlight: {type:'pulse',target:'earth.northPole'}
+})
+atlas.clear()
+```
+
+- `annotate` 替换当前标注并退出课程编排，保留当前观察参数。通用卡片可用 callout、label、measurement，caption 仅显示卡片。marker、highlight 和 arrow 支持无文字指示。region 在地球表面标出圆形区域，radius 是 1 到 80 度的地心角半径。
+- `placement` 支持 auto、left、right。自动布局会在目标接近面板时换边。被地球遮挡或目标离开面板范围时，指示线收起。
+- 文案可绑定 earth.axialTilt、earth.date、beijing.noon、beijing.hours。北京计算用北纬 40°、东经 116° 近似。标题、读数、说明分别限制为 24、40、72 个字符。
+- `play()` 开始北京课。通过 `pause()`、`next()`、`previous()`、`resume()` 控制讲解，`status()` 读取步骤、播放状态和锚点。调用 `interrupt(标注对象)` 插入问题，`resume()` 返回先前步骤和播放状态。仅支持一层插入。用 `clear()` 关闭讲解并恢复开课前状态。
+- 本版只有本地示范问题和数据接口，尚未接入外部模型、麦克风或语音合成。

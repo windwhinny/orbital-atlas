@@ -1,0 +1,42 @@
+const $=id=>document.getElementById(id), T=THREE, scene=new T.Scene(), cam=new T.PerspectiveCamera(48,1,.025,2e9)
+const r=new T.WebGLRenderer({logarithmicDepthBuffer:true,antialias:true,alpha:false})
+document.body.prepend(r.domElement)
+r.xr.enabled=true
+r.xr.setReferenceSpaceType('local')
+scene.background=new T.Color(0x02050c)
+const frame=new T.Group(),axis=new T.Group(),world=new T.Group()
+scene.add(frame);frame.add(axis);axis.add(world)
+axis.rotation.z=-23.44*Math.PI/180
+let ready=false
+function size(){
+ if(r.xr.isPresenting)return
+ r.setPixelRatio(Math.min(devicePixelRatio,1.7));r.setSize(innerWidth,innerHeight)
+ cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+}
+size();onresize=size
+const stars=[]
+for(let i=0;i<5800;i++)stars.push(...new T.Vector3().randomDirection().multiplyScalar(1.4e9).toArray())
+const starfield=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(stars,3)),new T.PointsMaterial({size:1600000,color:0xb2d5ff,opacity:.6,transparent:true}));scene.add(starfield)
+const U={closeView:{value:0},horizonLight:{value:0},nightOn:{value:1},climateMonth:{value:0},sun:{value:new T.Vector3()},heat:{value:0},decl:{value:0},drift:{value:0},cloudsOn:{value:1}}
+const RE=6371, RM=1737.4, RS=695700, AU=149597870.7, D=384400, R0=RE+400
+
+const magnify={value:1}
+function optical(m){
+ m.onBeforeCompile=shader=>{
+  shader.uniforms.mag=magnify
+  shader.vertexShader='uniform float mag;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.xy=gl_Position.xy*mag+projectionMatrix[2].xy*gl_Position.w*(mag-1.);')
+ }
+}
+const V=T.Vector3, pi=Math.PI, rad=pi/180, tau=pi*2
+const mesh=(parent,geo,color,x=0,y=0,z=0)=>{
+ const m=new T.Mesh(geo,new T.MeshBasicMaterial({color}));parent.add(m);m.position.set(x,y,z);return m
+}
+function group(parent){const g=new T.Group();parent.add(g);return g}
+const ball=new T.SphereGeometry(1,64,40)
+const sky=mesh(scene,ball,0x838ca5);sky.scale.setScalar(1.6e9);sky.material.side=T.BackSide;sky.rotation.z=.55
+function ring(parent,radius,color,opacity=.5){
+ const p=Array.from({length:128},(_,i)=>new V(radius*Math.cos(i*pi/64),0,radius*Math.sin(i*pi/64)))
+ const o=new T.LineLoop(new T.BufferGeometry().setFromPoints(p),new T.LineBasicMaterial({color,transparent:true,opacity}))
+ parent.add(o);return o
+}
+const box=(p,w,h,d,col,x,y,z)=>mesh(p,new T.BoxGeometry(w,h,d),col,x,y,z)
