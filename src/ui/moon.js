@@ -38,19 +38,13 @@ function moonPanels(){
  },camera.lens>1,15)
  else for(let i=0;i<2;i++)
   tool('face'+i,x+9+71*i,y+124,69,35,i?'背面':'正面',()=>lunarViewpoint(0,i*pi),false,15)
- const right=W-170,top=H/2-101
- glass(right,top,144,202,22)
- label('图层',right+19,top+23,17,white,'left',600)
- icon('reset',right+118,top+23,16,muted)
- zone('resetMoon',right+95,top+3,43,38,()=>Object.assign(layers,moonLayers))
- const options=[['moonShadow','阴影','day'],['terminator','晨昏线','lunar'],['relief','地形起伏','seasons'],['moonMarkers','标记','sight']]
- options.forEach(([key,name,symbol],i)=>{
-  const on=layers[key],row=top+44+i*37,id='moonLayer'+i
-  pill(id,right+9,row,126,33,on)
-  icon(symbol,right+30,row+16,18,on?ink:muted)
-  label(name,right+49,row+16,16,on?ink:white,'left')
-  zone(id,right+6,row,132,35,()=>layers[key]=!layers[key])
- })
+ const right=W-170,top=H/2-44,on=layers.moonMarkers
+ glass(right,top,144,88,22)
+ label('图层',right+19,top+22,17,white,'left',600)
+ pill('moonMarkers',right+9,top+40,126,36,on)
+ icon('sight',right+30,top+58,18,on?ink:muted)
+ label('标记',right+49,top+58,16,on?ink:white,'left',on?580:400)
+ zone('moonMarkers',right+6,top+38,132,41,()=>flipLayer('moonMarkers'))
  const bar=W/2-136
  glass(bar,20,272,48,24)
  for(let i=0;i<2;i++){

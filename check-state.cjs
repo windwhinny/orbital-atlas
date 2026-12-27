@@ -29,10 +29,36 @@ const {pathToFileURL}=require('url'),path=require('path')
    const places=actions.filter(a=>a.id.startsWith('lesson'))
    check(places.length===6&&places.every(a=>a.x>320&&a.x+a.w<W-320&&a.y+a.h<90),'top bar gutters')
    check(actions.filter(a=>a.id.startsWith('motion')).every(a=>a.y>H-90),'bottom controls')
-   const layerKeys=['heat','satellites','axis','field','wind','rays']
-   check(earthLayerRows.length===6&&actions.filter(a=>a.id.startsWith('layer')).length===6,'compact layers')
-   check(!actions.some(a=>['layer0','layer7','teach'].includes(a.id)),'removed controls')
+   const layerKeys=['heat','satellites','axis','field','wind','rays','geography']
+   check(earthLayerRows.length===7&&actions.filter(a=>a.id.startsWith('layer')).length===7,'compact layers')
+   check(!actions.some(a=>['layer0','teach'].includes(a.id)),'removed controls')
    check(!('night' in layers||'clouds' in layers||'nightOn' in U||'cloudsOn' in U),'permanent lighting and clouds')
+   // Turn the globe all the way around and tip it to see both polar regions.
+   const positions={...camera},seen=new Set()
+   for(const pitch of [-1.35,-.7,0,.7,1.35]){
+    for(let i=0;i<24;i++){
+     Object.assign(camera,{pitch,yaw:i*pi/12})
+     renderWorld(0)
+     const q=frame.quaternion.clone().multiply(axis.quaternion).multiply(world.quaternion)
+     const shown=geography.sites.filter(s=>s.visible)
+     for(const a of shown){
+      seen.add(a.name)
+      const normal=a.dir.clone().applyQuaternion(q)
+      check(normal.dot(frame.position)<-RE,'backside geography')
+      for(const b of shown)if(a!==b)check(Math.abs(a.x-b.x)>(a.width+b.width)*.5||Math.abs(a.y-b.y)>20,'overlapping geography')
+     }
+    }
+   }
+   check(seen.size===12&&['亚洲','欧洲','非洲','大洋洲','南极洲','南美洲','北美洲','太平洋','大西洋','印度洋','北冰洋','南大洋'].every(n=>seen.has(n)),'missing regions')
+   Object.assign(camera,positions);draw()
+   check(geography.root.visible,'missing earth labels')
+   only('layers',()=>press('layer7'));draw()
+   check(!geography.root.visible&&layers.markers&&layers.moonMarkers,'geography switch')
+   press('layer7');press('markers');draw()
+   check(geography.root.visible&&!layers.markers,'independent geography')
+   press('markers');camera.zoom=minZoom;draw()
+   check(!geography.root.visible,'labels at solar scale')
+   Object.assign(camera,positions);draw()
    press('layer4')
    press('motion0');press('rate2');press('run0')
    press('motion1')

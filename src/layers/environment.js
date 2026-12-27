@@ -16,13 +16,16 @@ const fieldGeo=new T.BufferGeometry()
 fieldGeo.setAttribute('position',new T.Float32BufferAttribute(fieldPoints,3))
 magnetic.add(new T.LineSegments(fieldGeo,new T.LineBasicMaterial({color:0x65ffe1,transparent:true,opacity:.54})))
 const windGPU=createWind({T,frame}),wind=windGPU.node
-let orbitCalendar,lunarSites
+let orbitCalendar,lunarSites,geography
 function syncLayers(dt){
  const {focus,section}=camera
  const here=onMoon()
  if(here&&!lunarSites)lunarSites=createLunarSites({T,scene,RM})
  if(lunarSites)lunarSites.update(here&&layers.moonMarkers&&!focus&&!flight,moon,W,H,cam.fov)
  const surface=!here&&frame.visible&&section===2&&!camera.view
+ const showPlaces=surface&&layers.geography&&ready&&(!flight||flight.toEarth)
+ if(showPlaces&&!geography)geography=createGeography({T,scene,RE})
+ if(geography)geography.update(showPlaces,frame,axis,world,W,H,cam.fov,tab,cards.box,flight?.toEarth?T.MathUtils.smoothstep(flight.time/flight.duration,.75,.98):1)
  const {dec,climateMonth,month,longitude}=calendar(motion.day)
  U.heat.value=!here&&layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
  lines.visible=surface&&layers.axis

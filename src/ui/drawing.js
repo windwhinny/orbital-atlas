@@ -9,7 +9,8 @@ const levels=['银河系','太阳系','地球']
 const cams=['默认视角','空间站视角','地球望月']
 const earthLayerRows=[
  ['heat','热力图','temp'],['satellites','卫星','sat'],['axis','地轴','axis'],
- ['field','地磁场','field'],['wind','太阳风','wind'],['rays','太阳光线','rays']
+ ['field','地磁场','field'],['wind','太阳风','wind'],['rays','太阳光线','rays'],
+ ['geography','大洲大洋','globe']
 ]
 const lessons=[0,1,2,4,5,6]
 const icons={

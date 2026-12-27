@@ -1,5 +1,5 @@
 function pose(){
- return {moon:moon.position.clone(),fov:cam.fov,p:frame.position.clone(),f:frame.quaternion.clone(),a:axis.quaternion.clone(),g:world.quaternion.clone(),basis:observer.clone(),light:U.horizonLight.value,close:U.closeView.value,station:visitor.visible}
+ return {moon:moon.position.clone(),fov:2*Math.atan(Math.tan(cam.fov*rad/2)/magnify.value)/rad,p:frame.position.clone(),f:frame.quaternion.clone(),a:axis.quaternion.clone(),g:world.quaternion.clone(),basis:observer.clone(),light:U.horizonLight.value,close:U.closeView.value,station:visitor.visible}
 }
 function remote(){return !!(isOrbitCamera()&&camera.zoom<.45||camera.view||camera.focus===2&&camera.lens>1||camera.section!==2)}
 const veil=mesh(scene,ball,0x02050c)
@@ -8,22 +8,44 @@ veil.material.transparent=true;veil.material.depthTest=veil.material.depthWrite=
 function transition(change,pullback=false){
  stopInertia();cancelZoom()
  const wasMoon=onMoon(),start=pose(),old=camera.focus,was=remote(),wasNear=camera.nearby
- const flyToMoon=!wasMoon&&ready&&magnify.value===1&&lunar.visible&&moon.position.z<0&&
+ const flyToMoon=!wasMoon&&ready&&lunar.visible&&moon.position.z<0&&
   Math.abs(moon.position.x)<-moon.position.z*cam.aspect*.45&&Math.abs(moon.position.y)<-moon.position.z*.45&&
   otherBodyVisible(moon.position,RM,frame.position,RE)
  change()
  if(!ready||!start.p.length())return
  const lunarFlight=(wasMoon||flyToMoon)&&onMoon()
- const jump=!lunarFlight&&!pullback&&(wasMoon!==onMoon()||was||remote())
- flight={start,lunar:lunarFlight,pullback,time:0,duration:lunarFlight?(wasMoon?1.32:1.72):pullback?1.12:jump?.76:old!==camera.focus||camera.nearby!==wasNear?2.25:1.08,jump,old}
+ const toEarth=wasMoon&&!onMoon()&&camera.section===2
+ if(toEarth){
+  // Depart sideways first, even on the far side when selected via the menu.
+  // The offset is perpendicular to the initial line of sight to Earth.
+  const offset=start.moon.clone().projectOnPlane(start.p.clone().normalize())
+  const clearance=Math.max(0,RM*1.62-offset.length())
+  if(offset.lengthSq()<1)offset.set(0,-1,0)
+  start.departure=offset.setLength(clearance)
+ }
+ const jump=!toEarth&&!lunarFlight&&!pullback&&(wasMoon!==onMoon()||was||remote())
+ flight={start,lunar:lunarFlight,toEarth,pullback,time:0,duration:toEarth?2.2:lunarFlight?(wasMoon?1.32:1.72):pullback?1.12:jump?.76:old!==camera.focus||camera.nearby!==wasNear?2.25:1.08,jump,old}
 }
 function animateCamera(dt){
  const {focus}=camera
  veil.visible=false
  if(!flight)return
  const f=flight
- f.time+=f.pullback?Math.min(.055,dt):dt
- const u=Math.min(1,f.time/f.duration),k=u*u*u*(10+u*(-15+6*u))
+ f.time+=(f.pullback||f.toEarth)?Math.min(.055,dt):dt
+ const u=Math.min(1,f.time/f.duration)
+ const k=T.MathUtils.smootherstep(u,f.toEarth ? .10 : 0,1)
+ if(f.toEarth){
+  // Interpolate focal length on the same scale as distance. A magnified
+  // view from the lunar limb must not snap back to 48 degrees on frame one.
+  const start=Math.tan(f.start.fov*rad/2),end=Math.tan(24*rad)
+  setFov(u>=1?48:2*Math.atan(start*Math.pow(end/start,k))/rad)
+  if(magnify.value>1){
+   const lens=magnify.value
+   magnify.value=Math.pow(lens,T.MathUtils.smootherstep(k,.65,1))
+   U.mag.value=magnify.value
+   frame.visible=u<1
+  }
+ }
  if(u>=1){flight=null;return}
  if(f.lunar)return
  if(f.jump){
@@ -32,8 +54,10 @@ function animateCamera(dt){
  }
  const a=f.start,p=frame.position,dist=Math.exp(T.MathUtils.lerp(Math.log(a.p.length()),Math.log(p.length()),k))
  // Interpolate the viewing elevation independently of altitude so the eye never crosses the crust.
- const down=T.MathUtils.lerp(Math.atan2(-a.p.y,-a.p.z),Math.atan2(-p.y,-p.z),k)
- const side=T.MathUtils.lerp(Math.asin(a.p.x/a.p.length()),Math.asin(p.x/p.length()),k)
+ // Leave lunar orbit before turning to the saved terrestrial bearing.
+ const turn=f.toEarth?k*k*(3-2*k):k
+ const down=T.MathUtils.lerp(Math.atan2(-a.p.y,-a.p.z),Math.atan2(-p.y,-p.z),turn)
+ const side=T.MathUtils.lerp(Math.asin(a.p.x/a.p.length()),Math.asin(p.x/p.length()),turn)
  p.set(Math.sin(side),-Math.sin(down)*Math.cos(side),-Math.cos(down)*Math.cos(side)).multiplyScalar(dist)
  if(f.pullback){
   U.horizonLight.value=a.light*(1-k)
@@ -46,7 +70,16 @@ function animateCamera(dt){
  frame.quaternion.slerpQuaternions(a.f,frame.quaternion.clone(),k)
  axis.quaternion.slerpQuaternions(a.a,axis.quaternion.clone(),k)
  world.quaternion.slerpQuaternions(a.g,world.quaternion.clone(),k)
- observer.slerpQuaternions(a.basis,observer.clone(),k)
+ observer.slerpQuaternions(a.basis,observer.clone(),turn)
+ if(f.toEarth){
+  const lift=T.MathUtils.smootherstep(u,0,.15)*(1-T.MathUtils.smootherstep(u,.2,.55))
+  p.addScaledVector(a.departure,lift)
+  U.closeView.value=T.MathUtils.lerp(a.close,U.closeView.value,k)
+  // Use the same interpolated basis for the ground and the light.
+  if(isOrbitCamera()||focus===2)frame.quaternion.copy(observer)
+   .multiply(scratchRotation.copy(orbitBasis).invert())
+   .multiply(scratchRotation.copy(axis.quaternion).invert())
+ }
  if(focus===2)U.horizonLight.value*=k
  if(focus===1&&u<.7)visitor.visible=false
  if(layers.satellites&&focus===0)sp.visible=false

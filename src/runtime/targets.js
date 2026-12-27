@@ -31,6 +31,5 @@ function setLunarPhase(value){
 }
 function moonScene(horizon){
  lunarViewpoint(horizon?2:0,0)
- Object.assign(layers,horizon?{moonShadow:true}:{moonShadow:true,terminator:true})
  Object.assign(motion,{lunarKind:4,auto:true,timer:0})
 }

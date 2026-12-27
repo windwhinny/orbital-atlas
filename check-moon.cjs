@@ -38,11 +38,18 @@ const {pathToFileURL}=require('url'),path=require('path')
    if(['lesson0','camera1','layer2','motion3','run3','teach'].some(id=>actions.some(a=>a.id===id)))throw Error('Earth UI leaked')
    if(orbit.visible||ecliptic.root.visible||visitor.visible||beam.node.visible||U.heat.value)throw Error('Earth overlay leaked')
   })
+  await p.evaluate(()=>{
+   const ids=actions.map(a=>a.id)
+   if(!ids.includes('moonMarkers')||ids.some(id=>id.startsWith('moonLayer')||id==='resetMoon'))throw Error('unexpected lunar control')
+   if(['moonShadow','terminator','relief'].some(k=>k in layers)||'contour' in mU||'shadows' in mU)throw Error('obsolete lunar options')
+   if(geography.root.visible)throw Error('Earth place labels leaked')
+  })
   await press('moonView1')
   await p.waitForFunction('!flight&&camera.focus===2')
   await press('earthLens')
   await p.waitForFunction('camera.lens===2')
   await body()
+  await p.waitForFunction('flight?.toEarth&&!flight.jump&&frame.position.length()>RE*8&&frame.position.length()<D*.9&&cam.fov>25&&cam.fov<48&&!veil.visible',{timeout:5000})
   await p.waitForFunction('!onMoon()&&!flight')
   await p.evaluate(()=>{
    if(saved!==JSON.stringify([camera,motion,layers])||cam.fov!==48)throw Error('return changed Earth')
@@ -53,7 +60,7 @@ const {pathToFileURL}=require('url'),path=require('path')
   await p.mouse.move(802,398,{steps:5});await p.mouse.up()
   await p.mouse.wheel({deltaY:-180})
   await p.waitForFunction('camera.zoom>1.1&&!lunarZoomGoal')
-  await press('moonLayer1');await press('moonLayer0')
+  await press('moonMarkers')
   await press('lunaRate2');await press('lunaRun')
   await p.waitForFunction('motion.phase>1.03')
   await press('lunaRun')
@@ -64,7 +71,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    let n=0
    function check(ok,s){if(!ok)throw Error(s);n++}
    check(!motion.auto&&motion.lunarSpeed===2&&Math.abs(motion.phase-4)<.01,'lunar timeline')
-   check(layers.terminator&&!layers.moonShadow,'layer independence')
+   check(!layers.moonMarkers&&layers.geography&&mU.terrain.value===1,'layer independence')
    function draw(){flight=null;renderWorld(0);r.render(scene,cam)}
    function pixels(){
     draw()
@@ -75,13 +82,17 @@ const {pathToFileURL}=require('url'),path=require('path')
    const diff=(a,b)=>a.reduce((s,v,i)=>s+(Math.abs(v-b[i])>6),0)
    Object.assign(camera,{zoom:1,yaw:0,pitch:0})
    motion.phase=2;layers.moonMarkers=false
-   const contour=pixels();layers.terminator=false;const plain=pixels()
-   check(diff(contour,plain)>550,'terminator not drawn')
-   layers.moonShadow=true;const shade=pixels()
-   check(diff(shade,plain)>80000,'shadow toggle')
-   layers.relief=false
-   check(diff(shade,pixels())>4000,'terrain toggle')
-   Object.assign(layers,moonLayers)
+   const shade=pixels()
+   check(!lunarSites.root.visible,'moon markers off')
+   const relief=mU.relief.value
+   mU.relief.value=null
+   check(diff(shade,pixels())>4000,'terrain not rendered')
+   mU.relief.value=relief
+   motion.phase=6
+   check(diff(shade,pixels())>80000,'shadow did not track phase')
+   moonScene(false);draw()
+   check(!layers.moonMarkers&&mU.terrain.value===1,'preset changed lunar layers')
+   motion.auto=false;layers.moonMarkers=true
    const sun=new V(),dir=new V()
    for(const focus of [0,2]){
     lunarViewpoint(focus,0)
@@ -101,12 +112,39 @@ const {pathToFileURL}=require('url'),path=require('path')
      }
     }
    }
+   // A return from the limb, from deep optical zoom, or from behind the
+   // Moon should use the same continuous path and keep both radii intact.
+   for(const [focus,yaw,lens] of [[2,0,1],[2,0,8],[0,Math.PI,1],[0,0,1]]){
+    Object.assign(camera,{focus,yaw,pitch:0,lens,zoom:1})
+    draw()
+    const start=frame.position.clone(),moonStart=moon.position.clone(),fov=cam.fov
+    selectBody('earth');renderWorld(0)
+    check(flight.toEarth&&!flight.jump&&!veil.visible&&frame.position.distanceTo(start)<.01&&moon.position.distanceTo(moonStart)<.01&&Math.abs(cam.fov-fov)<.001,'cut on first frame')
+    let prior=start.length(),middle=false
+    for(let j=0;j<155&&flight;j++){
+     renderWorld(1/60)
+     const dist=frame.position.length()
+     if(dist>D*.2&&dist<D*.65)middle=true
+     if(veil.visible||moon.position.length()<RM+5||dist<RE||Math.abs(Math.log(dist/prior))>.08||Math.abs(frame.position.distanceTo(moon.position)-D)>.01)throw Error('invalid flight '+[j,focus,yaw,lens])
+     prior=dist
+    }
+    check(middle&&!flight&&cam.fov===48&&frame.position.length()<RE*5,'incomplete lunar departure')
+    selectBody('moon');draw()
+   }
    selectBody('earth');camera.yaw=-Math.PI/2;camera.pitch=-.39+Math.atan(.075)
    motion.phase=0;draw()
    check(!bodyTarget(W/2,H/2-75),'hidden Moon selected')
    Object.assign(camera,{focus:2,lens:10});motion.phase=1;draw()
    const v=moon.position.clone().project(cam)
    check(bodyTarget((1+v.x*10)*W/2,(1-v.y*10)*H/2)===moonTarget,'eyepiece picking')
+   selectBody('moon')
+   check(flight.lunar&&!flight.jump,'eyepiece outbound cut')
+   draw();lunarViewpoint(2,0);draw();selectBody('earth')
+   for(let i=0;i<145&&flight;i++){
+    renderWorld(1/60)
+    if(veil.visible||moon.position.length()<RM||frame.position.length()<RE)throw Error('invalid eyepiece return')
+   }
+   check(!flight&&camera.lens===10&&magnify.value===10&&cam.fov===48,'eyepiece restore')
    selectBody('moon');draw();navigate(1);draw();navigate(2);draw()
    check(!onMoon()&&camera.body==='earth','breadcrumb')
    check(!r.getContext().getError(),'WebGL')

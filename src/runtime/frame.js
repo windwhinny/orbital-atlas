@@ -1,8 +1,8 @@
 function renderWorld(dt){
  const {focus,view,nearby,lens,section}=camera
  const here=onMoon(),looking=!here&&section===2&&focus===2
- if(!here&&lunarFov){setFov(48);lunarFov=false}
- magnify.value=1;targets.forEach(x=>x.visible=false)
+ if(!here&&lunarFov&&!flight?.toEarth){setFov(48);lunarFov=false}
+ U.mag.value=magnify.value=1;targets.forEach(x=>x.visible=false)
  visitor.visible=nearby&&section===2
  if(visitor.visible)visitor.scale.setScalar(1)
  frame.visible=!looking||!!view||lens===1

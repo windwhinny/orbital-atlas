@@ -1,6 +1,6 @@
 export function createLunar({T,V,scene,group,mesh,ring,ball,sky,starfield,optical,magnify,vertexShader,pi,RS}) {
 const lunar=group(scene),sunBall=mesh(lunar,ball,0xffdd89)
-const mU={terrain:{value:0},relief:{value:null},shadows:{value:1},contour:{value:0},mag:magnify,earth:{value:new V()},map:{value:null},light:{value:new V()}}
+const mU={terrain:{value:0},relief:{value:null},mag:magnify,earth:{value:new V()},map:{value:null},light:{value:new V()}}
 // LOLA slope components use increasing longitude and latitude. A dedicated
 // lunar mesh keeps the silhouette round even near the lunar horizon.
 const moonVertex=vertexShader.replace('varying vec2 st;',`varying vec2 st;
@@ -14,7 +14,7 @@ const moon=new T.Mesh(new T.SphereGeometry(1,256,128),new T.ShaderMaterial({unif
 varying vec2 st;varying vec3 n;
 varying vec3 east;
 uniform sampler2D map,relief;uniform vec3 light,earth;
-uniform float shadows,contour,terrain;
+uniform float terrain;
 void main(){
  #include <logdepthbuf_fragment>
  vec3 a=texture2D(map,st).rgb;
@@ -39,12 +39,6 @@ void main(){
   float edge=.00465*along;
   float shade=1.-smoothstep(6371.-edge,6371.+edge,miss);
   color=mix(color,color*vec3(.46,.11,.055),shade);
- }
- if(shadows<.5)color=a*clamp(1.+.83*(incidence-d),.5,1.38);
- if(contour>.5){
-  float width=max(fwidth(d),.00001);
-  float edge=1.-smoothstep(.5*width,1.55*width,abs(d));
-  color=mix(color,vec3(.51,.85,1.),edge*.96);
  }
  gl_FragColor=vec4(color,1.);
 }`}))

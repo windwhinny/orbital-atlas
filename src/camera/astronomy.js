@@ -68,10 +68,9 @@ function positionBodies(looking){
  mU.map.value=U.moon?.value??null
  moon.quaternion.copy(observer).multiply(moonFrame)
  const here=onMoon()
- moon.geometry=here||lens>=10?moon.userData.high:ball
- mU.shadows.value=+(!here||layers.moonShadow)
- mU.contour.value=+(here&&layers.terminator)
- mU.terrain.value=+(here&&layers.relief&&!!mU.relief.value)
+ const detailed=here||lens>=10||moon.position.lengthSq()<(20*RM)**2
+ moon.geometry=detailed?moon.userData.high:ball
+ mU.terrain.value=+(detailed&&!!mU.relief.value)
  // The lunar orbit is visible at its physical scale on the same dolly.
  const pair=moonOrbitOpacity(orbitPose.depth)
  path.visible=looking&&view===1||pair>0&&layers.markers
@@ -92,7 +91,7 @@ function positionBodies(looking){
  starfield.quaternion.copy(sky.quaternion)
  // Only the optical halo is a billboard. The photosphere is a depth-tested sphere.
  const clear=diskVisible(sunBall.position,RS)&&(!here||otherBodyVisible(sunBall.position,RS,moon.position,RM))
- const names=!here&&ready&&layers.markers&&camera.section===2&&!looking&&orbitPose.far<.5
+ const names=!here&&!flight?.toEarth&&ready&&layers.markers&&camera.section===2&&!looking&&orbitPose.far<.5
  const overlap=names&&moon.position.angleTo(sunBall.position)<.068
  bodyNames.update(bodyNames.sunTag,sunBall.position,names&&clear&&!overlap)
  const moonClear=orbitPose.depth<5*D||moon.position.angleTo(frame.position)>.057
