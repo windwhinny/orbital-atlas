@@ -1,5 +1,5 @@
 import {footprint} from '../rendering/footprint.mjs'
-import {closeCraft} from '../camera/vehicle.js'
+import {closeCraft} from '../camera/approach.js'
 import {observer} from '../camera/astronomy.js'
 import {flight} from '../camera/flight.js'
 import {orbitPose,syncOrbitPose,updateSatellites} from '../camera/orbit.js'

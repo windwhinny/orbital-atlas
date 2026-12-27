@@ -1,5 +1,5 @@
 import {glide as advanceInertia,lastDrag,recordDrag,rotateCamera,stopInertia} from './inertia.js'
-import {closeCraft} from '../camera/vehicle.js'
+import {closeCraft} from '../camera/approach.js'
 import {zoomBy} from '../camera/zoom.js'
 import {bodyTarget} from './picking.js'
 import {director} from '../runtime/directors.js'

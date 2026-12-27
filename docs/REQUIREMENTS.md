@@ -21,8 +21,8 @@
 | CORE-011 | 0.12 | 生效 | 地球下增加第四层实体并沿父路径缩放 | 分组仍不可选，航天器与地球共用镜头操作。月球归属见 CORE-012 | universe/catalog、camera/vehicle | check-contracts、check-vehicles |
 | CORE-012 | 0.12.2 | 生效 | 月球、天宫与编号卫星同属地球第四层 | 统一实体父节点。月球与地球同一近景档，月球拉远直达地月。保留航天器经地球拉远 | universe/catalog | check-contracts、check-axis、check-moon |
 | CORE-013 | 0.13 | 生效 | 火箭沿用关注点、视角、运动、图层三组控制 | 火箭在地球第四级。播放、变速、回拖和复位只影响任务时钟。切机位、换图层保留进度 | universe/catalog、motion/launch、camera/launch | check-rocket |
-| CORE-014 | 0.13.1 | 生效 | 从地球飞向天宫时地平线先停，空间站随后突然放大 | 继承 CORE-011。由 CORE-015 扩展到火箭。天宫与编号卫星共用接近曲线，转向、推进、收速同步，保留模型比例、最终距离和手动接管 | camera/vehicle、camera/zoom | check-vehicles 逐帧验证 |
-| CORE-015 | 0.13.2 | 生效 | 火箭也有镜头先停、模型突然放大的问题 | 继承 CORE-014。飞向发射台、从总览返回箭体与载荷时同步推进和转向。天空不能遮住发射台，沿用 UI-017 标记渐隐 | camera/approach、camera/launch、layers/launch | check-rocket 逐帧与像素检查、check-vehicles |
+| CORE-014 | 0.13.1 | 生效 | 从地球飞向天宫时地平线先停，空间站随后突然放大 | 继承 CORE-011。由 CORE-015 扩展到火箭，后续统一由 TECH-008 约束。天宫与编号卫星共用接近曲线，转向、推进、收速同步，保留模型比例、最终距离和手动接管 | camera/vehicle、camera/zoom | check-vehicles 逐帧验证 |
+| CORE-015 | 0.13.2 | 生效 | 火箭也有镜头先停、模型突然放大的问题 | 继承 CORE-014，缩放入口合并见 TECH-008。飞向发射台、从总览返回箭体与载荷时同步推进和转向。天空不能遮住发射台，沿用 UI-017 标记渐隐 | camera/approach、camera/launch、layers/launch | check-rocket 逐帧与像素检查、check-vehicles |
 
 ## UI · 布局、视觉与图形语言
 
@@ -74,6 +74,7 @@
 | TECH-005 | 0.11 修复 | 生效 | 本机文件链接提示影像加载失败 | 浏览器文件来源隔离被旧测试启动参数掩盖，改用本地影像包，保留 HTTP 与单文件入口 | build.mjs、runtime/textures.js | 默认文件安全策略下打开地球、切换月球、复核 HTTP |
 | TECH-006 | 0.12 | 生效 | 米级航天器与千米级地球连续取景 | 同一轨道锚点，近景相机相对坐标，按需构建和实例合批 | entities/orbit、features/orbit/hardware | check-vehicles、性能规范 |
 | TECH-007 | 0.13 | 生效 | 按尺寸、距离与视场过滤不可见的天体和局部细节 | 用包围球投影直径控制提交和延迟构建，保留物理计算及独立标记。继承 TECH-006 | rendering/footprint、runtime/frame、layers/launch | check-rocket 和性能规范 |
+| TECH-008 | 0.13.3 | 生效 | 不同机位重复出现先停后放大的问题，要求收敛到统一函数 | CORE-014、CORE-015 的体验要求保留。统一推进、转向与取景中心交接，新目标按目录自动纳入检查 | camera/travel.mjs、camera/approach.js、camera/zoom.js、universe/catalog.mjs | check-contracts 全目录四种步长、check-axis、check-zoom、check-moon、check-vehicles、check-rocket |
 
 ## 追加方法
 

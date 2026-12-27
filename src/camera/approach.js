@@ -1,27 +1,50 @@
-import {T} from '../runtime/setup.js'
-import {baseDistance} from './ranges.js'
+import {T,V,frame,cam} from '../runtime/setup.js'
+import {camera} from '../runtime/state.js'
+import {orbitObserver} from './astronomy.js'
+import {orbitPose} from './orbit.js'
+import {stops,baseDistance} from './ranges.js'
+import {entry,entryZoom,sampleApproach} from './travel.mjs'
 
-const {clamp,smoothstep}=T.MathUtils
-export const entry=.56,centred=1.08
-
-// Cover empty space first, then reserve wheel travel for the visible part.
-// The log-distance slope matches ordinary zoom at both ends.
-export function approachRange(s,stop,close){
- const u=clamp((s-centred)/(-stop-centred),0,1)
- const travel=smoothstep(u*(2-u),0,1)
- return baseDistance*Math.exp(-s-(Math.log(baseDistance/close)+stop)*travel)
+export function closeCraft(){
+ return !!stops[camera.body].approach&&camera.zoom>entryZoom
 }
 
-// Projected size is proportional to inverse range. Keep turning until the
-// subject fills the intended frame, including at a moving launch altitude.
-export function approachTurn(distance,close,safe){
- if(distance>=safe)return 0
- if(distance<=close)return 1
- const descent=Math.log(safe/distance)/Math.log(safe/close)
- const fill=(close/distance-close/safe)/(1-close/safe)
- return smoothstep(.48*descent+.52*fill,0,1)
+// Keep the same rotation arc while a moving orbit crosses the 180° seam.
+const relative=new T.Quaternion(),prior=new T.Quaternion(),direction=new V()
+let joining=null
+function turnTo(goal,k,id){
+ if(k>=1){joining=null;frame.quaternion.copy(goal);return}
+ relative.copy(frame.quaternion).invert().multiply(goal)
+ const dot=joining===id?prior.dot(relative):relative.w
+ if(dot<0)relative.set(-relative.x,-relative.y,-relative.z,-relative.w)
+ prior.copy(relative);joining=id
+ direction.set(relative.x,relative.y,relative.z)
+ const len=direction.length()
+ if(len>1e-9)frame.quaternion.multiply(relative.setFromAxisAngle(direction.divideScalar(len),2*k*Math.atan2(len,relative.w)))
 }
 
+// One sample per frame, shared by the selected pose adapter. No per-frame
+// allocation or second timeline for the size of the model.
+const view={join:0,turn:0,range:0,overview:0,active:false}
+export function approachView(item,profile){
+ view.active=closeCraft()
+ const near=view.active ? .00015 : .025
+ if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
+ if(!view.active)joining=null
+ if(!profile)return null
+ return sampleApproach(view,camera.zoom,item.stop,baseDistance,profile)
+}
+export function orientApproach(goal){
+ turnTo(goal,view.join,camera.body)
+ orbitObserver();orbitPose.depth=0
+}
+export function placeApproach(aim,shift=0){
+ const {range,join}=view
+ frame.position.set(0,range*T.MathUtils.lerp(.075,shift,join),-range).addScaledVector(aim,-join)
+}
+export function markerReveal(){
+ return T.MathUtils.smoothstep(Math.log(camera.zoom),entry,entry+.2)
+}
 export function markerOpacity(diameter){
- return 1-smoothstep(diameter,9,32)
+ return 1-T.MathUtils.smoothstep(diameter,9,32)
 }

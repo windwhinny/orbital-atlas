@@ -1,6 +1,6 @@
 import {fleet} from '../features/orbit/fleet.mjs'
 import {bodyNames,satelliteTags,coords,stationPosition,locators} from '../layers/guides.js'
-import {closeCraft} from '../camera/vehicle.js'
+import {closeCraft} from '../camera/approach.js'
 import {otherBodyVisible} from '../rendering/visibility.js'
 import {flight} from '../camera/flight.js'
 import {orbitPose} from '../camera/orbit.js'

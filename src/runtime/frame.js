@@ -1,7 +1,7 @@
-import {launchFrame} from '../camera/launch.js'
+import {closeCraft} from '../camera/approach.js'
 import {drawLaunch} from '../layers/launch.js'
 import {footprint} from '../rendering/footprint.mjs'
-import {applyCraftCamera,closeCraft,syncVehicle} from '../camera/vehicle.js'
+import {applyCraftCamera,syncVehicle} from '../camera/vehicle.js'
 import {astronomy,bodies,earthBasis,orbitObserver} from '../camera/astronomy.js'
 import {animateCamera,flight} from '../camera/flight.js'
 import {glow} from '../camera/horizon.js'
@@ -45,7 +45,7 @@ function renderWorld(dt){
  else if(isOrbitCamera())placeOrbitCamera()
  else if(looking)astronomy()
  else orbitObserver()
- applyCraftCamera();launchFrame(dt)
+ applyCraftCamera(dt)
  animateCamera(dt)
  footprint.begin(cam,r.domElement.width,r.domElement.height,r.xr.isPresenting)
  bodyNames.begin(W,H,cam.fov)

@@ -3,6 +3,8 @@ import {readFileSync,readdirSync,existsSync} from 'node:fs'
 import {parse} from 'acorn'
 import {analyze} from 'eslint-scope'
 import {catalog,compileUniverse,createZoomTree} from './src/universe/catalog.mjs'
+import {stepZoom,sampleApproach,opticalZoom,mixDistance} from './src/camera/travel.mjs'
+import {RE} from './src/motion/constants.mjs'
 import {advanceMotion} from './src/motion/clock.mjs'
 import {createSceneRegistry,commitPatch} from './src/lessons/registry.mjs'
 import {inkMap,typography} from './src/rendering/style.mjs'
@@ -13,8 +15,13 @@ const globals=new Set(('Array Boolean Error Float32Array Float64Array Infinity J
 const browser=new Set('Path2D THREE console URLSearchParams devicePixelRatio document fetch innerHeight innerWidth location navigator performance requestIdleCallback setInterval window'.split(' '))
 for(const file of all){
  const code=read('src/'+file)
- const pure=/^(universe|motion)\//.test(file)||file.includes('/scenes/')
+ const pure=file==='camera/travel.mjs'||/^(universe|motion)\//.test(file)||file.includes('/scenes/')
  const ast=parse(code,{sourceType:'module',ecmaVersion:2022,ranges:true,locations:true})
+ // TECH-008. All continuous scale changes must enter via zoom.js.
+ if(file!=='camera/zoom.js')assert(!/\bcamera\.(zoom|lens)\s*(?:[+*/-]?=(?!=)|\+\+|--)/.test(code),file+' writes zoom directly')
+ if(['camera/vehicle.js','camera/launch.js'].includes(file)){
+  assert(!/\bcamera\.zoom\b|\bframe\.position\.set\(/.test(code),file+' bypasses approachView')
+ }
  const scope=analyze(ast,{sourceType:'module',ecmaVersion:2022}).globalScope
  for(const ref of scope.through){
   const id=ref.identifier
@@ -67,6 +74,43 @@ for(const mutate of [
 ]){
  const items=catalog(3);mutate(items);assert.throws(()=>compileUniverse(items))
 }
+// Test every registered local stop, including new models without hand-picked IDs.
+for(const node of tree.entities){
+ assert.equal(!!node.approach,node.stop<0,node.id)
+ if(!node.approach)continue
+ const profile=node.launch?{close:.142,safe:750}:node.approach
+ const end=tree.zoom(node.id),out={}
+ for(const hz of [24,30,60,90]){
+  let z=1,previous=0,prevTurn=0,first,last
+  for(let i=0;i<hz*6&&z!==end;i++){
+   z=stepZoom(z,end,1/hz,node)
+   sampleApproach(out,z,node.stop,RE*4.14,profile)
+   const size=profile.close/out.range
+   assert(size>=previous&&size-previous<=1.15/hz,node.id+' discontinuous range')
+   assert(out.turn>=prevTurn&&out.turn<=1,node.id+' invalid turn')
+   if(size>=.1&&first===undefined)first=i
+   if(size>=.9&&last===undefined)last=i
+   if(size>.1&&size<.9){
+    assert(out.turn>prevTurn,node.id+' prematurely settled')
+    assert(stepZoom(z,z*.95,1/hz,node)<z,node.id+' reverse input ignored')
+   }
+   previous=size;prevTurn=out.turn
+  }
+  assert.equal(z,end)
+  assert((last-first)/hz>=1&&Math.abs(previous-1)<1e-8&&prevTurn===1,node.id+' bad arrival')
+ }
+}
+for(const change of [{launch:false},{model:'invalid'},{stop:0},{maxZoom:1}]){
+ const items=catalog(3)
+ Object.assign(items.find(n=>n.id==='rocket'),change)
+ assert.throws(()=>compileUniverse(items),/local camera/)
+}
+for(const profile of [opticalZoom,tree.nodes.moon,tree.nodes.earth,tree.nodes.sun]){
+ let z=1
+ for(let i=0;i<500;i++)z=stepZoom(z,8,1/60,profile)
+ assert.equal(z,8);assert(stepZoom(z,1,1/60,profile)<8)
+}
+assert.equal(mixDistance(1,100,.5),10)
 const rates={periods:[60],years:[48],lunarSteps:[3],satPeriods:[60]}
 for(const phasePlayback of ['continuous','step']){
  const m={orbiting:true,day:0,orbitSpeed:0,phase:1,timer:0,lunarKind:4,auto:true,lunarSpeed:0,phasePlayback}

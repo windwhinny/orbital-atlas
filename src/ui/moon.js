@@ -1,5 +1,6 @@
 import {setLunarPhase} from '../runtime/motion.js'
-import {earthLitPercent,stepLunarLens} from '../camera/moon.js'
+import {earthLitPercent} from '../camera/moon.js'
+import {stepLunarLens} from '../camera/zoom.js'
 import {phases} from '../motion/calendar.js'
 import {flipLayer} from '../runtime/commands.js'
 import {pi} from '../runtime/setup.js'

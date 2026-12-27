@@ -62,7 +62,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    function check(v,s){if(!v)throw Error(s);n++}
    function settle(){
     let i=0
-    do{advanceZoom(1/60);renderWorld(1/60)}while((flight||zoomGoal!==null||lunarZoomGoal!==null)&&i++<720)
+    do{advanceZoom(1/60);renderWorld(1/60)}while((flight||zoomGoal!==null||opticalGoal!==null)&&i++<720)
     check(i<720,'settle');refresh();r.render(scene,cam)
     check(!r.getContext().getError(),'render')
    }

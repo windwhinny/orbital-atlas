@@ -1,4 +1,4 @@
-import {fleet} from '../features/orbit/fleet.mjs'
+import {fleet,craftStop} from '../features/orbit/fleet.mjs'
 // Navigation containment is independent of gravity, scene parenting and framing.
 export function catalog(yearStop){
  return [
@@ -10,7 +10,7 @@ export function catalog(yearStop){
   {id:'earth',kind:'entity',name:'地球',parent:'pair',icon:'globe',typeLabel:'行星',enter:-.68,stop:0,pivot:'earth',maxZoom:1.75},
   {id:'moon',kind:'entity',name:'月球',parent:'earth',icon:'moon',typeLabel:'天然卫星',stop:0,pivot:'moon',maxZoom:3.25},
   ...fleet,
-  {id:'rocket',kind:'entity',name:'火箭',icon:'rocket',typeLabel:'运载火箭',parent:'earth',pivot:'rocket',stop:-3.45,maxZoom:82,launch:true}
+  {id:'rocket',kind:'entity',name:'火箭',icon:'rocket',typeLabel:'运载火箭',parent:'earth',pivot:'rocket',stop:craftStop,maxZoom:82,launch:true}
  ]
 }
 export function compileUniverse(entries){
@@ -18,7 +18,16 @@ export function compileUniverse(entries){
  for(const item of entries){
   const {id,kind,subjects=[]}=item
   if(typeof id!=='string'||!id||nodes[id]||!['group','entity'].includes(kind))throw Error('Invalid node '+id)
-  nodes[id]=Object.freeze({...item,subjects:Object.freeze([...subjects])})
+  // Compile local framing once. A new near-field stop cannot silently
+  // inherit planetary zoom without a usable pose and physical range.
+  let approach=null
+  if(item.stop<0||item.model||item.launch){
+   if(kind!=='entity'||item.stop!==craftStop||!!item.model===!!item.launch||
+      !Number.isFinite(item.maxZoom)||item.maxZoom<Math.exp(-craftStop))throw Error('Invalid local camera '+id)
+   if(item.model&&(!Number.isFinite(item.range)||!Number.isFinite(item.altitude)||item.range<=0||item.altitude*.6<=item.range))throw Error('Invalid local range '+id)
+   approach=Object.freeze(item.launch?{kind:'launch'}:{kind:'orbit',close:item.range,safe:item.altitude*.6})
+  }
+  nodes[id]=Object.freeze({...item,approach,subjects:Object.freeze([...subjects])})
  }
  const all=Object.values(nodes)
  if(all.filter(n=>n.parent===null&&n.kind==='group').length!==1)throw Error('Expected one root')

@@ -1,3 +1,4 @@
+import {mixDistance} from './travel.mjs'
 import {observer,orbitBasis,scratchRotation} from './astronomy.js'
 import {setFov} from './moon.js'
 import {cancelZoom,isOrbitCamera} from './zoom.js'
@@ -70,7 +71,7 @@ function animateCamera(dt){
   veil.visible=true;veil.material.opacity=1-k
   return
  }
- const a=f.start,p=frame.position,dist=Math.exp(T.MathUtils.lerp(Math.log(a.p.length()),Math.log(p.length()),k))
+ const a=f.start,p=frame.position,dist=mixDistance(a.p.length(),p.length(),k)
  // Interpolate the viewing elevation independently of altitude so the eye never crosses the crust.
  // Leave lunar orbit before turning to the saved terrestrial bearing.
  const turn=f.toEarth?k*k*(3-2*k):k

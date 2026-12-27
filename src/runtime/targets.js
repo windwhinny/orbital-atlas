@@ -1,4 +1,4 @@
-import {closeCraft} from '../camera/vehicle.js'
+import {closeCraft} from '../camera/approach.js'
 import {stops,zoomTree} from '../camera/ranges.js'
 import {earthView,localMoonView} from '../camera/views.mjs'
 import {flyToScale,isOrbitCamera,zoomTravel} from '../camera/zoom.js'
@@ -33,8 +33,8 @@ function selectBody(name){
   return true
  }
  if(name==='moon')requestRelief()
- if(stops[name].model||stops[previous].model||stops[name].launch||stops[previous].launch)setTab(-1)
- if(stops[name].model||stops[name].launch){
+ if(stops[name].approach||stops[previous].approach)setTab(-1)
+ if(stops[name].approach){
   if(stops[name].launch){camera.yaw=-2;camera.pitch=-.12}
   if(previous==='moon'&&zoomTravel()<stops.pair.stop||!isOrbitCamera()){
    setCamera({...earthView,body:name,zoom:1,yaw:-2,pitch:-.12})
@@ -44,7 +44,7 @@ function selectBody(name){
   setHover('');invalidateGlass();invalidate()
   return true
  }
- if((stops[previous].model||stops[previous].launch)&&name==='earth'){
+ if(stops[previous].approach&&name==='earth'){
   camera.body=name;selectDirector(name);flyToScale('earth');invalidate()
   return true
  }
