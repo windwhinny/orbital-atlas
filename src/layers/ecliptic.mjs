@@ -51,18 +51,43 @@ export function createEcliptic({T,scene,RE,AU}){
  plane.renderOrder=1;root.add(plane)
  const length=1.15
  const vertical=stroke(diagram,[new V(0,0,-length),new V(0,0,length)],mint,1,false,true)
+ // In an oblique view the far-side orbit remains hidden beyond the surface.
+ // Restore only the occluded portion of the local path, never the distant arc.
+ const localRoute=route.filter(point=>point.lengthSq()<(.035*AU)**2)
+ const underlay=stroke(track,localRoute,blue,.92,true)
+ underlay.material.depthFunc=T.GreaterDepth
+ underlay.renderOrder=6
+ // Reveal the true arc inside the globe. Its endpoints meet the surface,
+ // and the midpoint is exactly the geocentre. Never disable depth for the far orbit.
+ const crossingAngle=2*Math.asin(RE/(2*AU))
+ const innerArc=Array.from({length:33},(_,i)=>circle((i-16)*crossingAngle/16))
+ const crossing=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(innerArc),32,.0055*RE,8,false),
+  new T.MeshBasicMaterial({color:blue,transparent:true,opacity:.96,depthTest:false,depthWrite:false}))
+ crossing.renderOrder=7;root.add(crossing)
+
+ // At t=0 the orbit derivative is (0,-AU,0). The marker is rigid in the
+ // orbital YZ plane, with its origin at Earth. No screen-facing transform.
+ const tangent=new V(0,-1,0),elbow=tangent.clone().add(normal)
  const corner=new T.Group();diagram.add(corner)
- // The short in-plane leg is perpendicular to both the normal and sightline.
- // Its azimuth can change for legibility without changing the orbital plane.
- const foot=stroke(corner,[new V(-.44,0,0),new V(.57,0,0)],mint,.8)
- const square=new T.Group();corner.add(square)
- const cornerInk=new T.MeshBasicMaterial({color:mint,transparent:true,depthTest:false,depthWrite:false})
- for(const horizontal of [true,false]){
-  const edge=new T.Mesh(new T.BoxGeometry(horizontal?1.055:.065,.035,horizontal?.065:1.055),cornerInk)
-  edge.position.set(horizontal?.5:1,0,horizontal?1:.5);edge.renderOrder=10;square.add(edge)
+ const cornerInk=new T.MeshBasicMaterial({color:0xc3ffed,transparent:true,depthTest:false,depthWrite:false})
+ const legGeometry=new T.CylinderGeometry(.032,.032,1,10)
+ function leg(start,end){
+  const segment=new T.Mesh(legGeometry,cornerInk)
+  segment.position.lerpVectors(start,end,.5)
+  segment.quaternion.setFromUnitVectors(up,end.clone().sub(start))
+  segment.renderOrder=10;corner.add(segment)
+  return segment
  }
- const shade=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0x16252b,transparent:true,opacity:.48,side:T.DoubleSide,depthWrite:false,depthTest:false}))
- shade.rotation.x=Math.PI/2;shade.position.set(.5,0,.5);shade.renderOrder=6;square.add(shade)
+ const alongNormal=leg(tangent,elbow),alongTangent=leg(normal,elbow)
+ const joint=new T.Mesh(new T.SphereGeometry(.033,10,8),cornerInk)
+ joint.position.copy(elbow);joint.renderOrder=10;corner.add(joint)
+ const centre=new T.Mesh(new T.SphereGeometry(.076,16,12),cornerInk)
+ centre.renderOrder=11;corner.add(centre)
+ // Solid short section prevents the dashed normal ending in a gap at the corner.
+ const base=stroke(corner,[new V(),normal],mint)
+ const foot=stroke(corner,[new V(),tangent],blue)
+ const labelAnchor=new T.Object3D()
+ labelAnchor.position.copy(elbow);corner.add(labelAnchor)
  const axisArc=stroke(diagram,Array.from({length:33},()=>new V()),gold)
  axisArc.frustumCulled=false
  const planeMat=new T.MeshBasicMaterial({color:blue,transparent:true,opacity:.93,depthWrite:false})
@@ -124,7 +149,7 @@ export function createEcliptic({T,scene,RE,AU}){
   const scale=year?-.104*earth.position.z:RE
   diagram.scale.setScalar(scale)
   overview.value=+year
-  track.visible=!year
+  crossing.visible=track.visible=!year
   plane.position.x=year?AU:0
   plane.rotation.z=year?-longitude:0
   plane.scale.setScalar(year?1.29*AU:RE*2.14)
@@ -145,8 +170,6 @@ export function createEcliptic({T,scene,RE,AU}){
   u.normalize()
   if(u.x<0)u.negate()
   const side=pole.x<n.x?1:-1
-  direction.copy(u).multiplyScalar(side).applyQuaternion(inv)
-  corner.rotation.z=Math.atan2(direction.y,direction.x)
   axisArc.visible=tilt
   direction.copy(pole).applyQuaternion(inv)
   if(tilt&&previous.distanceToSquared(direction)>1e-12){
@@ -161,13 +184,13 @@ export function createEcliptic({T,scene,RE,AU}){
   const center=earth.position
   text(nameN,p.copy(center).addScaledVector(n,scale*.72),side*57,0)
   text(tilt?nameA:upright,p.copy(center).addScaledVector(pole,scale*.76),-side*(tilt?56:45),0)
-  const edge=year?.233:.14
-  square.scale.setScalar(edge)
-  text(angle,p.copy(center).addScaledVector(u,side*scale*edge).addScaledVector(n,scale*edge*.5),side*24,1)
-  if(Math.hypot(n.x,n.y)<.23){
-   square.visible=false
-   text(angle,center,44,-26)
-  }else square.visible=true
+  corner.scale.setScalar(year?.23:.185)
+  // Only the glyph stays upright. Its attachment point is the outer 3D vertex.
+  labelAnchor.getWorldPosition(p)
+  const dx=p.x-p.z*center.x/center.z,dy=p.y-p.z*center.y/center.z
+  const radius=Math.hypot(dx,dy)
+  if(radius>1e-5)text(angle,p,25*dx/radius,18*dy/radius)
+  else text(angle,p,24,14)
   if(year){
    const sun=w.set(AU,0,0).applyQuaternion(observer).add(center)
    text(nameP,sun,0,-54)
@@ -177,5 +200,5 @@ export function createEcliptic({T,scene,RE,AU}){
    labelOrbit(center,observer)
   }
  }
- return {root,diagram,track,plane,vertical,foot,square,axisArc,sync}
+ return {root,diagram,track,crossing,plane,vertical,corner,foot,base,alongNormal,alongTangent,labelAnchor,angle,axisArc,sync}
 }

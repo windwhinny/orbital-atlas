@@ -119,13 +119,26 @@ const {pathToFileURL}=require('url'),path=require('path')
     Object.assign(motion,{tilt,day})
     Object.assign(camera,{year,yearYaw:day*.012,yearPitch:day*.005-.72,yaw:day*.011,pitch:.1})
     draw()
-    const {root,plane,vertical,foot,square,axisArc,track}=ecliptic
+    const {root,plane,vertical,foot,corner,base,axisArc,track,crossing,labelAnchor,alongNormal,alongTangent}=ecliptic
     check(root.visible&&axisArc.visible===tilt&&track.visible!==year,'axis geometry visibility')
     const dir=(o,v)=>v.transformDirection(o.matrixWorld)
     const normal=dir(vertical,new V(0,0,1))
     const pole=dir(axis,new V(0,1,0))
     check(normal.dot(dir(plane,new V(0,0,1)))>.9999999,'normal missing plane')
-    check(Math.abs(normal.dot(dir(foot,new V(1,0,0))))<1e-7,'90 degree foot')
+    const geocentre=frame.position
+    const centre=corner.getWorldPosition(new V())
+    const tangent=track.localToWorld(new V().fromBufferAttribute(track.geometry.attributes.position,385))
+     .sub(track.localToWorld(new V().fromBufferAttribute(track.geometry.attributes.position,383))).normalize()
+    check(centre.distanceTo(geocentre)<1e-6,'corner origin is not Earth centre')
+    check(crossing.visible===!year,'cutaway visibility')
+    check(crossing.localToWorld(crossing.geometry.parameters.path.getPoint(.5)).distanceTo(centre)<1e-5,'cutaway misses centre')
+    check(tangent.dot(dir(foot,new V(0,-1,0)))>.999999,'corner leg not fixed to orbit tangent')
+    check(normal.dot(dir(base,new V(0,0,1)))>.999999,'vertical leg direction')
+    check(Math.abs(normal.dot(tangent))<1e-7,'orbit tangent must be perpendicular')
+    check(dir(alongNormal,new V(0,1,0)).dot(normal)>.999999,'upright side of marker')
+    check(dir(alongTangent,new V(0,1,0)).dot(tangent)>.999999,'horizontal side of marker')
+    const diagonal=labelAnchor.getWorldPosition(new V()).sub(centre).normalize()
+    check(diagonal.dot(normal.clone().add(tangent).normalize())>.999999,'label attachment moved off corner')
     check(Math.abs(normal.dot(U.sun.value))<1e-7,'Earth and Sun not in ecliptic')
     check(Math.abs(pole.dot(normal)-Math.cos((tilt?23.44:0)*rad))<1e-7,'obliquity')
     const trackPoints=track.geometry.attributes.position
@@ -137,6 +150,30 @@ const {pathToFileURL}=require('url'),path=require('path')
     check(beam.halo.visible&&beam.halo.position.distanceTo(sunBall.position)<.01,'displaced solar emission')
     if(year)check(path.position.distanceTo(sunBall.position)<.01,'year view centre')
    }
+   // A screen-facing square would pass the 3D orthogonality test alone.
+   // Project the actual corners from two fixed camera poses, with the date held still.
+   function projectedAngle(year,yaw,pitch){
+    Object.assign(camera,{year,yearYaw:yaw,yearPitch:pitch,yaw,pitch})
+    Object.assign(motion,{day:171,tilt:true})
+    draw()
+    const {corner,labelAnchor,angle}=ecliptic
+    const project=v=>{
+     const p=v.project(cam)
+     return new T.Vector2(p.x*cam.aspect,p.y)
+    }
+    const middle=project(corner.getWorldPosition(new V()))
+    const ab=project(corner.localToWorld(new V(0,-1,0))).sub(middle).normalize()
+    const ac=project(corner.localToWorld(new V(0,0,1))).sub(middle).normalize()
+    const gap=project(labelAnchor.getWorldPosition(new V())).distanceTo(project(angle.position.clone()))*450
+    check(angle.visible&&gap>12&&gap<30,'label next to 3D corner')
+    return Math.acos(ab.dot(ac))/rad
+   }
+   for(const year of [false,true]){
+    const acute=projectedAngle(year,-1,.53),obtuse=projectedAngle(year,-2.44,.52)
+    check(acute<75&&obtuse>110,'marker follows camera instead of orbit')
+    console.log(year?'overview':'close-up',acute.toFixed(1),obtuse.toFixed(1))
+   }
+   motion.day=355;camera.yearYaw=0
    const saved=JSON.stringify([motion,camera])
    layers.rays=layers.axis=false;draw()
    check(!beam.node.visible&&!beam.halo.visible&&!ecliptic.root.visible&&!northArrow.visible,'hidden geometry')
