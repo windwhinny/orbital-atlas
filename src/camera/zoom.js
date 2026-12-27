@@ -11,7 +11,7 @@ import {lunarViewpoint,onMoon} from '../runtime/targets.js'
 import {invalidate,setBodyMenu} from '../ui/session.js'
 
 function isOrbitCamera(){
- return !camera.focus&&!camera.nearby&&!camera.view
+ return !camera.focus&&!camera.view
 }
 function zoomTravel(){return isOrbitCamera()?-Math.log(camera.zoom):camera.view===1?stops.pair.stop:camera.view===2?stops.year.stop:0}
 function atLargeScale(){return zoomTravel()>=stops.system.enter||stops[camera.body].stop===undefined}
@@ -37,9 +37,11 @@ function updateScaleLabel(){
 // flipping the target. Crossing a threshold finishes the ride even at rest.
 const enterSolar=Math.exp(-stops.year.enter),leaveSolar=Math.exp(-2.85)
 const solarStart=zoomDistance(enterSolar),solarEnd=zoomDistance(leaveSolar)
+let arrival=null
 let zoomGoal=null,opticalGoal=null,outward=0
-function cancelZoom(){cancelLunarZoom();zoomGoal=opticalGoal=null;outward=0}
+function cancelZoom(){arrival=null;cancelLunarZoom();zoomGoal=opticalGoal=null;outward=0}
 function queueZoom(factor){
+ arrival=null
  if(zoomGoal!==null&&(factor-1)*(zoomGoal-camera.zoom)<0)cancelZoom()
  const start=zoomGoal??camera.zoom
  const limit=stops[camera.body].maxZoom??zoomTree.zoom(zoomTree.path(camera.body)[0])
@@ -95,7 +97,7 @@ function advanceZoom(dt){
   if(Math.round(10*prev)!==Math.round(10*camera.lens)||camera.lens===1)invalidate()
   return
  }
- if(zoomGoal===null||flight?.pullback||flight?.lunar)return
+ if(zoomGoal===null||flight)return
  if(!isOrbitCamera()){cancelZoom();return}
  const gap=Math.log(zoomGoal/camera.zoom)
  // Keep the bearing acquired during orbital playback when returning.
@@ -105,17 +107,17 @@ function advanceZoom(dt){
  const speed=1.68-.86*pair-.94*T.MathUtils.smoothstep(s,2,2.32)*(1-T.MathUtils.smoothstep(s,2.95,3.5))
  const step=Math.min(.045,dt)*speed
  camera.zoom*=Math.exp(T.MathUtils.clamp(gap*(-Math.expm1(-dt*13)),-step,step))
- if(Math.abs(gap)<.00015){camera.zoom=zoomGoal;cancelZoom()}
+ if(Math.abs(gap)<.00015){camera.zoom=zoomGoal;const done=arrival;cancelZoom();done?.()}
 }
 
-function flyToScale(id){
+function flyToScale(id,done=null){
  if(!zoomTree.allows(camera.body,id))return
  stopInertia();cancelZoom();director.pause();setBodyMenu(false)
  if(!isOrbitCamera()){
   if(onMoon())lunarViewpoint(0)
   else pullBack(Math.exp(-.076))
  }
- zoomGoal=zoomTree.zoom(id)
+ zoomGoal=zoomTree.zoom(id);arrival=done
  invalidate()
 }
 

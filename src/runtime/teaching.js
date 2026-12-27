@@ -9,7 +9,7 @@ import {atLargeScale} from '../camera/zoom.js'
 import {createBindings} from '../motion/bindings.mjs'
 import {calendar} from '../motion/calendar.js'
 import {director} from './directors.js'
-import {corona,lunar,moon,orbit,path,ready,station,sunBall,visitor} from './entities.js'
+import {corona,lunar,moon,orbit,path,ready,station,vehicles,sunBall} from './entities.js'
 import {RE,RM,RS,T,U,V,axis,cam,frame,magnify,obliquity,r,rad,world} from './setup.js'
 import {camera,layers,motion} from './state.js'
 import {onMoon} from './targets.js'
@@ -17,10 +17,10 @@ import {tool,zone} from '../ui/controls.js'
 import {ctx,cyan,label,muted,panel,white} from '../ui/drawing.js'
 import {frosted,glass,glassCommon,glassQuad,paneVertex} from '../ui/glass.js'
 import {H,W,refresh} from '../ui/layout.js'
-import {hudDirty,invalidate,tab} from '../ui/session.js'
+import {bodyMenu,hudDirty,invalidate,tab} from '../ui/session.js'
 
 const bindings=createBindings({T,U,lunar,sunBall,motion,calendar,obliquity})
-const anchors=createAnchors({T,world,frame,axis,moon,sunBall,lunar,station,orbit,path,corona,U,RE,RM,RS,visitor})
+const anchors=createAnchors({T,world,frame,axis,moon,sunBall,lunar,station,vehicles,orbit,path,corona,U,RE,RM,RS})
 const projectAnchor=createProjection({T,cam,panel,anchors,magnify})
 const validateNote=createValidator(anchors.keys,bindings.values)
 const guideAxis=createAxisGuide({T,axis,frame,rad,obliquity})
@@ -48,8 +48,8 @@ function updateTeaching(t,xr,dt){
  }
  age+=dt
  pointerLine.hide();secondaryMark.hide()
- const active=note&&!atLargeScale()&&camera.section===2&&ready
- const showAxis=!!active&&!onMoon()&&note.anchor.startsWith('earth.axis')&&camera.focus===0&&!remote()&&!camera.nearby&&!flight
+ const active=note&&!bodyMenu&&!atLargeScale()&&camera.section===2&&ready
+ const showAxis=!!active&&!onMoon()&&note.anchor.startsWith('earth.axis')&&camera.focus===0&&!remote()&&!flight
  guideAxis(showAxis&&!layers.axis,showAxis?calendar(motion.day).longitude:0,layers.axis)
  U.region.value.w=2
  if(!active){if(hudDirty)refresh();return}

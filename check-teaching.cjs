@@ -59,7 +59,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    }
    press('lesson0');draw()
    check(pointerLine.mesh.visible&&!layers.axis,'annotation independent of layer')
-   press('camera1');draw()
+   press('camera2');draw()
    check(api.status().anchor==='earth.axis','preserve when switching cameras')
    press('camera0');draw()
    const after=JSON.stringify(state)

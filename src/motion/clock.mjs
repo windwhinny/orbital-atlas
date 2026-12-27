@@ -4,6 +4,11 @@ export function advanceMotion(m,dt,rates,heldChannel){
  if(m.spinning)m.angle+=2*Math.PI*dt/periods[m.spinSpeed]
  if(m.orbiting&&heldChannel!=='date')m.day=(m.day+dt*365/years[m.orbitSpeed])%365
  if(m.satelliteRunning)m.orbitTime=(m.orbitTime-2*Math.PI*dt/satPeriods[m.satelliteSpeed])%(2*Math.PI)
+ if(m.satellites)for(const sat of m.satellites){
+  if(!sat.playing)continue
+  const seconds=sat.speed===3?sat.period:satPeriods[sat.speed]*sat.period/satPeriods[3]
+  sat.angle=(sat.angle-2*Math.PI*dt/seconds)%(2*Math.PI)
+ }
  if(!m.auto||heldChannel==='phase')return
  const seconds=lunarSteps[m.lunarSpeed]
  if(m.lunarKind===4&&m.phasePlayback==='continuous'){

@@ -2,10 +2,10 @@ import {createTextureSource} from './textures.js'
 import {createEarth} from '../entities/earth.mjs'
 import {createLunar} from '../entities/lunar.mjs'
 import {createOrbit} from '../entities/orbit.mjs'
-import {$,R0,RE,RS,T,U,V,axis,ball,box,cam,group,magnify,mesh,optical,pi,r,rad,ring,scene,sky,starfield,tau,world} from './setup.js'
+import {$,R0,RE,RS,T,U,V,axis,ball,cam,group,magnify,mesh,optical,pi,r,rad,ring,scene,sky,starfield,tau,world} from './setup.js'
 
 const {vertexShader,globe,haze}=createEarth({T,U,world,RE})
-const {orbit,track,station,visitor,sats,rail}=createOrbit({T,V,axis,scene,group,mesh,ring,box,rad,tau,RE,R0})
+const {orbit,track,station,sats,rail,vehicles}=createOrbit({T,axis,scene,group,ring,rad,tau,RE,R0})
 const {lunar,sunBall,moon,corona,path,mU}=createLunar({T,V,scene,group,mesh,ring,ball,sky,starfield,optical,magnify,vertexShader,pi,RS})
 const loadTexture=createTextureSource(T)
 let reliefRequested=false
@@ -40,4 +40,4 @@ Promise.all(['daymap','nightmap','clouds','sea','moon','sky','climate'].map(asyn
 
 let ready=false
 
-export {corona,globe,haze,lunar,mU,moon,orbit,path,rail,ready,requestRelief,sats,station,sunBall,track,vertexShader,visitor}
+export {corona,globe,haze,lunar,mU,moon,orbit,path,rail,ready,requestRelief,sats,station,sunBall,track,vertexShader,vehicles}

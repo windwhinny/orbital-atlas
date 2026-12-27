@@ -1,3 +1,5 @@
+import {craftMotion,parentMotion} from './orbit.js'
+import {stops} from '../camera/ranges.js'
 import {setDay,setLunarPhase} from '../runtime/motion.js'
 import {atLargeScale,markersOn} from '../camera/zoom.js'
 import {stopInertia} from '../input/inertia.js'
@@ -6,7 +8,7 @@ import {orbitCalendar} from '../layers/environment.js'
 import {midpoints} from '../motion/calendar.js'
 import {director} from '../runtime/directors.js'
 import {T,r} from '../runtime/setup.js'
-import {layers,motion} from '../runtime/state.js'
+import {camera,layers,motion} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 import {cards,hiddenTarget,side} from '../runtime/teaching.js'
 import {breadcrumb,legend,lessonBar,motionBar,outerPanels,sidebars} from './controls.js'
@@ -20,12 +22,13 @@ function refresh(){
  ctx.clearRect(0,0,W,H)
  breadcrumb()
  if(atLargeScale())outerPanels()
- else if(onMoon())moonPanels()
+ else if(stops[camera.body].model)craftMotion()
+ else if(onMoon()){moonPanels();parentMotion(336)}
  else{
   sidebars();motionBar();lessonBar()
   if(layers.heat&&layers.heatKind===1)legend()
  }
- if(!atLargeScale())cards.draw(W,H,side,hiddenTarget,hover)
+ if(!atLargeScale()&&!bodyMenu)cards.draw(W,H,side,hiddenTarget,hover)
  if(bodyMenu)drawBodyMenu()
  texture.needsUpdate=true
 }

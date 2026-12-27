@@ -1,3 +1,4 @@
+import {fleet} from '../features/orbit/fleet.mjs'
 // Navigation containment is independent of gravity, scene parenting and framing.
 export function catalog(yearStop){
  return [
@@ -5,9 +6,10 @@ export function catalog(yearStop){
   {id:'system',kind:'group',name:'太阳系',parent:'galaxy',crumb:true,stop:4.46,enter:3.60,pivot:'sun'},
   {id:'year',kind:'group',name:'地日',parent:'system',stop:yearStop,enter:2.25,pivot:'sun',subjects:['earth','sun']},
   {id:'pair',kind:'group',name:'地月',parent:'year',stop:1.04,enter:.8,pivot:'earth',subjects:['earth','moon']},
-  {id:'earth',kind:'entity',name:'地球',parent:'pair',icon:'globe',stop:0,pivot:'earth',maxZoom:1.75},
+  {id:'earth',kind:'entity',name:'地球',parent:'pair',icon:'globe',enter:-.68,stop:0,pivot:'earth',maxZoom:1.75},
   {id:'moon',kind:'entity',name:'月球',parent:'pair',icon:'moon',stop:0,pivot:'moon',maxZoom:3.25},
-  {id:'sun',kind:'entity',name:'太阳',parent:'system',icon:'solar'}
+  {id:'sun',kind:'entity',name:'太阳',parent:'system',icon:'solar'},
+  ...fleet
  ]
 }
 export function compileUniverse(entries){
@@ -22,7 +24,7 @@ export function compileUniverse(entries){
  const isEntity=id=>typeof id==='string'&&nodes[id]?.kind==='entity'
  const entities=Object.freeze(all.filter(n=>isEntity(n.id)))
  for(const n of all){
-  if(n.kind==='entity'&&n.parent===null||n.parent!==null&&nodes[n.parent]?.kind!=='group')throw Error('Invalid parent '+n.id)
+  if(n.kind==='entity'&&n.parent===null||n.parent!==null&&(!nodes[n.parent]||nodes[n.parent].kind==='entity'&&n.kind!=='entity'))throw Error('Invalid parent '+n.id)
   if(!n.subjects.every(isEntity))throw Error('Unknown subject '+n.id)
   if(n.stop!==undefined&&(!Number.isFinite(n.stop)||!isEntity(n.pivot)&&n.pivot!=='galacticCenter'))throw Error('Invalid stop '+n.id)
   const seen=new Set(),path=[],trail=[]

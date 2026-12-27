@@ -19,7 +19,7 @@ export function createCards({ctx,glass,label,tool,zone,white,muted,cyan,format,g
   const {title,value,description}=note.content
   const lines=description?linesOf(format(description)):[]
   const w=box.w,h=105+lines.length*24+(tour||question?55:8)
-  const compact=camera.focus===0&&!camera.nearby&&h<=208&&H>=870
+  const compact=camera.focus===0&&h<=208&&H>=870
   const x=compact?32:side==='right'?W-198-w:198,y=compact?115:Math.max(124,Math.min(H*.143,H-249-h))
   Object.assign(box,{x,y,h})
   glass(x,y,w,h,22)

@@ -25,6 +25,8 @@ function row(items,y,h=44,width=842){
  })
 }
 function breadcrumb(){
+ ctx.save()
+ ctx.shadowColor='#010712ea';ctx.shadowBlur=5;ctx.shadowOffsetY=1
  const trail=zoomTree.breadcrumb(camera.body),section=trail.length-1
  const x=38
  ctx.save();ctx.translate(x+20,45);ctx.strokeStyle=cyan;ctx.lineWidth=1.6
@@ -36,13 +38,14 @@ function breadcrumb(){
  let cursor=x
  trail.forEach((node,i)=>{
   const name=stops[node].name
-  if(node===camera.body){bodySelector(cursor);return}
+  if(node===camera.body){bodySelector(cursor,i);return}
   const id='level'+i,w=name.length*18
   label(name,cursor,90,18,i===section||hover===id?cyan:muted,'left')
   zone(id,cursor-6,70,w+14,40,()=>navigate(i))
   cursor+=w+20
   if(i<section){label('›',cursor,90,22,'#ffffff89');cursor+=20}
  })
+ ctx.restore()
  zoomRail()
  if(!r.xr.isPresenting){
   rect(W-146,25,116,40,hover==='vr'?'#e0efff':'#d7e8f9',20,'#ffffff9c')
@@ -67,23 +70,21 @@ function tool(id,x,y,w,h,text,fn,on=false,size=16){
  zone(id,x,y,w,h,fn)
 }
 function sidebars(){
- const h=camera.focus===2?238:204,x=26,y=(H-h)/2,w=158
+ const h=camera.focus===2?200:126,x=26,y=(H-h)/2,w=158
  glass(x,y,w,h,23)
  label('视角',x+20,y+23,17,white,'left',600)
- cams.forEach((name,i)=>{
-  const id='camera'+i,top=y+40+i*39,active=i===camera.focus&&!camera.view&&!camera.nearby
+ cams.forEach(([i,name,glyph],j)=>{
+  const id='camera'+i,top=y+40+j*39,active=i===camera.focus&&!camera.view
   pill(id,x+9,top+2,w-18,35,active)
-  icon(['globe','station','sight'][i],x+30,top+19.5,19,active?ink:muted)
+  icon(glyph,x+30,top+19.5,19,active?ink:muted)
   label(name,x+49,top+19.5,16,active?ink:white,'left',active?580:400)
   zone(id,x+5,top,w-10,39,()=>cameraChoice(i))
  })
- divider(x+8,y+160,w-16)
  if(camera.focus===2){
-  tool('pair',x+8,y+165,70,32,'地月',()=>setCamera({view:camera.view===1?0:1}),camera.view===1,15)
-  tool('system',x+80,y+165,70,32,'地日',()=>setCamera({view:camera.view===2?0:2}),camera.view===2,15)
-  tool('lens',x+8,y+197,142,34,'望远镜   '+Number(camera.lens.toFixed(1))+'×',()=>setCamera({view:0,lens:camera.lens<10?10:camera.lens<50?50:1}),!camera.view&&camera.lens!==1,15)
- }else{
-  tool('closeup',x+9,y+164,140,34,camera.nearby?'退出近景':'飞近天宫',()=>setCamera({nearby:!camera.nearby}),camera.nearby,15)
+  divider(x+8,y+122,w-16)
+  tool('pair',x+8,y+127,70,32,'地月',()=>setCamera({view:camera.view===1?0:1}),camera.view===1,15)
+  tool('system',x+80,y+127,70,32,'地日',()=>setCamera({view:camera.view===2?0:2}),camera.view===2,15)
+  tool('lens',x+8,y+159,142,34,'望远镜   '+Number(camera.lens.toFixed(1))+'×',()=>setCamera({view:0,lens:camera.lens<10?10:camera.lens<50?50:1}),!camera.view&&camera.lens!==1,15)
  }
  const width=144,left=W-26-width,footer=43+35*earthLayerRows.length+2
  const height=footer+47,top=(H-height)/2
@@ -104,18 +105,21 @@ function sidebars(){
 }
 function motionBar(){
  const m=motion,{month,date,dec}=calendar(m.day),deg=dec/rad
- const baseX=W/2-347,y=H-78,rate=['慢','标准','快','实时']
+ const baseX=W/2-262.5,y=H-78,rate=['慢','标准','快','实时']
  const lunarTags=m.lunarKind===4?phases:m.lunarKind===5?['食前','日偏食','日全食','日偏食','食后']:['食前','月偏食','月全食','月偏食','食后']
  const event=lunarTags[m.lunarKind===4?Math.round(m.phase)%8:m.stage]
  const info=[
   ['自转','spinning','spinSpeed',rate[m.spinSpeed]],
-  ['公转','orbiting','orbitSpeed',(month+1)+'月'+date+'日'],
+  ['绕日','orbiting','orbitSpeed',(month+1)+'月'+date+'日'],
   ['地月','auto','lunarSpeed',event],
-  ['卫星','satelliteRunning','satelliteSpeed',rate[m.satelliteSpeed]]
+  ['天宫','satelliteRunning','satelliteSpeed',rate[m.satelliteSpeed]]
  ]
- glass(baseX,y,694,56,28)
- info.forEach(([name,key,speed,value],i)=>{
-  const l=baseX+9+i*169,open=tab===i,id='motion'+i
+ const order=layers.satellites||tab===3?[1,0,2,3]:[1,0,2]
+ glass(baseX,y,525,56,28)
+ if(order.length===4)glass(baseX+535,y,187,56,28)
+ order.forEach((i,j)=>{
+  const [name,key,speed,value]=info[i]
+  const l=baseX+9+j*169+(j===3?28:0),open=tab===i,id='motion'+i
   if(open||hover===id)rect(l+2,y+7,165,42,open?'#ffffff1f':'#ffffff12',21,'#ffffff25')
   const run=m[key]
   const fg=run?cyan:white
@@ -127,7 +131,7 @@ function motionBar(){
   label(value,l+115,y+28,15,open?cyan:muted)
   ctx.beginPath();ctx.moveTo(l+148,y+(open?26:30));ctx.lineTo(l+152,y+(open?30:26));ctx.lineTo(l+156,y+(open?26:30));ctx.lineWidth=1.35;ctx.strokeStyle=muted;ctx.stroke()
   zone(id,l+46,y+4,122,48,()=>setTab(open?-1:i))
-  if(i<3)rect(l+168.5,y+18,1,20,'#ffffff22',0)
+  if(j<2)rect(l+168.5,y+18,1,20,'#ffffff22',0)
  })
  if(tab<0)return
  const x=W/2-427,[name,key,speed]=info[tab]
@@ -204,12 +208,13 @@ function legend(){
 // The breadcrumb selects a body. This rail selects a range on that body's path.
 function zoomRail(){
  const path=zoomTree.path(camera.body),active=currentScale()
- const width=path.length===2?136:262
+ const spanOf=id=>stops[id].name.length>3?78:stops[id].name.length===3?60:44
+ const width=12+path.reduce((w,id)=>w+spanOf(id),0)
  let x=W-(r.xr.isPresenting?28:158)-width
  glass(x,24,width,42,21)
  x+=6
  for(const id of path){
-  const name=stops[id].name,span=name.length===3?(path.length===2?62:59):44
+  const name=stops[id].name,span=spanOf(id)
   const key='range-'+id,on=id===active
   pill(key,x,29,span,32,on)
   label(name,x+span/2,45,14,on?ink:muted,'center',on?600:450)

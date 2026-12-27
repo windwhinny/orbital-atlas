@@ -4,13 +4,13 @@ import {cancelZoom,isOrbitCamera} from './zoom.js'
 import {stopInertia} from '../input/inertia.js'
 import {otherBodyVisible} from '../rendering/visibility.js'
 import {sp} from '../layers/guides.js'
-import {lunar,moon,ready,visitor} from '../runtime/entities.js'
+import {lunar,moon,ready} from '../runtime/entities.js'
 import {RE,RM,T,U,axis,ball,cam,frame,magnify,mesh,rad,scene,world} from '../runtime/setup.js'
 import {camera,layers} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 
 function pose(){
- return {moon:moon.position.clone(),fov:2*Math.atan(Math.tan(cam.fov*rad/2)/magnify.value)/rad,p:frame.position.clone(),f:frame.quaternion.clone(),a:axis.quaternion.clone(),g:world.quaternion.clone(),basis:observer.clone(),light:U.horizonLight.value,close:U.closeView.value,station:visitor.visible}
+ return {moon:moon.position.clone(),fov:2*Math.atan(Math.tan(cam.fov*rad/2)/magnify.value)/rad,p:frame.position.clone(),f:frame.quaternion.clone(),a:axis.quaternion.clone(),g:world.quaternion.clone(),basis:observer.clone(),light:U.horizonLight.value,close:U.closeView.value}
 }
 function remote(){return !!(isOrbitCamera()&&camera.zoom<.45||camera.view||camera.focus===2&&camera.lens>1||camera.section!==2)}
 const veil=mesh(scene,ball,0x02050c)
@@ -18,7 +18,7 @@ veil.scale.setScalar(10);veil.renderOrder=80;veil.material.side=T.BackSide
 veil.material.transparent=true;veil.material.depthTest=veil.material.depthWrite=false;veil.visible=false
 function transition(change,pullback=false){
  stopInertia();cancelZoom()
- const wasMoon=onMoon(),start=pose(),old=camera.focus,was=remote(),wasNear=camera.nearby
+ const wasMoon=onMoon(),start=pose(),old=camera.focus,was=remote()
  const flyToMoon=!wasMoon&&ready&&lunar.visible&&moon.position.z<0&&
   Math.abs(moon.position.x)<-moon.position.z*cam.aspect*.45&&Math.abs(moon.position.y)<-moon.position.z*.45&&
   otherBodyVisible(moon.position,RM,frame.position,RE)
@@ -35,7 +35,7 @@ function transition(change,pullback=false){
   start.departure=offset.setLength(clearance)
  }
  const jump=!toEarth&&!lunarFlight&&!pullback&&(wasMoon!==onMoon()||was||remote())
- flight={start,lunar:lunarFlight,toEarth,pullback,time:0,duration:toEarth?2.2:lunarFlight?(wasMoon?1.32:1.72):pullback?1.12:jump?.76:old!==camera.focus||camera.nearby!==wasNear?2.25:1.08,jump,old}
+ flight={start,lunar:lunarFlight,toEarth,pullback,time:0,duration:toEarth?2.2:lunarFlight?(wasMoon?1.32:1.72):pullback?1.12:jump?.76:old!==camera.focus?2.25:1.08,jump,old}
 }
 function animateCamera(dt){
  const {focus}=camera
@@ -73,10 +73,7 @@ function animateCamera(dt){
  if(f.pullback){
   U.horizonLight.value=a.light*(1-k)
   U.closeView.value=a.close*(1-k)
-  if(a.station){
-   visitor.visible=k<.45
-   visitor.scale.setScalar(1-T.MathUtils.smoothstep(k,0,.45))
-  }
+
  }
  frame.quaternion.slerpQuaternions(a.f,frame.quaternion.clone(),k)
  axis.quaternion.slerpQuaternions(a.a,axis.quaternion.clone(),k)
@@ -92,7 +89,6 @@ function animateCamera(dt){
    .multiply(scratchRotation.copy(axis.quaternion).invert())
  }
  if(focus===2)U.horizonLight.value*=k
- if(focus===1&&u<.7)visitor.visible=false
  if(layers.satellites&&focus===0)sp.visible=false
 }
 

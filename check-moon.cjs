@@ -27,6 +27,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    await p.mouse.click(...xy)
   }
   await p.evaluate(()=>{
+   motion.satellites.forEach(sat=>sat.playing=false)
    motion.satelliteRunning=motion.spinning=false
    layers.satellites=layers.axis=layers.heat=true
    window.saved=JSON.stringify([camera,motion,layers])
@@ -36,7 +37,7 @@ const {pathToFileURL}=require('url'),path=require('path')
   await p.waitForFunction('onMoon()&&!flight&&mU.terrain.value===1',{timeout:8500})
   await p.evaluate(()=>{
    if(['lesson0','camera1','layer2','motion3','run3','teach'].some(id=>actions.some(a=>a.id===id)))throw Error('Earth UI leaked')
-   if(orbit.visible||ecliptic.root.visible||visitor.visible||beam.node.visible||U.heat.value)throw Error('Earth overlay leaked')
+   if(orbit.visible||ecliptic.root.visible||vehicles.active?.visible||beam.node.visible||U.heat.value)throw Error('Earth overlay leaked')
   })
   await p.evaluate(()=>{
    const ids=actions.map(a=>a.id)

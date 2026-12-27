@@ -1,3 +1,4 @@
+import {applyCraftCamera,closeCraft,syncVehicle} from '../camera/vehicle.js'
 import {astronomy,bodies,earthBasis,orbitObserver} from '../camera/astronomy.js'
 import {animateCamera,flight} from '../camera/flight.js'
 import {glow} from '../camera/horizon.js'
@@ -10,7 +11,7 @@ import {indicators,syncLayers} from '../layers/environment.js'
 import {northArrow,targets} from '../layers/guides.js'
 import {positionBodies} from '../rendering/bodies.js'
 import {director} from './directors.js'
-import {corona,lunar,ready,visitor} from './entities.js'
+import {corona,lunar,ready} from './entities.js'
 import {T,U,cam,frame,magnify,r,scene} from './setup.js'
 import {camera,motion} from './state.js'
 import {departingBody,onMoon} from './targets.js'
@@ -21,17 +22,15 @@ import {illuminate} from '../ui/glass.js'
 import {invalidate} from '../ui/session.js'
 
 function renderWorld(dt){
- const {focus,view,nearby,lens,section}=camera
+ const {focus,view,lens,section}=camera
  const here=onMoon()||departingBody(zoomTravel())==='moon',looking=!here&&section===2&&focus===2
  if((!here||isOrbitCamera()&&zoomTravel()>.24)&&lunarFov&&!flight?.toEarth){resetLunarFov()}
  U.mag.value=magnify.value=1;targets.forEach(x=>x.visible=false)
- visitor.visible=nearby&&section===2
- if(visitor.visible)visitor.scale.setScalar(1)
  frame.visible=!looking||!!view||lens===1
  lunar.visible=ready&&section!==0
  northArrow.visible=glow.visible=corona.visible=false
  U.horizonLight.value=0
- U.closeView.value=+(focus!==0||nearby)
+ U.closeView.value=+(focus!==0||closeCraft())
  bodies.sample(motion)
  earthBasis();lunarBasis()
  space()
@@ -42,8 +41,10 @@ function renderWorld(dt){
  else if(isOrbitCamera())placeOrbitCamera()
  else if(looking)astronomy()
  else orbitObserver()
+ applyCraftCamera()
  animateCamera(dt)
  positionBodies(looking)
+ syncVehicle()
  updateScaleLabel()
  syncLayers(dt);indicators()
  if(here&&focus===2&&!flight){

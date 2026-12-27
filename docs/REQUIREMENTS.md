@@ -13,11 +13,12 @@
 | CORE-003 | 0.8 基线 | 生效 | 支持滑动、拖拽、滚轮、捏合 | 后续加入实体点选，拖动不得误触 | input | check-teaching、check-moon |
 | CORE-004 | 08bf61c | 生效 | 讲解文字、箭头指向具体对象，支持未来 Agent | 锚点校验和只读课程，0.11 按天体分开进度 | annotation、lessons | check-teaching、check-moon |
 | CORE-005 | f46b236 | 生效 | 真实尺寸距离，默认视角应有日月和一致光照 | 望远镜和镜头跳转解决视角过小 | motion/celestial、rendering/bodies | check-celestial |
-| CORE-006 | f8c33da 及 06a29ff | 生效 | 滚轮拉远经地月到地日，逐渐改为日心取景 | 从空间站或望月退出时保留滚动余量 | camera | check-zoom |
+| CORE-006 | f8c33da 及 06a29ff | 部分生效 | 滚轮拉远经地月到地日，逐渐改为日心取景 | 望月保留滚动余量，空间站改走 CORE-011 | camera | check-zoom |
 | CORE-007 | a9652b8 及 99119f2 | 生效 | 菜单和点选天体都能飞到月球，修复返航硬切 | 保留地球机位和运动参数 | runtime/targets、camera/flight | check-moon |
 | CORE-008 | 62c871a | 部分生效 | 关注天体决定缩放轴，拉远到太阳系和银河系 | 保留路径，太阳入口映射由 CORE-009 替代 | camera/ranges | check-axis |
 | CORE-009 | 0.11 | 生效 | 一棵树，分组不可关注，太阳独立为实体 | 避免非法选择先污染相机再报错 | universe/catalog | check-contracts、check-axis |
 | CORE-010 | 0.11 | 生效 | 换天体不改变月相速度或节奏 | 沿用 CORE-002，修复同样一秒后 45° 与 60° 的差异 | motion/clock | check-axis |
+| CORE-011 | 0.12 | 生效 | 地球下增加第四层实体并沿父路径缩放 | 分组仍不可选，实体可拥有子实体。航天器近景与地球共用旋转、缩放和中断 | universe/catalog、camera/vehicle | check-contracts、check-vehicles |
 
 ## UI · 布局、视觉与图形语言
 
@@ -33,6 +34,7 @@
 | UI-008 | 9e3da33 及 99119f2 | 生效 | 删昼夜云层、月球阴影地形开关、晨昏线、北京点和课程、固定日期转一天与倾角设置 | 常驻效果保留，减少控件 | features、ui | check-state、check-moon |
 | UI-009 | 99119f2 | 部分生效 | 地球显示七洲五洋，月面只保留标记 | 功能沿用，分离样式被 UI-010 取代 | features 下的 places | check-state |
 | UI-010 | 0.11 | 生效 | 大洋洲、月海统一标记，轴线、轨道、经纬线统一样式 | 跨天体复用图集渲染器与语义样式，经纬网目前只定规范 | rendering/style、surface-labels | check-contracts、check-moon、截图 |
+| UI-011 | 0.12 | 生效 | 中间控制关注点，左侧控制上一级 | 地球左侧为绕日，月球及航天器左侧为地球自转。撤掉地球的空间站机位和飞近按钮 | ui/controls、orbit、moon | check-state、check-vehicles |
 
 ## SCENE · 教学与天体拓展
 
@@ -40,13 +42,15 @@
 |---|---|---|---|---|---|---|
 | SCENE-001 | 0.8 基线 | 生效 | 解释昼夜 | 自转启动，阴影常驻 | earth.day | check-state |
 | SCENE-002 | 0.8 基线 | 生效 | 解释四季，修正北极过热，全年拖动且有昼夜 | 分离气温与太阳高度，说明地轴投影 | earth.seasons | check-state、check-celestial |
-| SCENE-003 | 0.8 基线 | 生效 | 天宫俯瞰，卫星围绕地球 | 机位和卫星层分别控制 | earth.satellites | check-zoom |
+| SCENE-003 | 0.8 基线 | 部分生效 | 天宫俯瞰，卫星围绕地球 | 保留轨道，机位由 SCENE-010 替代 | earth.satellites | check-zoom |
 | SCENE-004 | a9652b8 至 0.11 | 生效 | 真实月面，月球望地，观察双方盈亏 | 统一注册并加入月面专属讲解 | moon.day、moon.earth | check-moon |
 | SCENE-005 | 0.8 基线及 f46b236 | 生效 | 从地球解释月牙、日食、月食 | 普通月相由观察几何形成，进入地影另讲 | earth.phases、earth.solar、earth.lunar | check-celestial |
 | SCENE-006 | 08bf61c | 已取代 | 北京示例课与地表定位点 | UI-008 移除默认展示，保留可编程锚点 | annotation/anchors | check-teaching |
 | SCENE-007 | 0.11 展望 | 计划 | 太阳近景与教学 | 已可选中太阳，近景未开放 | 待定义太阳资料与图层 | 近景与原太阳轴兼容 |
 | SCENE-008 | 0.11 展望 | 计划 | 火星、木星、土星的独立观察与教学 | 现有远景定位点不等于可选实体 | 各自建需求和天体目录 | 各自缩放轴与资源预算 |
 | SCENE-009 | 初始方向 | 计划 | 黑洞及更深入的银河系教学 | 已有银河系示意全景，其他内容待定义 | 待研究模型 | 物理与教学边界评审 |
+| SCENE-010 | 0.12 | 生效 | 单选天宫或任一教学卫星，近看三舱与飞行构型 | 替代 SCENE-003 的俯瞰入口，保留地球卫星轨道教学场景。示意轨道与停靠配置 | features/orbit、earth.satellites | check-vehicles、截图 |
+| SCENE-011 | 0.12 展望 | 计划 | 火箭也作为地球子实体 | 复用 CORE-011 的路由，飞行轨迹和模型另定 | features/orbit | 发射至入轨连续性 |
 
 ## TECH · 工程与性能
 
@@ -57,6 +61,7 @@
 | TECH-003 | 0.11 | 生效 | 减少逐天体特判和隐式依赖 | 显式模块、场景发现、时钟独立，保留离线入口 | build.mjs、src/main.js | npm test |
 | TECH-004 | 0.11 | 生效 | 后续 AI 能查清规范、决策和需求演变 | 根目录入口、分级文档和静态检查 | AGENTS、docs | npm run check |
 | TECH-005 | 0.11 修复 | 生效 | 本机文件链接提示影像加载失败 | 浏览器文件来源隔离被旧测试启动参数掩盖，改用本地影像包，保留 HTTP 与单文件入口 | build.mjs、runtime/textures.js | 默认文件安全策略下打开地球、切换月球、复核 HTTP |
+| TECH-006 | 0.12 | 生效 | 米级航天器与千米级地球连续取景 | 同一轨道锚点，近景相机相对坐标，按需构建和实例合批 | entities/orbit、features/orbit/hardware | check-vehicles、性能规范 |
 
 ## 追加方法
 

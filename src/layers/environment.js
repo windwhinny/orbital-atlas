@@ -1,3 +1,4 @@
+import {closeCraft} from '../camera/vehicle.js'
 import {observer} from '../camera/astronomy.js'
 import {flight} from '../camera/flight.js'
 import {orbitPose,syncOrbitPose,updateSatellites} from '../camera/orbit.js'
@@ -5,7 +6,7 @@ import {stops} from '../camera/ranges.js'
 import {atLargeScale,markersOn,zoomTravel} from '../camera/zoom.js'
 import {earthPlaces} from '../features/earth/places.mjs'
 import {moonPlaces} from '../features/moon/places.mjs'
-import {beam,directRing,ecliptic,latBand,lines,locators,polar} from './guides.js'
+import {bodyNames,sp,beam,directRing,ecliptic,latBand,lines,locators,polar} from './guides.js'
 import {createOrbitCalendar} from './orbit-calendar.mjs'
 import {createOuterSpace} from './outer-space.mjs'
 import {createWind} from './wind.mjs'
@@ -49,7 +50,7 @@ function syncLayers(dt){
  if(showMaria&&!lunarSites)lunarSites=createSurfaceLabels({T,scene,radius:RM,entries:moonPlaces})
  if(lunarSites)lunarSites.update(showMaria,moon,W,H,cam.fov,145,cards.box)
  const outer=atLargeScale()
- const surface=!outer&&!here&&frame.visible&&section===2&&!camera.view
+ const surface=!closeCraft()&&!outer&&!here&&frame.visible&&section===2&&!camera.view
  const showPlaces=surface&&layers.geography&&ready&&(!flight||flight.toEarth)
  if(showPlaces&&!geography)geography=createSurfaceLabels({T,scene,radius:RE,entries:earthPlaces})
  if(geography)geography.update(showPlaces,frame,W,H,cam.fov,tab<0?94:tab===0||tab===3?170:248,cards.box,
@@ -58,7 +59,7 @@ function syncLayers(dt){
  U.heat.value=!here&&layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
  lines.visible=surface&&layers.axis
  directRing.position.y=Math.sin(dec)*1.012;directRing.scale.setScalar(Math.cos(dec)*1.012)
- latBand.visible=surface&&focus===0&&!camera.nearby&&(layers.axis||layers.heat)
+ latBand.visible=surface&&focus===0&&(layers.axis||layers.heat)
  directRing.visible=latBand.children[1].visible=latBand.children[2].visible=layers.heat
  polar.visible=latBand.children[4].visible=layers.axis&&focus===0
  const {depth,far,path}=orbitPose
@@ -76,6 +77,9 @@ function syncLayers(dt){
  magnetic.visible=surface&&layers.field;wind.visible=surface&&layers.wind
  orbit.visible=surface&&layers.satellites;locators.visible=orbit.visible&&layers.markers&&depth<60*RE
  if(orbit.visible&&depth<60*RE)updateSatellites()
+ const tag=locators.visible&&camera.focus===0&&sp.visible
+ bodyNames.update(bodyNames.stationTag,sp.position,tag)
+ if(tag)sp.visible=false
  beam.sync(observer,sunBall.position,dt,rays,longitude,wind.visible)
  if(wind.visible){
   wind.quaternion.copy(beam.node.quaternion)
@@ -108,7 +112,7 @@ function cue(ar,v,enabled){
 }
 const hintDirection=new V()
 function indicators(){
- cueGroup.visible=!onMoon()&&frame.visible&&camera.section===2&&!camera.view&&(camera.nearby||camera.focus!==0)
+ cueGroup.visible=!onMoon()&&frame.visible&&camera.section===2&&!camera.view&&camera.focus!==0
  if(!cueGroup.visible)return
  const n=hintDirection.set(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion)
  cue(poleCue,n,layers.axis)

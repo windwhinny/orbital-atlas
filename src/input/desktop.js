@@ -1,4 +1,5 @@
 import {glide as advanceInertia,lastDrag,recordDrag,rotateCamera,stopInertia} from './inertia.js'
+import {closeCraft} from '../camera/vehicle.js'
 import {zoomBy} from '../camera/zoom.js'
 import {bodyTarget} from './picking.js'
 import {director} from '../runtime/directors.js'
@@ -55,7 +56,7 @@ function startDesktop(){
   }
   const dist=pts.size===2?gap():0;pts.set(e.pointerId,e)
   if(dist){zoomBy(gap()/dist);stopInertia();return}
-  const scale=4.5/innerHeight/(onMoon()&&camera.focus===2?5*camera.lens:Math.max(.9,camera.zoom)),dx=(e.x-prev.x)*scale,dy=(e.y-prev.y)*scale
+  const scale=4.5/innerHeight/(onMoon()&&camera.focus===2?5*camera.lens:closeCraft()?1:Math.max(.9,camera.zoom)),dx=(e.x-prev.x)*scale,dy=(e.y-prev.y)*scale
   rotateCamera(dx,dy)
   const dt=Math.max(10,e.timeStamp-prev.timeStamp)/1000
   recordDrag(dx,dy,dt,e.timeStamp)

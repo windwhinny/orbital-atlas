@@ -12,27 +12,40 @@ import {glass} from './glass.js'
 import {H,W} from './layout.js'
 import {bodyMenu,hover,setBodyMenu,setSlider,slide} from './session.js'
 
-function bodySelector(x){
- const name=stops[camera.body].name
- const lit=hover==='level2'||bodyMenu
- if(lit)rect(x-9,73,78,34,'#b2d9ff20',17)
+function bodySelector(x,level){
+ const name=stops[camera.body].name,id='level'+level
+ const lit=hover===id||bodyMenu,span=name.length*16
+ const arrow=x+Math.max(46,span+15)
+ if(lit)rect(x-9,73,arrow-x+33,34,'#b2d9ff20',17)
  label(name,x,90,18,cyan,'left',570)
  ctx.beginPath()
  const sign=bodyMenu?-1:1
- ctx.moveTo(x+46,90-2*sign);ctx.lineTo(x+51,90+3*sign);ctx.lineTo(x+56,90-2*sign)
+ ctx.moveTo(arrow,90-2*sign);ctx.lineTo(arrow+5,90+3*sign);ctx.lineTo(arrow+10,90-2*sign)
  ctx.strokeStyle=cyan;ctx.lineWidth=1.6;ctx.stroke()
- zone('level2',x-10,69,82,43,()=>setBodyMenu(!bodyMenu))
+ zone(id,x-8,69,arrow-x+29,43,()=>setBodyMenu(!bodyMenu))
 }
 function drawBodyMenu(){
- const x=156,y=114,w=140
- glass(x,y,w,12+42*zoomTree.entities.length,19)
- for(const [i,{id,name,icon:glyph}] of zoomTree.entities.entries()){
-  const key='select'+id,cy=y+27+i*42,on=camera.body===id,c=on?ink:white
-  pill(key,x+7,cy-18,w-14,36,on)
-  icon(glyph,x+27,cy,18,c)
-  label(name,x+47,cy,16,c,'left')
+ const x=200,y=114,w=296
+ const primary=zoomTree.entities.filter(o=>!o.model||o.model==='tiangong')
+ glass(x,y,w,406,20)
+ primary.forEach(({id,name,icon:glyph},i)=>{
+  const key='select'+id,cy=y+28+i*39,on=camera.body===id,c=on?ink:white
+  pill(key,x+8,cy-17,w-16,34,on)
+  icon(glyph,x+29,cy,18,c)
+  label(name,x+50,cy,16,c,'left')
+  if(id==='station')label('地球轨道',x+w-44,cy,13,on?ink:muted,'right')
   if(on)label('✓',x+w-27,cy,15,ink)
-  zone(key,x+6,cy-20,w-12,40,()=>selectBody(id))
+  zone(key,x+6,cy-18,w-12,36,()=>selectBody(id))
+ })
+ divider(x+12,y+166,w-24)
+ label('地球卫星',x+18,y+188,15,white,'left',580)
+ label('教学编号',x+w-18,y+188,13,muted,'right')
+ for(const item of zoomTree.entities){
+  if(item.model!=='satellite')continue
+  const {index,id}=item,key='select'+id,l=x+12+index%7*39,t=y+205+Math.floor(index/7)*38,on=camera.body===id
+  pill(key,l,t,36,34,on,10)
+  label(item.name.slice(-2),l+18,t+17,15,on?ink:white)
+  zone(key,l,t,36,35,()=>selectBody(id))
  }
 }
 function moonPanels(){
@@ -72,7 +85,7 @@ function moonMotion(){
  if(playing){for(const dx of [27,34])rect(x+dx,y+22,3,14,cyan,1)}
  else{ctx.fillStyle=cyan;ctx.beginPath();ctx.moveTo(x+28,y+21);ctx.lineTo(x+40,y+29);ctx.lineTo(x+28,y+37);ctx.fill()}
  zone('lunaRun',x+9,y+6,46,44,()=>{setLunarPhase(phase);if(!playing)motion.phasePlayback='continuous';motion.auto=!playing})
- label('绕地公转',x+62,y+29,17,white,'left',570)
+ label('月球公转',x+62,y+29,17,white,'left',570)
  label(angle+'°',x+145,y+29,16,cyan,'left')
  const fraction=earthLitPercent()
  const caption=motion.lunarKind!==4?lunarModes[motion.lunarKind]+'演示':camera.focus===2?'地球亮面  '+fraction+'%':'地球所见 · '+phases[Math.round(phase)%8]

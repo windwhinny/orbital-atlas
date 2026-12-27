@@ -1,3 +1,4 @@
+import {fleet} from '../features/orbit/fleet.mjs'
 import {createBodyNames} from './body-names.mjs'
 import {createEcliptic} from './ecliptic.mjs'
 import {createSolarRays} from './solar-rays.mjs'
@@ -17,7 +18,7 @@ function pin(color){
 }
 const ep=pin(0x77eaff),mp=pin(0xfff4b7),sp=pin(0xffbf46)
 const northArrow=new T.ArrowHelper(new V(0,1,0),new V(),1,inkMap.axis);scene.add(northArrow)
-const marks=new T.BufferGeometry(),coords=new Float32Array(35*3)
+const marks=new T.BufferGeometry(),coords=new Float32Array((fleet.length-1)*3)
 marks.setAttribute('position',new T.BufferAttribute(coords,3))
 const locators=new T.Points(marks,new T.PointsMaterial({color:0x7ee7ff,size:5,sizeAttenuation:false}))
 locators.frustumCulled=false;scene.add(locators)

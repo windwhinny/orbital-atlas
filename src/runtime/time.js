@@ -1,3 +1,5 @@
+import {stops} from '../camera/ranges.js'
+import {camera} from './state.js'
 import {scrubbing} from '../input/xr.js'
 import {advanceMotion} from '../motion/clock.mjs'
 import {r} from './setup.js'
@@ -10,6 +12,7 @@ function tickMotion(dt){
  const before=Math.floor(motion.phase*45),stage=motion.stage
  const heldChannel=scrubbing()&&slide?(slide.moon||slide.lunar?'phase':'date'):null
  advanceMotion(motion,dt,rates,heldChannel)
+ if(stops[camera.body].model)return
  if(before!==Math.floor(motion.phase*45)||stage!==motion.stage)invalidate()
  if(!onMoon()&&Math.floor(motion.day)!==displayDay&&(!motion.orbiting||!r.xr.isPresenting||performance.now()-lastHud>=110))invalidate()
 }

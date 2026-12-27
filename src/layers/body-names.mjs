@@ -25,6 +25,7 @@ export function createBodyNames({T,scene}){
   sprite.renderOrder=5;scene.add(sprite)
   return sprite
  }
+ const stationTag=label('天宫',inkMap.text,true)
  const moonTag=label('月球',inkMap.text),sunTag=label('太阳',inkMap.text)
  const earthTag=label('地球',inkMap.text),earthMark=label('地球',inkMap.text,true),moonMark=label('月球',inkMap.text,true)
  function update(tag,position,visible){
@@ -34,5 +35,5 @@ export function createBodyNames({T,scene}){
   tag.position.copy(position).multiplyScalar(.98)
   tag.scale.set(128*scale,96*scale,1)
  }
- return {sunTag,moonTag,earthTag,earthMark,moonMark,update}
+ return {stationTag,sunTag,moonTag,earthTag,earthMark,moonMark,update}
 }

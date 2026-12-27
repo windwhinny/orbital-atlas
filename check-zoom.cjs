@@ -11,6 +11,7 @@ const {pathToFileURL}=require('url'),path=require('path')
   await page.goto(process.env.ATLAS_URL||pathToFileURL(path.join(__dirname,'assets/index.html')).href)
   await page.waitForFunction('ready')
   await page.evaluate(()=>{
+   motion.satellites.forEach(sat=>sat.playing=false)
    motion.spinning=motion.satelliteRunning=false
    window.beforeZoom=JSON.stringify([layers,motion])
   })
@@ -21,7 +22,9 @@ const {pathToFileURL}=require('url'),path=require('path')
    },id)
    await page.mouse.click(x,y)
   }
-  for(const focus of [1,2]){
+  for(const pitch of [-.12,.24]){
+   const focus=2
+   await page.evaluate(value=>{camera.pitch=value},pitch)
    await click('camera'+focus)
    await page.waitForFunction('!flight&&camera.focus==='+focus)
    await page.mouse.move(715,405)
@@ -57,7 +60,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    check(orbitPose.center===1,'hysteresis')
    zoomBy(1.23);settle()
    check(orbitPose.center===0,'return to Earth focus')
-   for(const preset of [{focus:1},{nearby:true},{focus:2},{focus:2,lens:10},{focus:2,view:1},{focus:2,view:2}]){
+   for(const preset of [{focus:2,pitch:.3},{focus:2,yaw:.2},{focus:2},{focus:2,lens:10},{focus:2,view:1},{focus:2,view:2}]){
     Object.assign(camera,earthView,{zoom:yearZoom},preset)
     flight=null;renderWorld(0)
     if(preset.lens){
@@ -70,7 +73,7 @@ const {pathToFileURL}=require('url'),path=require('path')
     zoomBy(.99);frameStep()
     check(!flight,'trackpad jitter')
     zoomBy(.9);frameStep()
-    check(flight?.pullback&&camera.focus===0&&!camera.view&&!camera.nearby,'missing handoff')
+    check(flight?.pullback&&camera.focus===0&&!camera.view&&!('nearby' in camera),'missing handoff')
     check(frame.position.distanceTo(start)<start.length()*.002,'first frame jump')
     settle()
     if(preset.view===1)check(path.visible&&scaleLabel==='地月','pair shortcut')
@@ -78,7 +81,7 @@ const {pathToFileURL}=require('url'),path=require('path')
     else check(orbitPose.depth<6*RE&&orbitPose.center===0,'stale solar zoom')
     check(beforeZoom===JSON.stringify([layers,motion]),'camera changed lesson state')
    }
-   Object.assign(camera,earthView,{focus:1,zoom:1});renderWorld(0)
+   Object.assign(camera,earthView,{focus:2,zoom:1});renderWorld(0)
    zoomBy(.04)
    let seenEarth=false,seenMoon=false
    for(let i=0;i<420;i++){

@@ -34,6 +34,16 @@ for(const id of ['earth','moon','sun']){
  assert.deepEqual(tree.breadcrumb(id),['galaxy','system',id])
  assert.deepEqual(tree.path(id),id==='sun'?['system','galaxy']:[id,'pair','year','system','galaxy'])
 }
+const vehicles=tree.entities.filter(n=>n.parent==='earth')
+assert.equal(vehicles.length,36)
+for(const {id} of vehicles){
+ assert.deepEqual(tree.breadcrumb(id),['galaxy','system','earth',id])
+ assert.deepEqual(tree.path(id),[id,'earth','pair','year','system','galaxy'])
+ assert.equal(tree.shared(id,'moon'),'pair')
+ assert.equal(tree.shared(id,'station')===id,id==='station')
+ assert.equal(tree.at(id,0),'earth')
+ assert.equal(tree.at(id,-3),id)
+}
 assert.equal(tree.shared('moon','earth'),'pair')
 assert.equal(tree.shared('moon','sun'),'system')
 assert.equal(tree.allows('sun','year'),false)

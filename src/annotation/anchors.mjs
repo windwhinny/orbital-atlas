@@ -1,5 +1,5 @@
 // Each resolver writes one world-space point. Registry lookup runs only for the active note.
-export function createAnchors({T,world,frame,axis,moon,sunBall,lunar,station,orbit,path,corona,U,RE,RM,RS,visitor}){
+export function createAnchors({T,world,frame,axis,moon,sunBall,lunar,station,vehicles,orbit,path,corona,U,RE,RM,RS}){
  const v=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),ray=new T.Vector3()
  const table=new Map(),rad=Math.PI/180
  function add(key,body,resolve,occlude=false){table.set(key,{body,resolve,occlude})}
@@ -27,7 +27,7 @@ export function createAnchors({T,world,frame,axis,moon,sunBall,lunar,station,orb
   a.addScaledVector(U.sun.value,-a.dot(U.sun.value)).normalize()
   out.copy(frame.position).addScaledVector(a,RE)
  },true)
- add('station.center',null,out=>visitor.visible?visitor.getWorldPosition(out):station.getWorldPosition(out),true)
+ add('station.center',null,out=>station.getWorldPosition(out),true)
  add('moon.center',moon,local(moon,0,0,0))
  add('moon.illuminatedSide',moon,(out,eye)=>{
   moon.getWorldPosition(out)
@@ -41,7 +41,7 @@ export function createAnchors({T,world,frame,axis,moon,sunBall,lunar,station,orb
  function locate(key,eye){
   const item=table.get(key)
   if(!item)return null
-  if(key==='station.center'&&!visitor.visible&&!orbit.visible)return null
+  if(key==='station.center'&&!orbit.visible)return vehicles.id==='station'?v.copy(vehicles.active.position):null
   for(let p=item.body;p;p=p.parent)if(!p.visible)return null
   item.resolve(v,eye)
   if((item.occlude||key.startsWith('moon.')||key.startsWith('sun.'))&&frame.visible){

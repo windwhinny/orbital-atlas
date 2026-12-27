@@ -8,6 +8,7 @@ import {registry} from './registry.js'
 import {camera,lastScene,layers,state} from './state.js'
 import {validateNote} from './teaching.js'
 import {refresh} from '../ui/layout.js'
+import {selectBody} from './targets.js'
 import {setTab} from '../ui/session.js'
 
 function flipLayer(key){
@@ -31,6 +32,7 @@ function setCamera(changes){
 function cameraChoice(i){setCamera({...earthView,focus:i})}
 function navigate(i){
  const id=zoomTree.breadcrumb(camera.body)[i]
+ if(id!==camera.body&&zoomTree.isEntity(id))return selectBody(id)
  if(id)flyToScale(id===camera.body?zoomTree.path(id)[0]:id)
 }
 

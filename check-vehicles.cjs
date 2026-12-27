@@ -1,0 +1,106 @@
+// Real pointer input for entity selection, then frame stepping for deterministic geometry checks.
+const puppeteer=require('puppeteer-core')
+const {pathToFileURL}=require('url'),path=require('path')
+;(async()=>{
+ const b=await puppeteer.launch({executablePath:process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--enable-unsafe-swiftshader','--disable-background-networking']})
+ try{
+  const p=await b.newPage(),errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  await p.setViewport({width:1440,height:900})
+  await p.goto(process.env.ATLAS_URL||pathToFileURL(path.join(__dirname,'assets/index.html')).href)
+  await p.waitForFunction('ready')
+  const click=async id=>{
+   const a=await p.evaluate(id=>actions.find(a=>a.id===id),id)
+   if(!a)throw Error('missing '+id)
+   await p.mouse.click(a.x+a.w/2,a.y+a.h/2)
+  }
+  const wait=async expr=>{
+   try{await p.waitForFunction('!flight&&zoomGoal===null&&('+expr+')',{timeout:16000})}
+   catch{throw Error('waiting for '+expr+' at '+await p.evaluate(()=>[camera.body,camera.zoom,currentScale(),vehicles.id]))}
+  }
+  await p.evaluate(()=>{
+   motion.orbitTime=0;motion.spinning=motion.satelliteRunning=false
+   motion.satellites.forEach(s=>{s.angle=0;s.playing=false})
+   window.saved=JSON.stringify([motion,layers])
+   const x=id=>actions.find(a=>a.id===id).x
+   if(!(x('motion1')<x('motion0')&&x('motion0')<x('motion2')))throw Error('Earth control order')
+  })
+  await click('level2');await click('selectstation')
+  await wait("vehicles.id==='station'&&currentScale()==='station'")
+  const yaw=await p.evaluate(()=>{
+   if(saved!==JSON.stringify([motion,layers]))throw Error('selection mutated settings')
+   return camera.yaw
+  })
+  await p.mouse.move(720,450);await p.mouse.down()
+  await p.mouse.move(855,390,{steps:6});await p.mouse.up()
+  await p.mouse.wheel({deltaY:-260})
+  await wait("camera.zoom>zoomTree.zoom('station')*1.25")
+  const rotated=await p.evaluate(old=>{
+   const pos=vehicles.active.position
+   return Math.abs(old-camera.yaw)>.1&&Math.hypot(pos.x,pos.y)<1e-8&&pos.length()<stops.station.range
+  },yaw)
+  if(!rotated)throw Error('drag or wheel lost station')
+  await p.mouse.wheel({deltaY:3150})
+  await wait("camera.body==='station'&&currentScale()==='earth'&&!vehicles.id")
+  await click('range-station');await wait("vehicles.id==='station'")
+  await click('run0');await click('speed3-2');await click('run3')
+  await wait('motion.spinning&&motion.satelliteRunning&&motion.satelliteSpeed===2&&motion.orbitTime<0')
+  await click('level2')
+  await wait("camera.body==='earth'&&cam.near===.025")
+  await click('level2');await click('selectsat-04')
+  await wait("vehicles.id==='sat-04'")
+  await click('run3');await click('speed3-0')
+  await wait('motion.satellites[3].angle<0&&motion.satellites[3].speed===0')
+  const report=await p.evaluate(()=>{
+   r.setAnimationLoop(null)
+   let checks=0
+   const check=(ok,name)=>{if(!ok)throw Error(name);checks++}
+   check(motion.satelliteRunning&&motion.satelliteSpeed===2&&motion.satellites[2].angle===0,'independent clocks')
+   function settle(){
+    for(let i=0;i<640;i++){
+     advanceZoom(1/60);renderWorld(1/60)
+     check(frame.position.length()>RE,'intersected surface')
+     if(!flight&&zoomGoal===null){refresh();return}
+    }
+    throw Error('flight timeout')
+   }
+   function draw(){r.render(scene,cam);check(!r.getContext().getError(),'WebGL error');return r.info.render.calls}
+   const before=JSON.stringify([layers,motion]),calls={}
+   const list=zoomTree.entities.filter(n=>n.model)
+   for(const item of list){
+    selectBody(item.id);settle()
+    const model=vehicles.active
+    check(model.visible&&vehicles.id===item.id,'wrong model '+item.id)
+    check(actions.find(a=>a.id==='run0').x<actions.find(a=>a.id==='run3').x,'parent control')
+    for(const pitch of [-1.35,0,1.35]){
+     camera.pitch=pitch;camera.yaw+=1.79;renderWorld(0)
+     check(Math.abs(model.position.distanceTo(frame.position)-RE-item.altitude)<1e-7,'wrong orbit')
+     check(model.position.distanceTo(new V(0,0,-item.range))<1e-7,'wrong pivot')
+    }
+    if(!calls[item.model]){
+     const full=draw()
+     model.visible=false;const base=draw();model.visible=true
+     calls[item.model]={full,base}
+    }
+   }
+   check(JSON.stringify([layers,motion])===before,'flight mutated simulation')
+   selectBody('moon');settle()
+   check(actions.find(a=>a.id==='run0').x<actions.find(a=>a.id==='lunaRun').x,'Moon parent control')
+   selectBody('earth');settle()
+   camera.pitch=-.12;camera.yaw=-2;camera.zoom=1;layers.satellites=true;motion.orbitTime=0
+   renderWorld(0);refresh()
+   const at=v=>{
+    const p=v.clone().project(cam)
+    return bodyTarget(W*(1+p.x)/2,H*(1-p.y)/2)?.body
+   }
+   check(at(sp.position)==='station','station picking')
+   check(sats.some(({a,index})=>at(a.getWorldPosition(new V()))===list[index+1].id),'satellite picking')
+   motion.orbitTime=-2.5;renderWorld(0)
+   check(!bodyNames.stationTag.visible&&at(sp.position)!=='station','occlusion')
+   return {checks,calls}
+  })
+  if(errors.length)throw Error(errors.join('\n'))
+  console.log('Vehicle navigation passed',JSON.stringify(report))
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

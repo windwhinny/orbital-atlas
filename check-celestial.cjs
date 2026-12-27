@@ -86,14 +86,14 @@ const {pathToFileURL}=require('url'),path=require('path')
    check(!bodyNames.moonTag.visible&&!anchors.locate('moon.center',new V()),'moon seen through Earth')
    for(const day of [0,78,171,265,355]){
     motion.day=day
-    for(const focus of [0,1]){
+    for(const focus of [0,2]){
      camera.focus=focus;camera.yaw=day*.05;camera.pitch=day*.002-.4
      renderWorld(0);invariant();beams()
      const pole=new V(0,1,0).applyQuaternion(axis.quaternion).applyQuaternion(frame.quaternion)
      check(Math.abs(pole.dot(U.sun.value)-Math.sin(calendar(day).dec))<1e-8,'seasonal declination')
     }
    }
-   for(const focus of [0,2,1,0]){
+   for(const focus of [0,2,0,2,0]){
     cameraChoice(focus)
     for(let i=0;i<11;i++){renderWorld(.23);invariant()}
    }

@@ -8,38 +8,36 @@ import {AU,D,R0,RE,T,V,axis,frame,pi,world} from '../runtime/setup.js'
 import {camera,layers,motion} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 
-const stationTilt=new T.Quaternion(),stationAxis=new V(1,0,0),satPosition=new V()
+const satPosition=new V()
 function space(){
- const {pitch,focus,nearby,yaw}=camera
+ const {pitch,focus,yaw}=camera
  const {dec}=calendar(motion.day)
  frame.scale.setScalar(RE)
  frame.position.set(0,baseDistance*.075,-baseDistance)
  // Manual orbit changes the observer's bearing. Spin alone never rotates the light.
- frame.rotation.set(.39+pitch,focus===0&&!nearby?yaw:0,0);axis.rotation.set(0,0,dec)
- world.rotation.set(0,motion.angle+(focus===1||nearby?yaw:0),0)
+ frame.rotation.set(.39+pitch,focus===0?yaw:0,0);axis.rotation.set(0,0,dec)
+ world.rotation.set(0,motion.angle,0)
  haze.visible=true
- const q=motion.orbitTime+pi/2+.38
+ const q=motion.orbitTime+4.54
  station.position.set(R0/RE*Math.cos(q),0,R0/RE*Math.sin(q));station.rotation.y=-q
- if(focus===1||nearby){
-  // Express the sunlight and the globe in the orbiting camera's reference frame.
-  const down=(nearby?1.55:1.12)+pitch*.46
-  frame.position.set(0,-Math.sin(down),-Math.cos(down)).multiplyScalar(R0)
-  frame.rotation.set(-down,q-pi/2,0,'XYZ')
-  frame.quaternion.multiply(stationTilt.setFromAxisAngle(stationAxis,-track.rotation.x))
-  axis.rotation.z=0
 
- }
 }
 function updateSatellites(){
- const {orbitTime}=motion
- for(const {a,R,offset} of sats){
-  const f=offset+orbitTime*Math.pow(R0/RE/R,1.5)
+ for(const {a,R,offset,index} of sats){
+  const f=offset+motion.satellites[index].angle
   a.position.set(R*Math.cos(f),0,R*Math.sin(f));a.rotation.y=-f
  }
  rail.visible=layers.markers
  if(!layers.markers)return
  frame.updateMatrixWorld(true)
- if(camera.focus===0&&!camera.nearby)mark(sp,station.getWorldPosition(satPosition))
+ if(camera.focus===0){
+  const p=station.getWorldPosition(satPosition)
+  mark(sp,p)
+  if(sp.visible&&p.dot(frame.position)>0){
+   const t=frame.position.dot(p)/p.lengthSq()
+   if(t<1&&frame.position.lengthSq()-t*t*p.lengthSq()<RE*RE)sp.visible=false
+  }
+ }
  const p=satPosition
  for(let i=0;i<sats.length;i++)sats[i].a.getWorldPosition(p).toArray(coords,i*3)
  locators.geometry.attributes.position.needsUpdate=true

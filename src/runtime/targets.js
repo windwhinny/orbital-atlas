@@ -1,3 +1,4 @@
+import {closeCraft} from '../camera/vehicle.js'
 import {stops,zoomTree} from '../camera/ranges.js'
 import {earthView,localMoonView} from '../camera/views.mjs'
 import {flyToScale,isOrbitCamera,zoomTravel} from '../camera/zoom.js'
@@ -7,7 +8,7 @@ import {requestRelief} from './entities.js'
 import {pi} from './setup.js'
 import {camera,motion} from './state.js'
 import {invalidateGlass} from '../ui/glass.js'
-import {invalidate,setBodyMenu,setHover} from '../ui/session.js'
+import {invalidate,setBodyMenu,setHover,setTab} from '../ui/session.js'
 
 const bookmarks=new Map()
 let departure=null
@@ -27,7 +28,25 @@ function selectBody(name){
   flyToScale(zoomTree.path(name)[0])
   return true
  }
+ if(closeCraft()){
+  flyToScale('earth',()=>selectBody(name))
+  return true
+ }
  if(name==='moon')requestRelief()
+ if(stops[name].model||stops[previous].model)setTab(-1)
+ if(stops[name].model){
+  if(previous==='moon'&&zoomTravel()<stops.pair.stop||!isOrbitCamera()){
+   setCamera({...earthView,body:name,zoom:1,yaw:-2,pitch:-.12})
+  }else camera.body=name
+  selectDirector(name)
+  flyToScale(name)
+  setHover('');invalidateGlass();invalidate()
+  return true
+ }
+ if(stops[previous].model&&name==='earth'){
+  camera.body=name;selectDirector(name);flyToScale('earth');invalidate()
+  return true
+ }
  // Join the previous branch at its first common range. An outbound trip to
  // the Sun can reuse the Earth/Moon camera as soon as both fit in frame.
  const join=zoomTree.shared(previous,name)
