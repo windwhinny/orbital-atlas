@@ -21,6 +21,7 @@
 | CORE-011 | 0.12 | 生效 | 地球下增加第四层实体并沿父路径缩放 | 分组仍不可选，航天器与地球共用镜头操作。月球归属见 CORE-012 | universe/catalog、camera/vehicle | check-contracts、check-vehicles |
 | CORE-012 | 0.12.2 | 生效 | 月球、天宫与编号卫星同属地球第四层 | 统一实体父节点。月球与地球同一近景档，月球拉远直达地月。保留航天器经地球拉远 | universe/catalog | check-contracts、check-axis、check-moon |
 | CORE-013 | 0.13 | 生效 | 火箭沿用关注点、视角、运动、图层三组控制 | 火箭在地球第四级。播放、变速、回拖和复位只影响任务时钟。切机位、换图层保留进度 | universe/catalog、motion/launch、camera/launch | check-rocket |
+| CORE-014 | 0.13.1 | 生效 | 从地球飞向天宫时地平线先停，空间站随后突然放大 | 继承 CORE-011。天宫与编号卫星共用接近曲线，转向、推进、收速同步，保留模型比例、最终距离和手动接管 | camera/vehicle、camera/zoom | check-vehicles 逐帧验证 |
 
 ## UI · 布局、视觉与图形语言
 
@@ -42,6 +43,7 @@
 | UI-014 | 0.12.2 | 生效 | 面包屑和选择菜单都体现宇宙树层级 | 末项展开分层菜单，同属地球的对象同级显示。点击地球返回，缩放不改关注点 | ui/navigation | check-axis、check-vehicles |
 | UI-015 | 0.12.3 | 生效 | 小天体统一使用首张参考图的近白四段弧和下方名称 | 统一默认、望月、地月、地日和远景定位，禁止场景单独绘制彩色整圈。保留真实球体、遮挡、标记开关与命中 | rendering/style、layers/body-names | check-markers、check-axis、check-months、截图 |
 | UI-016 | 0.13 | 生效 | 观察地面、箭体、高空、热量和内部燃料 | 四机位，三种材质与独立轨迹开关，关键节点可定位，顶部显示模拟读数 | ui/launch、features/rocket | check-rocket 和实景录屏 |
+| UI-017 | 0.13.1 | 生效 | 飞近时保持小目标可辨认 | 继承 UI-015，标记开启时跟随选中航天器的轨道锚点，近处淡出，受地球遮挡时隐藏，不开启轨道图层 | camera/vehicle、layers/body-names | check-vehicles 的标记交接与关闭检查 |
 
 ## SCENE · 教学与天体拓展
 

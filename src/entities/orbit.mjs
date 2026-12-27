@@ -32,7 +32,7 @@ export function createOrbit({T,axis,scene,group,ring,rad,tau,RE,R0}){
  function show(item,rotation,position,sun,lit){
   if(active)active.visible=false
   if(!item)return
-  if(!footprint.allows(position,item.index<0?.043:.006,1.5))return
+  if(!footprint.allows(position,item.radius,1.5))return
   if(!models.has(item.model)){
    const model=hardware(T,item.model)
    model.scale.setScalar(.001)

@@ -103,7 +103,14 @@ function advanceZoom(dt){
  if(gap>0&&heading){keepHeading()}
  const s=-Math.log(camera.zoom)
  const pair=T.MathUtils.smoothstep(s,.58,.96)*(1-T.MathUtils.smoothstep(s,1.36,1.7))
- const speed=1.68-.86*pair-.94*T.MathUtils.smoothstep(s,2,2.32)*(1-T.MathUtils.smoothstep(s,2.95,3.5))
+ let speed=1.68-.86*pair-.94*T.MathUtils.smoothstep(s,2,2.32)*(1-T.MathUtils.smoothstep(s,2.95,3.5))
+ // Give the visible part of a craft approach time to resolve at metre
+ // scales. Keep small wheel nudges and reverse input responsive.
+ const item=stops[camera.body]
+ if(item.model&&s<0){
+  speed-=.88*T.MathUtils.smoothstep(-s,1.65,2.35)
+  if(zoomGoal===zoomTree.zoom(item.id))speed=Math.min(speed,Math.sqrt(3.2*Math.abs(gap)))
+ }
  const step=Math.min(.045,dt)*speed
  camera.zoom*=Math.exp(T.MathUtils.clamp(gap*(-Math.expm1(-dt*13)),-step,step))
  if(Math.abs(gap)<.00015){camera.zoom=zoomGoal;const done=arrival;cancelZoom();done?.()}

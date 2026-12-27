@@ -1,7 +1,7 @@
 // Physical dimensions in km. These are illustrative orbits, not live tracking data.
 export const craftStop=-3.45
 const vehicle=(id,name,model,index,altitude,range,limit,number=null)=>Object.freeze({
- kind:'entity',id,name,model,index,altitude,range,icon:model==='tiangong'?'station':'sat',
+ kind:'entity',id,name,model,index,altitude,range,radius:index<0?.043:.006,icon:model==='tiangong'?'station':'sat',
  typeLabel:index<0?'空间站':'教学卫星',number,
  parent:'earth',pivot:id,stop:craftStop,maxZoom:Math.exp(-craftStop)*limit
 })

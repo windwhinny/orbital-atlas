@@ -98,6 +98,59 @@ const {pathToFileURL}=require('url'),path=require('path')
    }
    check(actions.find(a=>a.id==='run0').x<actions.find(a=>a.id==='lunaRun').x,'Moon parent control')
    selectBody('earth');settle()
+   // An endpoint-only test misses a camera that finishes turning before
+   // the physical model becomes legible. Sample the actual moving anchor.
+   const approach=[]
+   function approachCheck(id,hz,behind){
+    motion.orbitTime=behind?-2.5:0
+    camera.pitch=-.12;camera.yaw=-2;camera.zoom=1
+    layers.satellites=false;layers.markers=true
+    renderWorld(0)
+    const snapshot=JSON.stringify([layers,motion])
+    selectBody(id)
+    const item=stops[id],dt=1/hz
+    const marker=item.index<0?bodyNames.stationTag:satelliteTags[item.index]
+    let last=0,peak=0,start=0,finish=0,normal,rotation=0,seen=false,overlap=false
+    const earthDirection=new V()
+    let i=0
+    for(;i<6*hz&&zoomGoal!==null;i++){
+     advanceZoom(dt);renderWorld(dt)
+     check(frame.position.length()>RE,'camera inside Earth')
+     seen||=marker.visible
+     if(!vehicles.id)continue
+     overlap||=marker.visible
+     const model=vehicles.active,pos=model.position
+     check(model.scale.x===.001&&model.scale.y===.001&&model.scale.z===.001,'scaled vehicle')
+     check(Math.abs(pos.distanceTo(frame.position)-RE-item.altitude)<1e-7,'anchor drift')
+     const size=item.range/pos.length()
+     check(size>=last-1e-8,'approach reversed')
+     peak=Math.max(peak,size-last);last=size
+     earthDirection.copy(frame.position).normalize()
+     if(!start&&size>=.1){start=i;normal=earthDirection.clone()}
+     if(!finish&&size>=.9){finish=i;rotation=earthDirection.angleTo(normal)}
+    }
+    check(seen&&overlap&&!marker.visible,'gap between marker and mesh')
+    check(zoomGoal===null&&Math.abs(last-1)<1e-8,'wrong arrival')
+    check(start>0&&(finish-start)*dt>=1,'abrupt approach')
+    check(peak<=1.15*dt,'single frame scale jump')
+    check(rotation>.35,'camera stopped before the craft resolved')
+    check(snapshot===JSON.stringify([layers,motion]),'flight changed parameters')
+    approach.push([id,hz,(finish-start)*dt,peak,rotation])
+    selectBody('earth');settle()
+   }
+   approachCheck('station',60,false)
+   approachCheck('station',24,true)
+   approachCheck('sat-04',30,false)
+   layers.markers=false
+   selectBody('station')
+   for(let i=0;i<125;i++){
+    advanceZoom(1/60);renderWorld(1/60)
+    check(!bodyNames.stationTag.visible,'disabled marker appeared')
+   }
+   const distance=vehicles.active.position.length()
+   zoomBy(.9);advanceZoom(1/60);renderWorld(1/60)
+   check(vehicles.active.position.length()>distance,'reverse input ignored')
+   selectBody('earth');settle();layers.markers=true
    camera.pitch=-.12;camera.yaw=-2;camera.zoom=1;layers.satellites=true;motion.orbitTime=0
    renderWorld(0);refresh()
    const at=v=>{
@@ -108,7 +161,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    check(sats.some(({a,index})=>at(a.getWorldPosition(new V()))===list[index+1].id),'satellite picking')
    motion.orbitTime=-2.5;renderWorld(0)
    check(!bodyNames.stationTag.visible&&at(stationPosition)!=='station','occlusion')
-   return {checks,calls}
+   return {checks,calls,approach}
   })
   if(errors.length)throw Error(errors.join('\n'))
   console.log('Vehicle navigation passed',JSON.stringify(report))
