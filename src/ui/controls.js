@@ -1,13 +1,12 @@
 import {cams,earthLayerRows} from '../features/earth/controls.mjs'
 import {setDay} from '../runtime/motion.js'
 import {stops,zoomTree} from '../camera/ranges.js'
-import {currentScale,flyToScale} from '../camera/zoom.js'
+import {currentScale} from '../camera/zoom.js'
 import {enterVR} from '../input/xr.js'
 import {calendar,phases,seasons,starts,terms} from '../motion/calendar.js'
-import {cameraChoice,choose,flipLayer,navigate,setCamera} from '../runtime/commands.js'
-import {registry} from '../runtime/registry.js'
+import {cameraChoice,flipLayer,navigate,setCamera} from '../runtime/commands.js'
 import {pi,r,rad,tau} from '../runtime/setup.js'
-import {baseLayers,camera,lastScene,layers,motion} from '../runtime/state.js'
+import {baseLayers,camera,layers,motion} from '../runtime/state.js'
 import {ctx,cyan,icon,label,lunarModes,muted,rect,white} from './drawing.js'
 import {glass} from './glass.js'
 import {H,W} from './layout.js'
@@ -46,7 +45,6 @@ function breadcrumb(){
   if(i<section){label('›',cursor,90,22,'#ffffff89');cursor+=20}
  })
  ctx.restore()
- zoomRail()
  if(!r.xr.isPresenting){
   rect(W-146,25,116,40,hover==='vr'?'#e0efff':'#d7e8f9',20,'#ffffff9c')
   icon('vr',W-122,45,20,ink);label('进入 VR',W-77,45,16,ink,'center',650)
@@ -180,22 +178,6 @@ function motionBar(){
   speeds(x+210,start+14,156)
  }
 }
-function lessonBar(){
- const items=registry.list(camera.body)
- if(!items.length)return
- const widths=items.map(item=>item.title.length*15+56)
- const w=widths.reduce((sum,n)=>sum+n,0)+14,x=(W-w)/2,y=20
- glass(x,y,w,48,24)
- let l=x+7
- items.forEach(({id,button,title,icon:glyph},j)=>{
-  const width=widths[j],active=lastScene.get(camera.body)===id
-  pill(button,l+1,y+6,width-2,36,active)
-  icon(glyph,l+21,y+24,18,active?ink:muted)
-  label(title,l+width/2+11,y+24,16,active?ink:white,'center',active?580:430)
-  zone(button,l,y-1,width,50,()=>choose(id))
-  l+=width
- })
-}
 function legend(){
  const x=W-170,y=H/2+195
  glass(x,y,144,47,18)
@@ -205,23 +187,6 @@ function legend(){
  label('−30°',x+11,y+30,14,white,'left');label('0°',x+72,y+30,14);label('30°C',x+132,y+30,14,white,'right')
 }
 
-// The breadcrumb selects a body. This rail selects a range on that body's path.
-function zoomRail(){
- const path=zoomTree.path(camera.body),active=currentScale()
- const spanOf=id=>stops[id].name.length>3?78:stops[id].name.length===3?60:44
- const width=12+path.reduce((w,id)=>w+spanOf(id),0)
- let x=W-(r.xr.isPresenting?28:158)-width
- glass(x,24,width,42,21)
- x+=6
- for(const id of path){
-  const name=stops[id].name,span=spanOf(id)
-  const key='range-'+id,on=id===active
-  pill(key,x,29,span,32,on)
-  label(name,x+span/2,45,14,on?ink:muted,'center',on?600:450)
-  zone(key,x,23,span,44,()=>flyToScale(id))
-  x+=span
- }
-}
 function outerPanels(){
  const galaxy=currentScale()==='galaxy'
  const title=galaxy?'银河系':'太阳系'
@@ -231,4 +196,4 @@ function outerPanels(){
  label(text,W/2,H-53,16,white)
 }
 
-export {breadcrumb,divider,ink,legend,lessonBar,motionBar,outerPanels,pill,sidebars,tool,zone}
+export {breadcrumb,divider,ink,legend,motionBar,outerPanels,pill,sidebars,tool,zone}

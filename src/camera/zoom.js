@@ -26,11 +26,10 @@ function moonOrbitOpacity(depth){
  const d=depth/D
  return T.MathUtils.smoothstep(d,1.15,2.6)*(1-T.MathUtils.smoothstep(d,7,15))
 }
-let scaleLabel=''
-function updateScaleLabel(){
- const id=currentScale()
- const name=id===camera.body?'':stops[id].name
- if(name!==scaleLabel){scaleLabel=name;invalidate()}
+let overview=null
+function updateOverview(){
+ const next=atLargeScale()?currentScale():null
+ if(next!==overview){overview=next;invalidate()}
 }
 
 // Separate entry and release thresholds keep wheel noise from repeatedly
@@ -121,4 +120,4 @@ function flyToScale(id,done=null){
  invalidate()
 }
 
-export {advanceZoom,atLargeScale,cancelZoom,currentScale,flyToScale,isOrbitCamera,markersOn,moonDistance,moonOrbitOpacity,queueZoom,solarEnd,solarStart,updateScaleLabel,zoomBy,zoomTravel}
+export {advanceZoom,atLargeScale,cancelZoom,currentScale,flyToScale,isOrbitCamera,markersOn,moonDistance,moonOrbitOpacity,queueZoom,solarEnd,solarStart,updateOverview,zoomBy,zoomTravel}

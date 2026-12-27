@@ -1,4 +1,4 @@
-# 星野 0.12 开发约定
+# 星野 0.12.1 开发约定
 
 ## 本地运行
 
@@ -26,7 +26,7 @@ git diff --check
 | check-moon.cjs | 月面光照、地名合批、月球讲解、返航 |
 | check-axis.cjs | 三条轴往返、非法焦点、滚轮、不同关注点的月相时钟 |
 
-`npm run check` 不启动浏览器。`npm test` 还会重新构建并运行七组浏览器测试。无设备时不得将手柄模拟结果写成真机通过。
+`npm run check` 不启动浏览器。`npm test` 还会重新构建并运行八组浏览器测试。无设备时不得将手柄模拟结果写成真机通过。
 
 Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipalign、apksigner 的工具目录。运行 `bash build.sh` 生成 `.build/Earth.apk`。可以设置 ANDROID_TOOLS 和 ANDROID_JAR，默认使用 W 下的 android-14 和 android-34/android.jar。W 默认指向 .local。本机开发签名位于 W/dev.jks，缺失会自动生成新开发签名。覆盖安装需要原签名。请勿提交开发密钥或将它用于生产发布。
 
@@ -34,7 +34,7 @@ Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipali
 
 每人使用一个分支和工作树。比如在仓库根目录运行 `git worktree add ../atlas-moon -b feature/moon`。每个工作树有独立的 .build 目录，Android 工具和密钥可通过 W 复用。
 
-每次迭代按 [需求台账](docs/REQUIREMENTS.md) 记录编号。功能落点和扩展步骤见 [模块关系](docs/ARCHITECTURE.md)。新增场景由构建器自动发现，模板可参考 `src/features/earth/scenes/seasons.mjs`。新增可选图层时同步可见性和各自偏好，避免修改另一个天体的控制。
+每次迭代按 [需求台账](docs/REQUIREMENTS.md) 记录编号。功能落点和扩展步骤见 [模块关系](docs/ARCHITECTURE.md)。UI-012 期间只通过内部命令验证预设和讲解，禁止自动生成场景选择入口。新增场景由构建器自动发现，模板可参考 `src/features/earth/scenes/seasons.mjs`。新增可选图层时同步可见性和各自偏好，避免修改另一个天体的控制。
 
 ## 日地月的统一位置
 
@@ -60,7 +60,7 @@ rendering/surface-labels.mjs 按经纬度建立标签，姿态依次来自地心
 
 ## 缩放轴与关注点
 
-universe/catalog.mjs 由各节点的父节点生成关注点路径，缓存路径供交互和取景使用。camera.body 记录关注点，camera.focus 只表达局部机位。缩放位置取 camera.zoom 的负自然对数，当前节点由路径与进入阈值推导。右上角缩放轴、面包屑分组和手势共用相同的缩放目标。太阳以太阳系为路径起点。
+universe/catalog.mjs 由各节点的父节点生成关注点路径，缓存路径供交互和取景使用。camera.body 记录关注点，camera.focus 只表达局部机位。缩放位置取 camera.zoom 的负自然对数，当前节点由路径与进入阈值推导。缩放轴仅用于内部计算，面包屑分组和手势共用相同的缩放目标。太阳以太阳系为路径起点。
 
 月球近景沿月心方向后退。camera/orbit.js 先将月球固连姿态转向共用轨道基底，再将观察中心从月球移到地球。混合期间对相位角解包，绕地播放越过半周时镜头保持连续。地月全景以上，地球和月球共用相机。check-axis.cjs 覆盖真实滚轮、天体点选、倍率余量、三条路径往返、相位和插值连续性。
 

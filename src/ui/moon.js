@@ -6,7 +6,7 @@ import {flipLayer} from '../runtime/commands.js'
 import {pi} from '../runtime/setup.js'
 import {camera,layers,motion} from '../runtime/state.js'
 import {lunarViewpoint,selectBody} from '../runtime/targets.js'
-import {divider,ink,lessonBar,pill,tool,zone} from './controls.js'
+import {divider,ink,pill,tool,zone} from './controls.js'
 import {ctx,cyan,icon,label,lunarModes,muted,rect,white} from './drawing.js'
 import {glass} from './glass.js'
 import {H,W} from './layout.js'
@@ -72,7 +72,6 @@ function moonPanels(){
  icon('sight',right+30,top+58,18,on?ink:muted)
  label('标记',right+49,top+58,16,on?ink:white,'left',on?580:400)
  zone('moonMarkers',right+6,top+38,132,41,()=>flipLayer('moonMarkers'))
- lessonBar()
  moonMotion()
 }
 function moonMotion(){

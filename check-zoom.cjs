@@ -31,13 +31,13 @@ const {pathToFileURL}=require('url'),path=require('path')
    await page.mouse.wheel({deltaY:100})
    await page.waitForFunction('camera.focus===0&&!flight&&zoomGoal===null&&orbitPose.depth<6*RE')
    await page.mouse.wheel({deltaY:875})
-   await page.waitForFunction('scaleLabel==="地月"&&path.visible&&zoomGoal===null')
+   await page.waitForFunction('currentScale()==="pair"&&path.visible&&zoomGoal===null')
    const ok=await page.evaluate(()=>bodyNames.moonMark.visible&&bodyNames.earthMark.visible&&
     orbitPose.center===0&&camera.section===2&&beforeZoom===JSON.stringify([layers,motion]))
    if(!ok)throw Error('Moon framing or settings after camera '+focus)
    // Just past the trigger. End the gesture here, before the solar distance.
    await page.mouse.wheel({deltaY:1000})
-   await page.waitForFunction('orbitPose.center===1&&zoomGoal===null&&scaleLabel==="地日"')
+   await page.waitForFunction('orbitPose.center===1&&zoomGoal===null&&currentScale()==="year"')
   }
   const result=await page.evaluate(()=>{
    r.setAnimationLoop(null)
@@ -76,7 +76,7 @@ const {pathToFileURL}=require('url'),path=require('path')
     check(flight?.pullback&&camera.focus===0&&!camera.view&&!('nearby' in camera),'missing handoff')
     check(frame.position.distanceTo(start)<start.length()*.002,'first frame jump')
     settle()
-    if(preset.view===1)check(path.visible&&scaleLabel==='地月','pair shortcut')
+    if(preset.view===1)check(path.visible&&currentScale()==='pair','pair shortcut')
     else if(preset.view===2)check(orbitPose.center===1,'solar shortcut')
     else check(orbitPose.depth<6*RE&&orbitPose.center===0,'stale solar zoom')
     check(beforeZoom===JSON.stringify([layers,motion]),'camera changed lesson state')
@@ -87,7 +87,7 @@ const {pathToFileURL}=require('url'),path=require('path')
    for(let i=0;i<420;i++){
     frameStep()
     if(!flight&&orbitPose.depth<6*RE)seenEarth=true
-    if(seenEarth&&path.visible&&scaleLabel==='地月')seenMoon=true
+    if(seenEarth&&path.visible&&currentScale()==='pair')seenMoon=true
    }
    check(seenMoon&&orbitPose.center===1,'lost queued travel')
    zoomBy(4);settle()

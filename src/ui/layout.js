@@ -11,11 +11,11 @@ import {T,r} from '../runtime/setup.js'
 import {camera,layers,motion} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 import {cards,hiddenTarget,side} from '../runtime/teaching.js'
-import {breadcrumb,legend,lessonBar,motionBar,outerPanels,sidebars} from './controls.js'
+import {breadcrumb,legend,motionBar,outerPanels,sidebars} from './controls.js'
 import {board,ctx,panel} from './drawing.js'
 import {invalidateGlass,resetPanes} from './glass.js'
 import {drawBodyMenu,moonPanels} from './moon.js'
-import {actions,beginHud,bodyMenu,displayDay,hover,hudDirty,invalidate,setBodyMenu,slide} from './session.js'
+import {actions,beginHud,bodyMenu,displayDay,hover,invalidate,setBodyMenu,slide} from './session.js'
 
 function refresh(){
  beginHud();resetPanes()
@@ -25,7 +25,7 @@ function refresh(){
  else if(stops[camera.body].model)craftMotion()
  else if(onMoon()){moonPanels();parentMotion(336)}
  else{
-  sidebars();motionBar();lessonBar()
+  sidebars();motionBar()
   if(layers.heat&&layers.heatKind===1)legend()
  }
  if(!atLargeScale()&&!bodyMenu)cards.draw(W,H,side,hiddenTarget,hover)
@@ -78,7 +78,8 @@ function hit(x,y){
  if(a){
   if(a.body)return 'body'
   if(!['prev','next','pause','dismiss','resume','noteCard'].includes(a.id))director.pause()
-  a.fn();if(hudDirty||!a.id.startsWith('lesson'))refresh();return 'button'}
+  a.fn();refresh();return 'button'
+ }
  return ''
 }
 function pixel(e){return [e.clientX*W/innerWidth,e.clientY*H/innerHeight]}

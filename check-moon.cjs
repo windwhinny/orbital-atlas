@@ -41,6 +41,7 @@ const {pathToFileURL}=require('url'),path=require('path')
   })
   await p.evaluate(()=>{
    const ids=actions.map(a=>a.id)
+   if(ids.some(id=>/^(moonScene|lesson|range-)/.test(id))||registry.list('moon').length!==2)throw Error('moon header or internal presets')
    if(!ids.includes('moonMarkers')||ids.some(id=>id.startsWith('moonLayer')||id==='resetMoon'))throw Error('unexpected lunar control')
    if(['moonShadow','terminator','relief'].some(k=>k in layers)||'contour' in mU||'shadows' in mU)throw Error('obsolete lunar options')
    if(geography.root.visible)throw Error('Earth place labels leaked')

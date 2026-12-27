@@ -4,7 +4,7 @@ import {animateCamera,flight} from '../camera/flight.js'
 import {glow} from '../camera/horizon.js'
 import {earthLitPercent,lunarBasis,lunarCamera,lunarFov,resetLunarFov} from '../camera/moon.js'
 import {orbitPose,placeOrbitCamera,resetLunarTwist,space} from '../camera/orbit.js'
-import {advanceZoom,atLargeScale,isOrbitCamera,updateScaleLabel,zoomBy,zoomTravel} from '../camera/zoom.js'
+import {advanceZoom,atLargeScale,isOrbitCamera,updateOverview,zoomBy,zoomTravel} from '../camera/zoom.js'
 import {glide} from '../input/desktop.js'
 import {dead,pointers} from '../input/xr.js'
 import {indicators,syncLayers} from '../layers/environment.js'
@@ -45,7 +45,7 @@ function renderWorld(dt){
  animateCamera(dt)
  positionBodies(looking)
  syncVehicle()
- updateScaleLabel()
+ updateOverview()
  syncLayers(dt);indicators()
  if(here&&focus===2&&!flight){
   const next=earthLitPercent()

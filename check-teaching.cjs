@@ -51,13 +51,14 @@ const {pathToFileURL}=require('url'),path=require('path')
    check(api.status().step===3&&api.status().anchor===steps[2].anchor,'advance')
    press('prev');draw();check(api.status().step===2,'back')
    press('dismiss');draw();check(JSON.stringify(state)===before,'restore previous state')
-   for(const id of [0,1,2,4,5,6]){
-    press('lesson'+id);draw()
-    check(api.status().anchor===['earth.axis','earth.axis.tilt','station.center',null,'moon.center','sun.center','moon.center'][id],'scene '+id)
+   const anchors={day:'earth.axis',seasons:'earth.axis.tilt',satellites:'station.center',phases:'moon.center',solar:'sun.center',lunar:'moon.center'}
+   for(const [id,anchor] of Object.entries(anchors)){
+    check(choose('earth.'+id),'internal preset '+id);draw()
+    check(api.status().anchor===anchor,'scene '+id)
     press('dismiss');draw()
     check(!pointerLine.mesh.visible,'clear')
    }
-   press('lesson0');draw()
+   check(choose('earth.day'),'day preset');draw()
    check(pointerLine.mesh.visible&&!layers.axis,'annotation independent of layer')
    press('camera2');draw()
    check(api.status().anchor==='earth.axis','preserve when switching cameras')

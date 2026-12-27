@@ -26,7 +26,7 @@
 |---|---|---|---|---|---|---|
 | UI-001 | 基线前讨论 | 已取代 | 左上品牌和面包屑，左视角右图层，下场景 | 运动控制加入后调整，见 UI-002 | 布局沿革 | 对照 UI-003 |
 | UI-002 | 基线前讨论 | 已取代 | 运动参数上置，场景下置 | 运动更复杂且面板遮挡品牌，见 UI-003 | 布局沿革 | 对照 UI-003 |
-| UI-003 | 0.8 基线 | 生效 | 上方小场景、底部运动，保留左右控制与品牌 | 当前基准布局 | ui/controls、layout | check-state |
+| UI-003 | 0.8 基线 | 部分生效 | 上方小场景、底部运动，保留左右控制与品牌 | 保留三组基础控制和品牌，顶部场景由 UI-012 暂停 | ui/controls、layout | check-state |
 | UI-004 | 0.8 基线 | 生效 | 半透明玻璃、薄边高光、低饱和蓝，去重复开关 | 面板与边框按同一太阳方向变化 | ui/glass、drawing | check-state |
 | UI-005 | b767b3a 及 7a3613c | 生效 | 轨道过地心，黄道法线与轨道切线三维直角 | 平面符号易误读，文字保持正向 | layers/ecliptic | check-celestial |
 | UI-006 | 10c895e | 已取代 | 公转全景标月名，可点击定位 | 单独全景多余，改 UI-007 | 旧入口不恢复 | check-months |
@@ -35,6 +35,8 @@
 | UI-009 | 99119f2 | 部分生效 | 地球显示七洲五洋，月面只保留标记 | 功能沿用，分离样式被 UI-010 取代 | features 下的 places | check-state |
 | UI-010 | 0.11 | 生效 | 大洋洲、月海统一标记，轴线、轨道、经纬线统一样式 | 跨天体复用图集渲染器与语义样式，经纬网目前只定规范 | rendering/style、surface-labels | check-contracts、check-moon、截图 |
 | UI-011 | 0.12 | 生效 | 中间控制关注点，左侧控制上一级 | 地球左侧为绕日，月球及航天器左侧为地球自转。撤掉地球的空间站机位和飞近按钮 | ui/controls、orbit、moon | check-state、check-vehicles |
+| UI-012 | 0.12.1 | 生效 | 暂时撤下所有页面的场景选择，优先打磨基础控制 | 不创建场景面板及其命中区。保留场景数据、执行逻辑和讲解供后续完善 | ui/layout、controls、moon | check-state、check-teaching、check-moon |
+| UI-013 | 0.12.1 | 生效 | 缩放轴仅作内部概念 | 移除档位栏和命中区，保留 CORE-008、CORE-011 的缩放路径、平滑过渡和面包屑 | ui/controls、camera/zoom | check-axis、check-zoom、check-vehicles |
 
 ## SCENE · 教学与天体拓展
 
