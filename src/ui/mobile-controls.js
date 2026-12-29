@@ -1,4 +1,6 @@
 import {en,t} from '../i18n/locale.js'
+import {sectionVisible} from '../layers/interior.js'
+import {cutTools} from './interior.js'
 // Responsive rows describe the same controls as the desktop panels. Commands
 // and clocks stay in their original domains. Only the open drawer is local.
 import {camera,layers,baseLayers,motion} from '../runtime/state.js'
@@ -22,7 +24,7 @@ const grid=(items,n)=>Array.from({length:Math.ceil(items.length/n)},(_,i)=>items
 export function layerRows(item){
  if(item.id==='earth'){
   const keys=earthLayerRows.map(([key,name,glyph,i])=>toggle(key,name,glyph,'layer'+i))
-  return [...grid(keys,3),[
+  return [...grid(keys,3),...sectionVisible?[cutTools()]:[],[
    ['heatKind',layers.heatKind===1?'气温':'光照',()=>layers.heatKind=3-layers.heatKind,layers.heat],
    toggle('markers','标记','sight'),['clear','重置',()=>Object.assign(layers,baseLayers),false,'reset']
   ]]

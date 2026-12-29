@@ -1,3 +1,6 @@
+import {turnPlates} from '../camera/plates.js'
+import {plateDemo} from './plates.js'
+import {drawPlates} from '../layers/plates.js'
 import {closeCraft} from '../camera/approach.js'
 import {updateBearing} from '../camera/planet.js'
 import {sampleSolar,solarBodies} from '../rendering/solar-system.js'
@@ -66,6 +69,7 @@ function renderWorld(dt){
  }
  if(!solarBodies.get('earth').visible)haze.visible=false
  drawLaunch();drawSaturn();drawPortrait();bodyNames.finish()
+ drawPlates(dt)
  if(here&&focus===2&&!flight){
   const next=earthLitPercent()
   if(next!==lastEarthLit)invalidate()
@@ -88,12 +92,13 @@ function startFrames(){
     const x=dead(a[a.length-2]),y=dead(a[a.length-1])
     if(x||y)director.pause()
     if(input.handedness==='right'){if(y)zoomBy(Math.exp(-y*dt))}
+    else if(plateDemo.open)turnPlates(x*dt*1.4,y*dt)
     else{camera.yaw+=x*dt*1.4;camera.pitch+=y*dt}
    }
   }
   if(!xr)glide(dt)
   if(ready&&!flight&&!atLargeScale()&&camera.section===2)director.tick(dt)
-  advanceZoom(dt)
+  if(!plateDemo.open)advanceZoom(dt)
   camera.pitch=T.MathUtils.clamp(camera.pitch,-1.35,1.35)
   if(onMoon()&&camera.focus===2){camera.pitch=T.MathUtils.clamp(camera.pitch,-.33,.33);camera.yaw=T.MathUtils.clamp(camera.yaw,-.6,.6)}
   if(ready)tickMotion(dt)

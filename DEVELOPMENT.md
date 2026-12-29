@@ -23,6 +23,8 @@ git diff --check
 | check-planets.cjs | 行星视图、纹理与绕日 |
 | check-rotation.cjs | 九颗天体自转及参考层 |
 | check-state.cjs | 视角、图层、运动独立和洲洋避让、玻璃方向、模拟手柄 |
+| check-interior.cjs | 地球切面与内核的实际像素、点击、手动环绕、遮挡、时钟隔离和资源复用 |
+| check-plates.cjs | 地球入口、全球板块与三类地形的真实像素、点击和滚轮跨尺度、绝对时间回拖、模型缓存与返回 |
 | check-teaching.cjs | 讲解、插入问题、锚点与手势 |
 | check-celestial.cjs | 尺寸、投影、受光、三维直角 |
 | check-months.cjs | 公转刻度与日期联动 |
@@ -33,7 +35,15 @@ git diff --check
 | check-moon.cjs | 月面光照、地名合批、月球讲解、返航 |
 | check-axis.cjs | 树形菜单层级与命中、月球返回父级、三条轴往返、非法焦点、滚轮、不同关注点的月相时钟 |
 
-`npm run check` 不启动浏览器。`npm test` 还会重新构建并运行十六组浏览器测试。无设备时不得将手柄模拟结果写成真机通过。
+`npm run check` 不启动浏览器。`npm test` 还会重新构建并运行十八组浏览器测试。无设备时不得将手柄模拟结果写成真机通过。
+
+用 `assets/index.html?interior=1` 检查普通初始机位下的剖面。`node build.mjs --interior` 另行导出可离线打开的 `offline/Earth-Interior.html`，首次使用中文和向阳近景，保留已存语言偏好。普通入口与 `--standalone` 沿用原默认值。验证时旋转到背面，重定切口，切换望月和远景再返回。另跑 `check-mobile.cjs` 和 `check-xr.cjs` 复核图例和角度按钮。
+
+UI-034 的内核引线在默认机位经过原有外核颜色采样点。通过实际「标注」按钮分开验收，开启时检查四层名称、引线端点像素和对应的三维命中，关闭后在原坐标检查三层材质颜色与命中。重复开启保留标注图集，不能用引线的颜色代替剖面颜色。
+
+板块运动使用 `assets/index.html?plates=1` 或 `node build.mjs --plates` 生成的 `offline/Plate-Motion.html`。普通入口在地球底栏，手机点运动。依次验证全球的喜马拉雅山脉标记、局部山脉隆起、返回全球和返回原地球。鼠标按下从标记拖动应旋转，轻点才进入局部。播放中滚轮往返、暂停后点地名都须保留时间通道。
+
+CORE-021 比较进入前与返回后完整状态时先暂停土星自转、地球自转、天宫和全部编号卫星，避免测试主动推进演示时钟时把其他时钟的正常推进误判为串扰。绝对时间采样、启停和并行推进另测。沿用 UI-012，八个内部预设不变。离线板块边界取自 assets/CREDITS.txt 所列 PB2002 GeoJSON，按经纬度平面 0.065° 容差简化环，再以百分之一度整数存储。更新数据时复核日期变更线、极点及三处区域锚点。
 
 Android 构建需要 JDK 17、Android SDK 平台 34 及包含 aapt、d8、zipalign、apksigner 的工具目录。运行 `bash build.sh` 生成 `.build/Earth.apk`。可以设置 ANDROID_TOOLS 和 ANDROID_JAR，默认使用 W 下的 android-14 和 android-34/android.jar。W 默认指向 .local。本机开发签名位于 W/dev.jks，缺失会自动生成新开发签名。覆盖安装需要原签名。请勿提交开发密钥或将它用于生产发布。
 

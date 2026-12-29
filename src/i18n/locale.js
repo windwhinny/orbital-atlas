@@ -4,8 +4,8 @@ const preference='orbital-atlas.language'
 const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 const atlases=[]
 let vrReady
-export let en=true
-try{en=window.localStorage.getItem(preference)!=='zh'}catch{/* file: or restricted storage */}
+export let en=document.documentElement.lang!=='zh'
+try{en=(window.localStorage.getItem(preference)??document.documentElement.lang)!=='zh'}catch{/* file: or restricted storage */}
 
 export function t(text){
  if(!en||typeof text!=='string')return text

@@ -14,6 +14,10 @@ const inertialSky=new T.Quaternion().setFromAxisAngle(eZ,.55)
 // In the Earth orbit camera, frame +Y is ecliptic north. Preserve the
 // Jan 1 starting azimuth and the map's original central meridian.
 const orbitOrigin=pi-longitudeAt(0)
+// The section tool freezes the same basis that the orbit camera uses.
+export function earthRotation(out,pitch,yaw,focus=0){
+ return out.set(.39+pitch,focus===0?yaw+orbitOrigin:0,0)
+}
 const earthTilt=new T.Quaternion().setFromAxisAngle(eX,-obliquity*rad)
  .multiply(new T.Quaternion().setFromAxisAngle(eY,-orbitOrigin))
 // The simulation uses Sun-relative +X. Convert it to equatorial space

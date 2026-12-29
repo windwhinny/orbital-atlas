@@ -1,3 +1,4 @@
+import {plateDemo} from '../runtime/plates.js'
 import {sphereShader,arcX,arcY} from './sphere.mjs'
 import {flight} from '../camera/flight.js'
 import {globe,haze,moon,sunBall} from '../runtime/entities.js'
@@ -22,7 +23,7 @@ export function glassProxy(source){
 for(const source of [sky,starfield,globe,haze,moon,sunBall])glassProxy(source)
 const lightDir=new V(-1,0,0),panelEye=new V(),invFrame=new T.Quaternion(),invMat=new T.Matrix4()
 const glassCommon={
- backgroundMap:{value:backdrop.texture},illumination:{value:lightDir},eyeOffset:{value:panelEye},
+ localModel:{value:false},backgroundMap:{value:backdrop.texture},illumination:{value:lightDir},eyeOffset:{value:panelEye},
  inversePanel:{value:new T.Matrix3()},immersive:{value:false},screenSize:{value:new T.Vector2()},screenAspect:{value:1.6}
 }
 let paneCount=0,lastCapture=-1,dirtyGlass=true
@@ -43,6 +44,7 @@ const paneVertex=`
  }`
 const paneFragment=`
  uniform sampler2D backgroundMap;
+ uniform bool localModel;
  uniform vec3 illumination,eyeOffset;
  uniform vec4 bounds;
  uniform vec2 screenSize;
@@ -89,7 +91,8 @@ const paneFragment=`
   vec2 refractUV=pUV-n*(edgeLift*3.)/screenSize;
   vec2 blur=vec2(11.)/screenSize;
   vec3 skyColor=texture2D(backgroundMap,refractUV).rgb*.2;
-  for(int i=0;i<8;i++){
+  if(localModel)skyColor=vec3(.048,.083,.124);
+  else for(int i=0;i<8;i++){
    float a=float(i)*2.399963;
    vec2 q=vec2(cos(a),sin(a))*sqrt(float(i)+1.)*.53;
    skyColor+=texture2D(backgroundMap,refractUV+q*blur).rgb*.10;
@@ -136,6 +139,8 @@ function illuminate(t,xr){
  }else panelEye.set(0,0,0)
  invMat.makeRotationFromQuaternion(invFrame)
  glassCommon.inversePanel.value.setFromMatrix4(invMat)
+ glassCommon.localModel.value=plateDemo.open
+ if(plateDemo.open){dirtyGlass=true;return}
  if(!dirtyGlass&&t>=lastCapture&&t-lastCapture<(flight?42:xr?105:72))return
  dirtyGlass=false;lastCapture=t
  if(xr){

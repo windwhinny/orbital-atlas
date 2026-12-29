@@ -34,11 +34,14 @@ for(const file of readdirSync('assets').filter(f=>/\.(jpg|png)$/.test(f)).sort()
 const pack='window.atlasImages='+JSON.stringify(images)+';'
 mkdirSync('offline',{recursive:true})
 writeFileSync('offline/textures.js',pack)
-if(process.argv.includes('--standalone')){
- const html=readFileSync('assets/index.html','utf8')
+const interior=process.argv.includes('--interior'),plates=process.argv.includes('--plates')
+if(process.argv.includes('--standalone')||interior||plates){
+ let html=readFileSync('assets/index.html','utf8')
+ if(plates)html=html.replace('<html lang="en">','<html lang="zh" data-plates>')
+ else if(interior)html=html.replace('<html lang="en">','<html lang="zh" data-interior>')
  const inline=code=>'<script>'+code.replace(/<\/script/gi,'<\\/script')+'\n</script>'
  const page=html.replace('<script src="three.js"></script>',()=>inline(readFileSync('assets/three.js','utf8')))
   .replace('<script src="app.js"></script>',()=>inline(pack)+inline(bundle))
  const credits=['CREDITS.txt','LICENSE'].map(file=>readFileSync('assets/'+file,'utf8')).join('\n')
- writeFileSync('offline/Orbital-Atlas.html',page+'\n<!--\n'+credits.replaceAll('--','- -')+'\n-->')
+ writeFileSync(plates?'offline/Plate-Motion.html':interior?'offline/Earth-Interior.html':'offline/Orbital-Atlas.html',page+'\n<!--\n'+credits.replaceAll('--','- -')+'\n-->')
 }

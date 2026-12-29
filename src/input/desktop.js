@@ -1,7 +1,6 @@
 import {glide as advanceInertia,lastDrag,recordDrag,stopInertia} from './inertia.js'
 import {dragOrbit} from './orbit-drag.js'
 import {zoomBy} from '../camera/zoom.js'
-import {bodyTarget} from './picking.js'
 import {director} from '../runtime/directors.js'
 import {viewport} from '../runtime/setup.js'
 import {preview} from '../runtime/state.js'
@@ -23,7 +22,7 @@ function startDesktop(){
   pendingBody=null
   const result=pts.size?'':hit(...pixel(e))
   if(result==='button')return
-  if(result==='body')pendingBody={id:e.pointerId,x:e.clientX,y:e.clientY,body:bodyTarget(...pixel(e))}
+  if(result==='body')pendingBody={id:e.pointerId,x:e.clientX,y:e.clientY,body:target(...pixel(e))}
   board.setPointerCapture(e.pointerId)
   if(result==='slide')held=e.pointerId
   else if(held===null){
@@ -34,7 +33,7 @@ function startDesktop(){
   if(pendingBody?.id===e.pointerId){
    const {x,y,body}=pendingBody
    pendingBody=null
-   if(e.type==='pointerup'&&Math.hypot(e.clientX-x,e.clientY-y)<6&&body===bodyTarget(...pixel(e))){body.fn();refresh()}
+   if(e.type==='pointerup'&&Math.hypot(e.clientX-x,e.clientY-y)<6&&body.id===target(...pixel(e))?.id){body.fn();refresh()}
   }
   if(pts.delete(e.pointerId)){
    if(e.timeStamp-lastDrag>90||e.type!=='pointerup')stopInertia()

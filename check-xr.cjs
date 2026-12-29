@@ -100,6 +100,25 @@ const pp=require('puppeteer-core'),path=require('path'),{pathToFileURL}=require(
    h.click('layer6',1);test(layers.rays!==rays,'right edge hit')
    h.click('layer6',0);test(layers.rays===rays,'left hand restore')
    h.turn=h.offset=0;h.tick();h.fire('squeezestart');h.tick()
+   h.click('plates',1);h.tick()
+   test(plateDemo.open&&plateWindow.pane.visible&&slide.plates,'plate model')
+   h.click('boundary2',0);h.click('plateZoom',1)
+   for(let i=0;i<7;i++){advanceRegion(.2);h.tick()}
+   h.click('plateView2',1);h.tick()
+   test(plateDemo.mode===2&&plateView.angle===2&&r.xr.enabled,'strike-slip from above')
+   h.click('plateBack',1)
+   for(let i=0;i<7;i++){advanceRegion(.2);h.tick()}
+   test(!plateMap.local&&plateWindow.globe.mesh.visible,'global scale')
+   h.click('plateBack',1);h.tick()
+   test(!plateDemo.open&&!plateWindow.pane.visible,'back from plate model')
+   h.click('layer10',1);h.tick()
+   test(sectionVisible&&sectionLabels.labels.every(o=>o.visible),'earth cutaway and names in VR')
+   h.click('layer7');h.tick()
+   test(!sectionLabels.root.visible&&sectionVisible,'hide labels in VR')
+   h.click('cut120',0);h.click('stratum2',1)
+   test(layers.cutAngle===120&&stratum===2,'VR cut angle and outer core')
+   h.click('clear',0);h.tick()
+   test(!sectionVisible&&!layers.interior,'restore whole Earth in VR')
    for(const i of [0,1]){
     test(r.xr.getController(i).visible&&r.xr.getControllerGrip(i).visible,'tracking')
     const before=JSON.stringify([motion,layers]),yaw=camera.yaw,pitch=camera.pitch

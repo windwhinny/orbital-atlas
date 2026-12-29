@@ -26,3 +26,12 @@ Saturn and Saturn Ring Alpha by Solar System Scope. CC BY 4.0.
 https://www.solarsystemscope.com/textures/ · https://creativecommons.org/licenses/by/4.0/
 Equirectangular cloud map and central four rows of radial ring texture. Lighting, projected
 shadows, physical radial alignment, particle transitions and contrast in shader.
+
+Tectonic plate outlines contain information from PB2002 by Peter Bird (2003),
+An updated digital model of plate boundaries, doi:10.1029/2001GC000252.
+GIS conversion by Hugo Ahlenius / Nordpil, GeoJSON by csterling.
+https://github.com/fraxen/tectonicplates (GeoJSON/PB2002_plates.json)
+Available under the Open Data Commons Attribution License 1.0
+https://opendatacommons.org/licenses/by/1-0/
+Simplified and rounded for offline classroom display. Motion, highlighting and
+local terrain are illustrative additions, not measured deformation.

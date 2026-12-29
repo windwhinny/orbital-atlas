@@ -27,6 +27,8 @@
 | CORE-017 | 0.18.0 | 生效 | PICO 4 实机验收，扳机可以拖动地球，松开停止 | 承接 CORE-001。左右手复用桌面环绕灵敏度，按钮、时间轴与相机独占手势。追踪中断或退出释放输入。支持休眠时零尺寸启动 | input/xr、orbit-drag、runtime/setup | check-xr、check-state、PICO 4 |
 | CORE-018 | 地球参考系 | 生效 | 地球默认视角跟随地心，黄道面水平，地轴和星空不随日期摇摆 | 补充 SCENE-002 和 UI-023。公转改变太阳方位和明暗，自转只动地表。缩放不能累积方位偏移 | camera/astronomy、orbit、zoom | check-celestial 四季、跨年和多尺度 |
 | CORE-019 | 同级直达 | 生效 | 从一颗卫星直接切到另一颗，取消经太阳系的往返 | 取代同级切换时先退到父级的旧路径。卫星和跨行星选择共用短转场。保留 CORE-012 的层级和 TECH-008 手动缩放 | runtime/targets、camera/zoom、flight | check-vehicles、check-planets、check-xr |
+| CORE-020 | [科学模型提案](SCIENCE-MODELS.md) | 部分生效 | 在同一演示时刻改变条件，比较自然过程 | 延续 CORE-002、CORE-004、CORE-010。视角、运动、图层独立，实验条件单独校验，讲解只读。配合 UI-032、TECH-011。板块部分见 CORE-021、TECH-014、TECH-015 | 拟接入 runtime、motion/clock | 非法输入零写入，跨天体保留，暂停对照与回拖复现 |
+| CORE-021 | 板块运动 | 生效 | 独立演示时间与相对位移 | 实现 CORE-020 的首个局部案例，时间轴可回拖。切换边界、镜头、标注保持时间和倍率，不改地球时钟 | motion/plates、motion/clock | check-contracts、check-plates |
 
 ## UI · 布局、视觉与图形语言
 
@@ -40,7 +42,7 @@
 | UI-006 | 10c895e | 已取代 | 公转全景标月名，可点击定位 | 单独全景多余，改 UI-007 | 旧入口不恢复 | check-months |
 | UI-007 | f8c33da | 生效 | 默认视角沿轨道显示浅蓝月名 | 缩放连续过渡到日心 | layers/orbit-calendar | check-months |
 | UI-008 | 9e3da33 及 99119f2 | 生效 | 删昼夜云层、月球阴影地形开关、晨昏线、北京点和课程、固定日期转一天与倾角设置 | 常驻效果保留，减少控件 | features、ui | check-state、check-moon |
-| UI-009 | 99119f2 | 部分生效 | 地球显示七洲五洋，月面只保留标记 | 功能沿用，分离样式被 UI-010 取代 | features 下的 places | check-state |
+| UI-009 | 99119f2 | 部分生效 | 地球显示七洲五洋，月面只保留标记 | 功能沿用，分离样式被 UI-010 取代，地球开关名称与适用范围见 UI-034 | features 下的 places | check-state |
 | UI-010 | 0.11 | 生效 | 大洋洲、月海统一标记，轴线、轨道、经纬线统一样式 | 跨天体复用图集渲染器与语义样式，经纬网目前只定规范 | rendering/style、surface-labels | check-contracts、check-moon、截图 |
 | UI-011 | 0.12 | 生效 | 中间控制关注点，左侧控制上一级 | 地球左侧为绕日，月球及航天器左侧为地球自转。撤掉地球的空间站机位和飞近按钮 | ui/controls、orbit、moon | check-state、check-vehicles |
 | UI-012 | 0.12.1 | 生效 | 暂时撤下所有页面的场景选择，优先打磨基础控制 | 不创建场景面板及其命中区。保留场景数据、执行逻辑和讲解供后续完善 | ui/layout、controls、moon | check-state、check-teaching、check-moon |
@@ -63,6 +65,11 @@
 | UI-029 | 手机触摸反馈 | 生效 | 点按控件时整屏短暂泛蓝 | 延续 UI-027。关闭全屏交互画布的浏览器点击高亮，保留控件选中态、拖动与捏合 | assets/index.html | check-mobile |
 | UI-030 | 图层默认值 | 生效 | 首次进入时隐藏太阳光线 | 重置图层同样关闭辅助光线。保留手动开关及 UI-025 中的随光线箭头，太阳实体、受光和昼夜阴影不变 | runtime/state、layers/environment | check-celestial、check-mobile |
 | UI-031 | 双语界面 | 生效 | 右上角切换英文和中文 | 默认英文，保留用户选择。切换不动相机、播放、图层、讲解和已打开的控件 | i18n、ui、rendering | check-language |
+| UI-032 | [科学模型提案](SCIENCE-MODELS.md) | 部分生效 | 观察行星剖面和局部自然过程，按需调整条件 | 地球剖面见 UI-033，板块运动见 UI-035 和 UI-036，其他实验仍为提案。UI-012 仍生效 | ui/interior、ui/plates | 剖面遮挡、窗口命中、条件与运动操作隔离 |
+| UI-033 | 地球内部 | 生效 | 调剖切角度、转动观察、查看各层信息 | 细化 UI-032、SCENE-022。地球图层增加第十行，保留原有九行编号。切口方向和观察方向分开，读数按层选择。剖面名称见 UI-034 | ui/interior、input/picking、ui/mobile | check-interior、check-state、check-mobile、check-xr |
+| UI-034 | 地球标注 | 生效 | 「大洲大洋」更名「标注」，同时显示地球内部各层名称 | 扩展 UI-009 和 UI-033。地表名称与剖面引线共用原开关，独立于天体标记、选层读数和讲解。配合 TECH-013 | features/earth/controls、layers/interior、i18n | check-interior、check-language、check-mobile、check-xr |
+| UI-035 | 板块运动 | 部分生效 | 从地球运动区打开可旋转的局部模型，入口顺序由 UI-036 更新 | 细化 UI-032。返回恢复原观察，方向与标注可分别隐藏。延续 UI-012，不开放预设菜单 | ui/plates、ui/layout | check-plates、check-mobile、check-xr |
+| UI-036 | 先看全球再放大 | 生效 | 板块运动先展现整球，点击地理位置或拉近看局部 | 更新 UI-035。可退回全球，保留模式和时刻。全球位移放大，局部地形示意 | camera/plates、ui/plates | check-plates、check-mobile、check-xr |
 
 ## SCENE · 教学与天体拓展
 
@@ -85,6 +92,13 @@
 | SCENE-015 | 0.15.0 | 部分生效 | 做齐传统九颗天体静态近景，保留绕日轨道 | 承接 SCENE-008，保留地球和土星，新增其余七颗，共用行星相机、日心椭圆与细节裁剪。静态范围由 CORE-016、UI-023 扩展 | features/planets、motion/planets、camera/planet | check-planets 七颗天体、明暗像素、跨年与状态隔离 |
 | SCENE-016 | 0.16 | 生效 | 原卫星逐层剥离，远景丝带过渡到局部碎块，土星使用贴图 | 细化 SCENE-014，分层破碎、云顶图、按像素交接，沿用 TECH-008。剥离方向由 SCENE-017 修正 | features/saturn、motion/saturn | check-saturn、分段回放 |
 | SCENE-017 | 0.17.1 | 生效 | 近景碎块沿焦点轨道向前后散开，避免与尘粒流形成十字 | 细化 SCENE-016。壳片、碎冰和尘粒共用切向位移，先沿轨道展开，后扩展到内外环。调整放大窗与近景观察角度 | features/saturn、camera/planet、ui/saturn | check-saturn 分层渲染、俯视与侧视方向、反向回拖 |
+| SCENE-018 | [科学模型提案](SCIENCE-MODELS.md) | 部分生效 | 观察行星内部结构与核心 | 扩展 SCENE-015。地球部分落地见 SCENE-022，其他天体与渐变边界仍在规划中 | features/earth/interior | 分层深度、物态、渐变边界和切面拾取 |
+| SCENE-019 | [科学模型提案](SCIENCE-MODELS.md) | 已取代 | 演示板块运动如何影响火山形成 | 原拟讲俯冲带。按新要求取消火山成因，板块运动改由 SCENE-023 实现，配合 CORE-020、UI-032、TECH-011 | 拟用地球局部剖面 | 对照板速与位移，验证脱水、部分熔融和岩浆上升的空间关系 |
+| SCENE-020 | [科学模型提案](SCIENCE-MODELS.md) | 计划 | 演示台风形成与发展受阻 | 配合 CORE-020、UI-032、TECH-011，采用理想化条件对照 | 拟用地球局部大气模型 | 同一扰动下比较不同切变，验证受阻分支与锚点 |
+| SCENE-021 | [科学模型提案](SCIENCE-MODELS.md) | 计划 | 演示水循环中不同路径与储水量的关系 | 配合 CORE-020、UI-032、TECH-011，使用封闭系统收支 | 拟用地球局部流域模型 | 入渗与径流对照、储量非负、总量守恒、回拖复现 |
+| SCENE-022 | 地球内部 | 生效 | 先观察地球内核 | 落实 SCENE-018 的地球部分。按代表半径展示地壳、地幔、液态外核、固态内核，配合 UI-033、TECH-012 | features/earth/interior、section | check-interior 的像素、深度、背面遮挡和返回检查 |
+| SCENE-023 | 板块运动 | 生效 | 演示相对运动和地形变化，全球定位见 SCENE-024 | 替代 SCENE-019。大陆碰撞、张裂、沿边界错动，不涉及释水、岩浆和火山成因 | features/earth/plates、motion/plates | check-plates 验证三类位移、图像与时钟隔离 |
+| SCENE-024 | 全球板块 | 生效 | 把地球上相邻板块的相对运动与山脉变化关联 | 补充 SCENE-023，先看印度与欧亚板块，再看局部隆起。三组案例各自定位，切换尺度不改进度 | features/earth/plates、motion/plates | check-plates 球面、进出局部、回拖 |
 
 ## TECH · 工程与性能
 
@@ -100,6 +114,11 @@
 | TECH-008 | 0.13.3 | 生效 | 不同机位重复出现先停后放大的问题，要求收敛到统一函数 | CORE-014、CORE-015 的体验要求保留。统一推进、转向与取景中心交接，新目标按目录自动纳入检查 | camera/travel.mjs、camera/approach.js、camera/zoom.js、universe/catalog.mjs | check-contracts 全目录四种步长、check-axis、check-zoom、check-moon、check-vehicles、check-rocket |
 | TECH-009 | 0.16 | 生效 | 统一太阳系的位置、遮挡与提交 | 延续 TECH-007。所有焦点共用一组物理位置，按投影过滤网格，光源和标记独立处理 | rendering/solar-system、runtime/frame | check-celestial、check-planets、check-saturn |
 | TECH-010 | 公开仓库 | 生效 | 英文首页与中文入口 | 两版 README 分别使用对应语言的五张应用实拍，保留使用说明和素材来源 | README、docs/screenshots | check-contracts |
+| TECH-011 | [科学模型提案](SCIENCE-MODELS.md) | 部分生效 | 共用结构数据、按时间求值和固定步长计算的取样接口 | 承接 TECH-002、TECH-007、TECH-009。支持 CORE-020 和 SCENE-018 至 SCENE-021，保留单帧循环。板块部分见 CORE-021、TECH-014、TECH-015 | 拟接入 motion/models、runtime、layers | 多帧率同刻一致，资源有界，停用时无额外绘制 |
+| TECH-012 | 地球内部 | 生效 | 按需显示地心剖切模型，保留天体物理遮挡 | 沿用 TECH-007、TECH-009。SCENE-022 和 UI-033 共用裁剪平面、分层数据与命中判断。独立于 TECH-011 的通用接口 | entities/earth、layers/interior、rendering/surface-labels | check-interior、离线单页与同条件性能测量 |
+| TECH-013 | 地球标注 | 生效 | 标出剖面可见层级，避免引线穿过地表 | 延续 TECH-012 的射线判定，按 UI-034 合批提交四层文字、引线和端点 | layers/interior、rendering/section-labels | check-interior 检查三种角度、端点像素、背面隐藏和图集复用 |
+| TECH-014 | 板块运动 | 生效 | 单帧循环内的局部三维模型 | 按 TECH-007 筛选后创建，按 CORE-021 的绝对时间驱动地形与读数，暂停复用离屏结果。部分实现 TECH-011 | layers/plates、features/earth/plates | check-plates、性能测量 |
+| TECH-015 | 全球板块 | 生效 | 离线边界、教学位移和局部镜头衔接 | 沿用 TECH-014 缓存。球面与局部共用 CORE-021 时钟和分区名称，按需切换模型 | layers/plates、camera/plates | check-plates、性能测量 |
 
 ## 追加方法
 

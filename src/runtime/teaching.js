@@ -1,3 +1,4 @@
+import {plateDemo} from './plates.js'
 import {t} from '../i18n/locale.js'
 import {createAnchors} from '../annotation/anchors.mjs'
 import {earthTilt} from '../camera/astronomy.js'
@@ -51,7 +52,7 @@ function updateTeaching(t,xr,dt){
  }
  age+=dt
  pointerLine.hide();secondaryMark.hide()
- const active=note&&(!compact||folded())&&!bodyMenu&&!atLargeScale()&&camera.section===2&&ready
+ const active=!plateDemo.open&&note&&(!compact||folded())&&!bodyMenu&&!atLargeScale()&&camera.section===2&&ready
  const showAxis=!!active&&!onMoon()&&note.anchor.startsWith('earth.axis')&&camera.focus===0&&!remote()&&!flight
  guideAxis(showAxis&&!layers.axis)
  U.region.value.w=2

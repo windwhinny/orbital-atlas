@@ -51,6 +51,10 @@ function breadcrumb(){
   if(i<section){label('›',cursor,90,18,'#ffffff89');cursor+=step}
  })
  ctx.restore()
+ sessionButtons()
+ return cursor
+}
+export function sessionButtons(){
  const xr=r.xr.isPresenting,width=xr?144:116,height=xr?50:40
  const left=W-30-width,cy=xr?51:45
  languageButton(left-12,cy,xr?80:64,height)
@@ -58,7 +62,6 @@ function breadcrumb(){
  icon('vr',left+(xr?29:24),cy,xr?24:20,ink)
  label(xr?'退出 VR':'进入 VR',left+width/2+12,cy,xr?19:16,ink,'center',650)
  zone('vr',left-3,cy-height/2-5,width+6,height+10,xr?exitVR:enterVR)
- return cursor
 }
 function bodySelector(x,level){
  const name=stops[camera.body].name,id='level'+level

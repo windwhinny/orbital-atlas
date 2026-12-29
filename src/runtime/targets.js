@@ -1,3 +1,4 @@
+import {plateDemo,showPlates} from './plates.js'
 import {closeCraft} from '../camera/approach.js'
 import {stops,zoomTree} from '../camera/ranges.js'
 import {earthView,localMoonView} from '../camera/views.mjs'
@@ -45,6 +46,7 @@ function visitDirect(from,to){
 }
 function selectBody(name){
  if(!zoomTree.isEntity(name))return false
+ if(plateDemo.open)showPlates(false)
  setBodyMenu(false)
  const previous=camera.body
  if(previous===name){

@@ -4,6 +4,7 @@ import {parse} from 'acorn'
 import {analyze} from 'eslint-scope'
 import {catalog,compileUniverse,createZoomTree} from './src/universe/catalog.mjs'
 import {stepZoom,sampleApproach,opticalZoom,mixDistance} from './src/camera/travel.mjs'
+import {advancePlates,plateSample,plateDuration} from './src/motion/plates.mjs'
 import {RE} from './src/motion/constants.mjs'
 import {advanceMotion} from './src/motion/clock.mjs'
 import {createSceneRegistry,commitPatch} from './src/lessons/registry.mjs'
@@ -147,6 +148,27 @@ for(const patch of [{camera:{body:'sun'}},{motion:{day:400}},{layers:{bad:true}}
 
 for(const file of readdirSync('.').filter(name=>/^check-.*[.]cjs$/.test(name))){
  assert(!/--allow-file-access-from-files|--disable-web-security/.test(read(file)),'Unsafe browser test settings in '+file)
+}
+// Plate motion uses relative km, with the origin fixed on the boundary.
+for(const hz of [24,60,90]){
+ const clock={elapsed:0,rate:1,playing:true}
+ advancePlates(clock,1,true);assert.equal(clock.elapsed,0)
+ for(let k=0;k<10*hz;k++)advancePlates(clock,1/hz,false)
+ for(const [i,x,z] of [[0,-5,0],[1,5,0],[2,0,5]]){
+  const result=plateSample(i,clock.elapsed)
+  assert(Math.abs(result.km-10)<1e-8&&Math.abs(result.years-500000)<1e-6)
+  assert(Math.abs(result.x-x)<1e-8&&Math.abs(result.z-z)<1e-8)
+ }
+ advancePlates(clock,plateDuration,false)
+ assert.equal(clock.elapsed,plateDuration);assert.equal(clock.playing,false)
+}
+{
+ const m={plates:{elapsed:0,rate:2,playing:true},spinning:true,angle:0,spinSpeed:0}
+ const rates={periods:[40]}
+ advanceMotion(m,2,rates,'plates')
+ assert.equal(m.plates.elapsed,0);assert(Math.abs(m.angle-Math.PI/10)<1e-9)
+ advanceMotion(m,2,rates,null)
+ assert.equal(m.plates.elapsed,4);assert(Math.abs(m.angle-Math.PI/5)<1e-9)
 }
 const docs=['AGENTS.md','README.md','README.zh-CN.md','docs/GUIDE.zh-CN.md','UI.md','DEVELOPMENT.md','docs/PRODUCT.md','docs/ARCHITECTURE.md','docs/REQUIREMENTS.md','docs/PERFORMANCE.md']
 for(const file of docs){

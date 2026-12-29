@@ -1,4 +1,5 @@
 import {syncPlanetGuides} from './planet-guides.js'
+import {syncSection,syncSectionLabels,sectionVisible} from './interior.js'
 import {byName} from '../rendering/solar-system.js'
 import {footprint} from '../rendering/footprint.mjs'
 import {closeCraft} from '../camera/approach.js'
@@ -21,7 +22,7 @@ import {camera,layers,motion} from '../runtime/state.js'
 import {onMoon} from '../runtime/targets.js'
 import {cards} from '../runtime/teaching.js'
 import {H,W,compact} from '../ui/layout.js'
-import {bodyMenu,hover,menuBounds,tab} from '../ui/session.js'
+import {bodyMenu,folded,hover,menuBounds,tab} from '../ui/session.js'
 
 // A centred, tilted dipole in the rotating terrestrial frame.
 const magnetic=group(world)
@@ -56,10 +57,13 @@ function syncLayers(dt){
  const planetary=!!stops[camera.body].system
  const surface=!planetary&&!closeCraft()&&!outer&&!here&&frame.visible&&section===2&&!camera.view
  const localDetail=surface&&footprint.allows(frame.position,RE*1.24,3,U.mag.value)
+ syncSection(layers.interior&&camera.body==='earth'&&ready&&!flight&&!focus&&localDetail&&s<stops.pair.enter&&footprint.allows(frame.position,RE,100))
+ syncSectionLabels(layers.geography&&folded(),W,H,cam.fov,compact,avoid)
  const showPlaces=localDetail&&layers.geography&&ready&&(!flight||flight.toEarth)
  if(showPlaces&&!geography)geography=createSurfaceLabels({T,scene,radius:RE,entries:earthPlaces})
  if(geography)geography.update(showPlaces,frame,W,H,cam.fov,tab<0?94:tab===0||tab===3?170:248,avoid,
-  flight?.toEarth?T.MathUtils.smoothstep(flight.time/flight.duration,.75,.98):1,axis,world)
+  flight?.toEarth?T.MathUtils.smoothstep(flight.time/flight.duration,.75,.98):1,axis,world,
+  sectionVisible?U.cutA.value:null,sectionVisible?U.cutB.value:null)
  const {dec,climateMonth,month,longitude}=calendar(motion.day)
  U.heat.value=!closeCraft()&&!here&&layers.heat?layers.heatKind:0;U.climateMonth.value=climateMonth;U.decl.value=dec
  lines.visible=surface&&layers.axis

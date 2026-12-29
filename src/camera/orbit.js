@@ -1,4 +1,4 @@
-import {bodies,eX,eY,eZ,earthTilt,observer,orbitBasis,orbitObserver,orbitOrigin,scratchRotation} from './astronomy.js'
+import {bodies,eX,eY,eZ,earthTilt,earthRotation,observer,orbitBasis,orbitObserver,orbitOrigin,scratchRotation} from './astronomy.js'
 import {baseDistance,stops,zoomDistance} from './ranges.js'
 import {moonDistance,solarEnd,solarStart} from './zoom.js'
 import {otherBodyVisible} from '../rendering/visibility.js'
@@ -14,7 +14,7 @@ function space(){
  const {pitch,focus,yaw}=camera
  frame.scale.setScalar(RE)
  frame.position.set(0,baseDistance*.075,-baseDistance)
- frame.rotation.set(.39+pitch,focus===0?yaw+orbitOrigin:0,0)
+ earthRotation(frame.rotation,pitch,yaw,focus)
  axis.quaternion.copy(earthTilt)
  world.rotation.set(0,motion.angle,0)
  haze.visible=true

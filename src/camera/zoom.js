@@ -1,3 +1,5 @@
+import {zoomRegion} from './plates.js'
+import {plateDemo} from '../runtime/plates.js'
 import {cancelDirect,directFlight,flight,transition} from './flight.js'
 import {stepZoom,opticalZoom} from './travel.mjs'
 import {baseDistance,outerZoom,stops,yearZoom,zoomDistance,zoomTree} from './ranges.js'
@@ -61,6 +63,10 @@ function queueZoom(factor){
 }
 function zoomBy(factor){
  if(factor===1||!(factor>0))return
+ if(plateDemo.open){
+  zoomRegion(factor,plateDemo.mode)
+  return
+ }
  cancelDirect()
  if(isOrbitCamera()){queueZoom(factor);return}
  if(camera.section!==2)return

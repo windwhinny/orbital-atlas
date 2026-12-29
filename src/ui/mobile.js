@@ -1,4 +1,8 @@
+import {showPlates} from '../runtime/plates.js'
 import {en,t} from '../i18n/locale.js'
+import {sectionLegend} from './interior.js'
+import {sectionVisible} from '../layers/interior.js'
+import {director} from '../runtime/directors.js'
 import {ringInsetVisible} from '../layers/saturn.js'
 import {camera,layers,motion} from '../runtime/state.js'
 import {navigate} from '../runtime/commands.js'
@@ -16,7 +20,7 @@ import {viewport} from '../runtime/setup.js'
 import {bodyMenu,setBodyMenu,menuBounds,setSlider,mobileInset,mobileArea,drawer,setDrawer,fold} from './session.js'
 import {W,H} from './layout.js'
 
-const safe={}
+export const safe={}
 const peers=()=>zoomTree.visibleChildren('system').filter(o=>o.portrait||o.id==='earth'||o.id==='saturn')
 let lastBody,groupIndex=0,lastOuter
 export function mobileInsets(scale){
@@ -95,6 +99,7 @@ function controls(item,x,w,end,top){
   const groups=motionGroups(item)
   groupIndex=Math.min(groupIndex,groups.length-1)
   rows=groups[groupIndex][1]()
+  if(item.id==='earth')rows.push([['plates','板块运动',()=>showPlates(true),false,'plates']])
   if(groups.length>1)rows.unshift(groups.map(([text],i)=>['motion'+i,text,()=>groupIndex=i,i===groupIndex]))
  }else rows=drawer==='view'?viewRows(item):layerRows(item)
  const step=Math.min(47,(end-top-18)/rows.length)
@@ -175,6 +180,10 @@ export function mobileHud(){
    ;['#203766','#267fc2','#a0e1f9','#67cfa8','#ffc34c','#e2472a'].forEach((c,i)=>g.addColorStop(i/5,c))
    rect(center-55,y-21,110,5,g,3)
    label('−30°',center-66,y-18,12,white,'right');label('30°C',center+66,y-18,12,white,'left')
+  }
+  if(item.id==='earth'&&sectionVisible&&!director.note){
+   if(landscape)sectionLegend(left,Math.max(top,H/2-68),Math.min(242,sideWidth-40),true)
+   else sectionLegend(center-width/2,y-108-(layers.heat&&layers.heatKind===1?30:0),width,true)
   }
  }
 }

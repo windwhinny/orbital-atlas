@@ -1,3 +1,4 @@
+import {showPlates} from '../runtime/plates.js'
 import {en} from '../i18n/locale.js'
 import {spinRates} from '../features/planets/controls.mjs'
 import {cams,earthLayerRows} from '../features/earth/controls.mjs'
@@ -84,6 +85,12 @@ function motionBar(){
   ['天宫','satelliteRunning','satelliteSpeed',rate[m.satelliteSpeed]]
  ]
  const order=layers.satellites||tab===3?[1,0,2,3]:[1,0,2]
+ const left=baseX-166
+ glass(left,y,155,56,28)
+ pill('plates',left+6,y+6,143,44,false)
+ icon('plates',left+29,y+28,21,cyan)
+ label('板块运动',left+49,y+28,16,white,'left',550,94)
+ zone('plates',left,y,155,56,()=>showPlates(true))
  glass(baseX,y,525,56,28)
  if(order.length===4)glass(baseX+535,y,187,56,28)
  order.forEach((i,j)=>{
@@ -156,7 +163,7 @@ function motionBar(){
  }
 }
 function legend(){
- const x=W-170,y=H/2+215
+ const x=W-170,y=H/2+230
  glass(x,y,144,47,18)
  const g=ctx.createLinearGradient(x+12,0,x+132,0)
  ;['#203766','#267fc2','#72d5eb','#a0e1f9','#67cfa8','#ffc34c','#e2472a'].forEach((c,i)=>g.addColorStop(i/6,c))

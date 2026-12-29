@@ -11,7 +11,12 @@ import {refresh} from '../ui/layout.js'
 import {selectBody} from './targets.js'
 import {setTab} from '../ui/session.js'
 
+export function faceCut(){
+ layers.cutYaw=camera.yaw
+ layers.cutPitch=camera.pitch
+}
 function flipLayer(key){
+ if(key==='interior'&&!layers.interior)faceCut()
  layers[key]=!layers[key]
 }
 function choose(id){

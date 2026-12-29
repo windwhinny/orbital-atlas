@@ -1,4 +1,5 @@
 import {saturnHit} from '../layers/saturn.js'
+import {pickSection} from '../layers/interior.js'
 import {stops,zoomTree} from '../camera/ranges.js'
 import {fleet} from '../features/orbit/fleet.mjs'
 import {bodyNames,satelliteTags,coords,stationPosition,locators} from '../layers/guides.js'
@@ -63,6 +64,8 @@ function bodyTarget(x,y){
  const focal=H*.5/Math.tan(cam.fov*rad*.5)
  const vehicle=pickCraft(x,y,focal)
  if(vehicle)return vehicle
+ const section=pickSection(x-W/2,H/2-y,focal)
+ if(section)return section
  let best,score=Infinity
  function test(target,obj,R,tag){
   if(!obj.visible||obj.position.z>=0)return

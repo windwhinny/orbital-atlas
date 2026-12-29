@@ -10,6 +10,8 @@ panel.visible=false;panel.frustumCulled=false
 const {accent:cyan,text:white,secondary:muted}=inkMap
 const lunarModes={4:'月相',5:'日食',6:'月食'}
 const icons={
+ plates:'M2 8L10 5V17L2 20ZM14 5L22 8V20L14 17ZM2 14L10 11M14 11L22 14',
+ cutaway:'M12 2a10 10 0 1 0 10 10H12ZM12 6a6 6 0 1 0 6 6M12 10a2 2 0 1 0 2 2',
  stack:'M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17',
  plane:'M2 16L8 6H22L16 16ZM5 11H19M15 6L9 16',
  ellipse:'M2 15C0 8 21 3 22 9S3 21 2 15ZM6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',

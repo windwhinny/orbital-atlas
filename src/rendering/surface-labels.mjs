@@ -30,7 +30,19 @@ export function createSurfaceLabels({T,scene,radius:RE,entries}){
  const root=new T.Mesh(geo,material)
  root.frustumCulled=false;root.renderOrder=12;scene.add(root)
  const orientation=new T.Quaternion(),normal=new T.Vector3(),p=new T.Vector3()
- const cache={q:new T.Quaternion(),p:new T.Vector3(),valid:false}
+ const cache={q:new T.Quaternion(),p:new T.Vector3(),a:new T.Vector3(),b:new T.Vector3(),valid:false}
+ // The centre of an ocean name can survive a cut while its last letters
+ // cross the opening. Test the text footprint after limb adjustment.
+ const ray=new T.Ray(),surface=new T.Sphere(),sample=new T.Vector3()
+ function crossesCut(x,y,half,focal){
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   ray.direction.set(x+i*half,y+j*12,-focal).normalize()
+   if(!ray.intersectSphere(surface,sample))return true
+   sample.sub(surface.center)
+   if(sample.dot(cache.a)>0&&sample.dot(cache.b)>0)return true
+  }
+  return false
+ }
  textAtlas(map,()=>{
   cache.valid=false
   g.clearRect(0,0,w*cols,h*rows)
@@ -41,7 +53,7 @@ export function createSurfaceLabels({T,scene,radius:RE,entries}){
    mapText(g,label,(i%cols+.5)*w,(Math.floor(i/cols)+.5)*h,inkMap[role],typography.place,en?0:spacing)
   })
  })
- function update(enabled,frame,W,H,fov,margin,card,opacity=1,axis=null,world=null){
+ function update(enabled,frame,W,H,fov,margin,card,opacity=1,axis=null,world=null,cutA=null,cutB=null){
   material.opacity=opacity
   if(!enabled||!opacity){
    if(cache.valid)for(const site of sites)site.visible=false
@@ -52,9 +64,12 @@ export function createSurfaceLabels({T,scene,radius:RE,entries}){
   if(axis)orientation.multiply(axis.quaternion)
   if(world)orientation.multiply(world.quaternion)
   if(cache.valid&&cache.q.equals(orientation)&&cache.p.equals(frame.position)&&
+   cache.cut===!!cutA&&(!cutA||cache.a.equals(cutA)&&cache.b.equals(cutB))&&
    cache.W===W&&cache.H===H&&cache.fov===fov&&cache.margin===margin&&
    cache.x===card.x&&cache.y===card.y&&cache.h===card.h&&cache.w===card.w)return
   cache.q.copy(orientation);cache.p.copy(frame.position)
+  cache.cut=!!cutA
+  if(cutA){cache.a.copy(cutA);cache.b.copy(cutB);surface.set(frame.position,RE)}
   Object.assign(cache,{valid:true,W,H,fov,margin,w:card.w,x:card.x,y:card.y,h:card.h})
   root.visible=false
   const focal=.5*H/Math.tan(fov*Math.PI/360)
@@ -72,6 +87,7 @@ export function createSurfaceLabels({T,scene,radius:RE,entries}){
    s.visible=false
    for(let k=0;k<4;k++)xyz.setXYZ(j+k,0,0,-1)
    normal.copy(s.dir).applyQuaternion(orientation)
+   if(cutA&&normal.dot(cutA)>-.04&&normal.dot(cutB)>-.04)continue
    p.copy(frame.position).addScaledVector(normal,RE)
    const facing=-normal.dot(p)/p.length()
    if(p.z>=0||facing<.07)continue
@@ -82,6 +98,7 @@ export function createSurfaceLabels({T,scene,radius:RE,entries}){
    const inset=edge>0?Math.min(1,(1-room/rx)/edge):1
    dx*=inset;dy*=inset
    const x=W*.5+dx,y=cy+dy
+   if(cutA&&crossesCut(dx,H*.5-y,s.width/2+4,focal))continue
    const compact=W<1100
    if(x<(compact?s.width/2+6:222)||x>W-(compact?s.width/2+6:210)||y<(compact?76:98)||y>H-(compact?86:margin))continue
    if(card?.h&&x>card.x-42&&x<card.x+card.w+42&&y>card.y-22&&y<card.y+card.h+22)continue

@@ -1,5 +1,7 @@
 export function createEarth({T,U,world,RE}) {
 U.region={value:new T.Vector4(0,0,0,2)}
+U.cutA={value:new T.Vector3()}
+U.cutB={value:new T.Vector3()}
 const vertexShader=`
 #include <common>
 #include <logdepthbuf_pars_vertex>
@@ -21,6 +23,10 @@ const common=`
 varying vec2 st;
 varying vec3 n,v;
 uniform vec3 sun;
+uniform vec3 cutA,cutB;
+void clipSection(){
+ if(dot(n,cutA)>0.&&dot(n,cutB)>0.)discard;
+}
 `
 const globe=new T.Mesh(new T.SphereGeometry(1,160,96),new T.ShaderMaterial({uniforms:U,vertexShader,fragmentShader:common+`
 uniform sampler2D daymap,nightmap,clouds,sea,climate;
@@ -29,6 +35,7 @@ uniform vec4 region;
 uniform vec3 toMoon;
 uniform float drift,heat,decl;
 void main(){
+ clipSection();
  vec3 N=normalize(n),V=normalize(v);
  float d=dot(N,sun),rim=pow(1.-clamp(dot(N,V),0.,1.),3.);
  vec2 q=st+vec2(drift,0.);
@@ -112,6 +119,7 @@ void main(){
 world.add(globe);globe.visible=false
 const haze=new T.Mesh(globe.geometry,new T.ShaderMaterial({uniforms:U,vertexShader,transparent:true,depthWrite:false,side:T.BackSide,blending:T.AdditiveBlending,fragmentShader:common+`
 void main(){
+ clipSection();
  #include <logdepthbuf_fragment>
  float t=abs(dot(normalize(n),normalize(v)));
  gl_FragColor=vec4(.22,.58,1.,.62*smoothstep(-.28,.45,dot(normalize(n),sun))*pow(min(1.,t*t/.0306),5.));

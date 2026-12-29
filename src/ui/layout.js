@@ -1,4 +1,8 @@
-import {fold,folded,mobileArea} from './session.js'
+import {plateDemo,seekPlates} from '../runtime/plates.js'
+import {plateHud} from './plates.js'
+import {fold,folded,mobileArea,tab} from './session.js'
+import {sectionControls,sectionLegend} from './interior.js'
+import {sectionVisible} from '../layers/interior.js'
 import {mobileHud,mobileInsets} from './mobile.js'
 import {saturnPanels} from './saturn.js'
 import {portraitPanel} from './portraits.js'
@@ -28,6 +32,12 @@ import {actions,beginHud,bodyMenu,displayDay,hover,invalidate,setBodyMenu,slide}
 function refresh(){
  beginHud();resetPanes()
  ctx.clearRect(0,0,W,H)
+ if(plateDemo.open){
+  cards.box.h=0
+  plateHud(W,H,compact)
+  texture.needsUpdate=true
+  return
+ }
  if(compact){
   mobileHud()
   if(folded()&&!atLargeScale())cards.draw(W,H,side,hiddenTarget,hover,mobileArea)
@@ -45,6 +55,10 @@ function refresh(){
  else{
   sidebars();motionBar()
   if(layers.heat&&layers.heatKind===1)legend()
+  if(sectionVisible&&!bodyMenu){
+   sectionControls(H)
+   if(tab<0)sectionLegend(W/2-270,H-207,540)
+  }
  }
  if(!atLargeScale()&&!bodyMenu)cards.draw(W,H,side,hiddenTarget,hover)
  if(bodyMenu)drawBodyMenu(menuStart)
@@ -71,6 +85,7 @@ function layout(){
 }
 function seek(x){
  if(!slide)return
+ if(slide.plates){seekPlates((x-slide.x)/slide.w);return}
  if(slide.rings){
   Object.assign(motion.saturn,{elapsed:clamp01((x-slide.x)/slide.w)*formationEnd,playing:false,drift:0})
   invalidate();return
@@ -96,7 +111,7 @@ function target(x,y){
   return row||{id:'closeMenu',fn:()=>setBodyMenu(false)}
  }
  const button=actions.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
- if(button)return button
+ if(button||plateDemo.open)return button
  if(compact&&!folded())return {id:'fold',fn:fold}
  if(orbitCalendar?.root.visible&&markersOn()&&!r.xr.isPresenting){
   const month=monthTargets[orbitCalendar.pick(x-W/2,H/2-y)]
@@ -109,7 +124,8 @@ function hit(x,y){
  if(!bodyMenu&&slide&&x>=slide.x-20&&x<=slide.x+slide.w+20&&y>=slide.y&&y<=slide.y+(slide.touchHeight??(slide.lunar?21:slide.launch?30:38))){director.pause();seek(x);return 'slide'}
  const a=target(x,y)
  if(a){
-  if(a.body)return 'body'
+  // A drag or pinch can start on the central marker without opening it.
+  if(a.body||a.section||a.id==='plateSpot'&&!r.xr.isPresenting)return 'body'
   if(!['language','prev','next','pause','dismiss','resume','noteCard'].includes(a.id))director.pause()
   a.fn();refresh();return 'button'
  }

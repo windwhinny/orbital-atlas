@@ -4,6 +4,8 @@ import {motion} from '../runtime/state.js'
 let tab=motion.orbiting?1:-1,displayDay=-1
 export const menuBounds={x:0,y:0,w:0,h:0}
 let bodyMenu=false,hover='',slide=null,actions=[]
+export let stratum=3
+export function selectStratum(i){stratum=i}
 
 export const mobileInset={x:0,y:0,w:0,h:0}
 export const mobileArea={x:0,y:0,w:0,h:0}
